@@ -552,6 +552,8 @@ document.addEventListener("DOMContentLoaded", () => {
         `PIN Code: ${value("pincode")}`,
         `Loan Type: ${value("loanType")}`,
         `Required Amount: ₹${value("loanAmount")}`,
+        `Email ID: ${value("email")}`,
+        `PAN No.: ${value("panNo").toUpperCase()}`,
         `CIBIL Issue: ${value("cibilIssue")}`,
         `Employment: ${value("employmentType")}`
       ].join("\n");
@@ -565,6 +567,8 @@ document.addEventListener("DOMContentLoaded", () => {
         "PIN Code": value("pincode"),
         "Loan Type": value("loanType"),
         "Required Loan Amount": `₹${value("loanAmount")}`,
+        "Email ID": value("email"),
+        "PAN No.": value("panNo").toUpperCase(),
         "CIBIL Issue": value("cibilIssue"),
         "Employment Type": value("employmentType"),
         Consent: "Agreed"
@@ -1207,6 +1211,8 @@ document.addEventListener("DOMContentLoaded", () => {
         ["PIN Code", read("pincode")],
         ["Loan Type", read("loanType")],
         ["Required Loan Amount", formatRequiredLoanAmount(read("loanAmount"))],
+        ["Email ID", read("email")],
+        ["PAN No.", read("panNo").toUpperCase()],
         ["Employment Type", read("employmentType")],
         ["CIBIL Issue?", read("cibilIssue")],
         ["Consent", form.elements.namedItem("consent")?.checked ? "Agreed" : "Not agreed"]
