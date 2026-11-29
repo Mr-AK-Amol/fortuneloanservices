@@ -1248,8 +1248,22 @@ document.addEventListener("DOMContentLoaded", () => {
     const lines = entries
       .filter(item => form.id !== "quickInquiryForm" || item.label !== "Consent")
       .map(item => `${item.label}: ${item.value}`);
+    const quickRead = name => String(form.elements.namedItem(name)?.value || "").trim();
+    const quickWhatsAppLines = [
+      `Application ID: ${applicationId}`,
+      `Full Name: ${quickRead("fullName")}`,
+      `Primary Mobile Number: ${quickRead("mobile")}`,
+      `City / Location: ${quickRead("city")}`,
+      `PIN Code: ${quickRead("pincode")}`,
+      `Loan Type: ${quickRead("loanType")}`,
+      `Required Loan Amount: ${formatRequiredLoanAmount(quickRead("loanAmount"))}`,
+      `Email ID: ${quickRead("email")}`,
+      `PAN No.: ${quickRead("panNo").toUpperCase()}`,
+      `Employment Type: ${quickRead("employmentType")}`,
+      `CIBIL Issue?: ${quickRead("cibilIssue")}`
+    ];
     const message = form.id === "quickInquiryForm"
-      ? `*Hello Fortune Loan Services!*\n*Quick Loan Inquiry*\n\nApplication ID: ${applicationId}\n${lines.join("\n")}`
+      ? `*HELLO FORTUNE LOAN SERVICES*\n ----Quick Loan Inquiry----\n\n${quickWhatsAppLines.join("\n")}`
       : `FORTUNE LOAN SERVICES — ${config.label}\nApplication ID: ${applicationId}\n\n${lines.join("\n")}`;
     const payload = { _subject: `Fortune Loan Services | ${config.label} | ${applicationId}`, "Application ID": applicationId, "Form Type": config.label };
     entries.forEach(item => {
