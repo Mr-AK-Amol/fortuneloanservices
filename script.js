@@ -556,7 +556,8 @@ document.addEventListener("DOMContentLoaded", () => {
         `Email ID: ${value("email")}`,
         `PAN No.: ${value("panNo").toUpperCase()}`,
         `Employment: ${value("employmentType")}`,
-        `Cibil Issue: ${value("cibilIssue")}`
+        `Cibil Issue: ${value("cibilIssue")}`,
+        `Company / Firm Type: ${value("companyFirmType")}`
       ].join("\n");
       const emailPayload = {
         _subject: `New Fortune Loan Services Quick Inquiry - ${applicationId} - ${value("fullName")}`,
@@ -573,7 +574,8 @@ document.addEventListener("DOMContentLoaded", () => {
         "PAN No.": value("panNo").toUpperCase(),
         "Employment": value("employmentType"),
         "Cibil Issue": value("cibilIssue"),
-        Consent: "Agreed"
+        "Company / Firm Type": value("companyFirmType"),
+        Consent: quickForm.elements.namedItem("consent")?.checked ? "Agreed" : "Not agreed"
       };
       const emailDelivery = fetch("/api/send-email", {
         method: "POST",
@@ -1217,9 +1219,10 @@ document.addEventListener("DOMContentLoaded", () => {
         ["Required Loan Amount", formatRequiredLoanAmount(read("loanAmount"))],
         ["Email ID", read("email")],
         ["PAN No.", read("panNo").toUpperCase()],
-        ["Employment", read("employmentType")],
-        ["Cibil Issue", read("cibilIssue")],
-        ["Consent", form.elements.namedItem("consent")?.checked ? "Agreed" : "Not agreed"]
+        ["Employment Type", read("employmentType")],
+        ["CIBIL Issue?", read("cibilIssue")],
+        ["Company / Firm Type", read("companyFirmType")],
+        ["WhatsApp Consent", form.elements.namedItem("consent")?.checked ? "Agreed" : "Not agreed"]
       ];
       quickFields.forEach(([label, value]) => {
         if (value) entries.push({ label, value, fieldKey: label });
@@ -1246,28 +1249,30 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
     const lines = entries
-      .filter(item => form.id !== "quickInquiryForm" || item.label !== "Consent")
+      .filter(item => form.id !== "quickInquiryForm" || item.label !== "WhatsApp Consent")
       .map(item => `${item.label}: ${item.value}`);
     const quickRead = name => String(form.elements.namedItem(name)?.value || "").trim();
     const quickWhatsAppLines = [
       `Application ID: ${applicationId}`,
       `Full Name: ${quickRead("fullName")}`,
       `Primary Mobile Number: ${quickRead("mobile")}`,
-      `City / Location: ${quickRead("city")}`,
+      `State: ${quickRead("state")}`,
+      `City / District: ${quickRead("city")}`,
       `PIN Code: ${quickRead("pincode")}`,
       `Loan Type: ${quickRead("loanType")}`,
       `Required Loan Amount: ${formatRequiredLoanAmount(quickRead("loanAmount"))}`,
       `Email ID: ${quickRead("email")}`,
       `PAN No.: ${quickRead("panNo").toUpperCase()}`,
       `Employment Type: ${quickRead("employmentType")}`,
-      `CIBIL Issue?: ${quickRead("cibilIssue")}`
+      `CIBIL Issue?: ${quickRead("cibilIssue")}`,
+      `Company / Firm Type: ${quickRead("companyFirmType")}`
     ];
     const message = form.id === "quickInquiryForm"
       ? `*HELLO FORTUNE LOAN SERVICES*\n ----Quick Loan Inquiry----\n\n${quickWhatsAppLines.join("\n")}`
       : `FORTUNE LOAN SERVICES — ${config.label}\nApplication ID: ${applicationId}\n\n${lines.join("\n")}`;
     const payload = { _subject: `Fortune Loan Services | ${config.label} | ${applicationId}`, "Application ID": applicationId, "Form Type": config.label };
     entries.forEach(item => {
-      const key = form.id === "quickInquiryForm" && item.label === "Consent" ? "Consent" : (item.label || item.fieldKey || "Field");
+      const key = form.id === "quickInquiryForm" && item.label === "WhatsApp Consent" ? "WhatsApp Consent" : (item.label || item.fieldKey || "Field");
       payload[key] = item.value;
     });
     let waWindow = null;
