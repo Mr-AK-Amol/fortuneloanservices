@@ -525,7 +525,12 @@ document.addEventListener("DOMContentLoaded", () => {
       quickEmailStatus.textContent = "";
 
       const data = new FormData(quickForm);
-      const value = name => String(data.get(name) || "").trim();
+      // Read the currently selected option only. Do not serialize the full
+      // Loan Type dropdown option list into the enquiry/export.
+      const selectedLoanType = quickForm.querySelector('#loanType')?.selectedOptions?.[0]?.value || "";
+      const value = name => name === "loanType"
+        ? String(selectedLoanType).trim()
+        : String(data.get(name) || "").trim();
       const message = [
         "Hello Fortune Loan Services!",
         "",
