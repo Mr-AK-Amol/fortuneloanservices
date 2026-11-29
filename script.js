@@ -551,7 +551,7 @@ document.addEventListener("DOMContentLoaded", () => {
         `City: ${value("city")}`,
         `PIN Code: ${value("pincode")}`,
         `Loan Type: ${value("loanType")}`,
-        `Required Amount: ₹${value("loanAmount")}`,
+        `Required Loan Amount: ${formatRequiredLoanAmount(value("loanAmount"))}`,
         `CIBIL Issue: ${value("cibilIssue")}`,
         `Employment: ${value("employmentType")}`
       ].join("\n");
@@ -564,7 +564,7 @@ document.addEventListener("DOMContentLoaded", () => {
         City: value("city"),
         "PIN Code": value("pincode"),
         "Loan Type": value("loanType"),
-        "Required Loan Amount": `₹${value("loanAmount")}`,
+        "Required Loan Amount": formatRequiredLoanAmount(value("loanAmount")),
         "CIBIL Issue": value("cibilIssue"),
         "Employment Type": value("employmentType"),
         Consent: "Agreed"
@@ -1146,6 +1146,17 @@ document.addEventListener("DOMContentLoaded", () => {
     return digits.slice(-4);
   };
 
+  // Format only the required loan amount for outgoing Email/WhatsApp text.
+  // The form input remains numeric and unchanged for validation/calculations.
+  const formatRequiredLoanAmount = rawValue => {
+    const amount = Number(String(rawValue ?? "").replace(/[^0-9.]/g, ""));
+    if (!Number.isFinite(amount) || amount <= 0) return String(rawValue ?? "").trim();
+    const compact = value => Number(value.toFixed(2)).toString();
+    if (amount >= 10000000) return `${compact(amount / 10000000)} Crore`;
+    if (amount >= 100000) return `${compact(amount / 100000)} Lakh`;
+    return `₹${new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(amount)}`;
+  };
+
   const createApplicationId = (code, form) => {
     const parts = new Intl.DateTimeFormat("en-CA", {
       timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit"
@@ -1194,8 +1205,18 @@ document.addEventListener("DOMContentLoaded", () => {
       if ((control.type === "checkbox" || control.type === "radio") && !control.checked) return;
       const labelEl = control.id ? form.querySelector(`label[for="${control.id}"]`) : control.closest("label");
       const fieldKey = control.name || control.id;
-      const label = (labelEl?.innerText || fieldKey).replace(/\s*\*\s*/g," ").replace(/\s+/g," ").trim();
-      const value = control.type === "checkbox" ? (control.value || "Yes") : String(control.value || "").trim();
+      // Remove nested controls from labels so select options are not exported as label text.
+      let labelText = "";
+      if (labelEl) {
+        const labelClone = labelEl.cloneNode(true);
+        labelClone.querySelectorAll("input,select,textarea,button").forEach(node => node.remove());
+        labelText = labelClone.textContent || "";
+      }
+      const label = (labelText || fieldKey).replace(/\s*\*\s*/g," ").replace(/\s+/g," ").trim();
+      let value = control.type === "checkbox" ? (control.value || "Yes") : String(control.value || "").trim();
+      if (/^loanAmount$/i.test(fieldKey) || /^Required Loan Amount/i.test(label)) {
+        value = formatRequiredLoanAmount(value);
+      }
       if (value) entries.push({label, value, fieldKey});
     });
     const lines = entries.map(item => `${item.label}: ${item.value}`);
