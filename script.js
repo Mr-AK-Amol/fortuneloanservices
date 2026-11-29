@@ -1200,7 +1200,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const entries = [];
     if (form.id === "quickInquiryForm") {
       // Explicit field map for Quick Loan Inquiry: never export dropdown option lists as labels.
-      const read = name => String(form.elements.namedItem(name)?.value || "").trim();
+      const read = name => String(form.elements.namedItem(name)?.value || "").trim();  
       const quickFields = [
         ["Full Name", read("fullName")],
         ["Primary Mobile Number", read("mobile")],
