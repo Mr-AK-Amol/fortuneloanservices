@@ -881,7 +881,7 @@ document.addEventListener("DOMContentLoaded", () => {
       `Purpose of Loan: ${value("inqPurpose")}`,
       `Income Source: ${value("inqIncomeSource")}`,
       `Interested in Referral Program: ${value("inqReferralInterest")}`,
-      `Consent & Data Privacy: ${document.getElementById("inqPrivacyConsent")?.checked ? "Agreed" : "Not agreed"}`
+      `Consent: ${document.getElementById("inqPrivacyConsent")?.checked ? "Agreed" : "Not agreed"}`
     ];
     if (value("inqIncomeSource") === "Business Owner / Self Employed") {
       lines.push("", "*BUSINESS / SELF-EMPLOYED DETAILS*",
@@ -1149,25 +1149,8 @@ document.addEventListener("DOMContentLoaded", () => {
       if ((control.type === "checkbox" || control.type === "radio") && !control.checked) return;
       const labelEl = control.id ? form.querySelector(`label[for="${control.id}"]`) : control.closest("label");
       const fieldKey = control.name || control.id;
-      // Read label text without nested form controls. A label that wraps a
-      // <select> also contains every option in innerText; exporting innerText
-      // caused all loan types/employment/CIBIL choices to appear in the message.
-      const cleanLabel = labelEl ? labelEl.cloneNode(true) : null;
-      if (cleanLabel) {
-        cleanLabel.querySelectorAll("input, select, textarea, button, option").forEach(node => node.remove());
-      }
-      const label = (cleanLabel?.textContent || fieldKey)
-        .replace(/\s*\*\s*/g, " ")
-        .replace(/\s+/g, " ")
-        .trim();
-
-      // Select controls contribute only the currently selected option.
-      const selectedOption = control instanceof HTMLSelectElement
-        ? control.selectedOptions[0]
-        : null;
-      const value = control.type === "checkbox"
-        ? (control.value || "Yes")
-        : String(control.value || selectedOption?.textContent || "").trim();
+      const label = (labelEl?.innerText || fieldKey).replace(/\s*\*\s*/g," ").replace(/\s+/g," ").trim();
+      const value = control.type === "checkbox" ? (control.value || "Yes") : String(control.value || "").trim();
       if (value) entries.push({label, value, fieldKey});
     });
     const lines = entries.map(item => `${item.label}: ${item.value}`);
