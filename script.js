@@ -548,14 +548,15 @@ document.addEventListener("DOMContentLoaded", () => {
         `Application ID: ${applicationId}`,
         `Name: ${value("fullName")}`,
         `Mobile: ${value("mobile")}`,
-        `City: ${value("city")}`,
+        `State: ${value("state")}`,
+        `City / District: ${value("city")}`,
         `PIN Code: ${value("pincode")}`,
         `Loan Type: ${value("loanType")}`,
-        `Required Amount: ₹${value("loanAmount")}`,
+        `Required Loan Amount: ${formatRequiredLoanAmount(value("loanAmount"))}`,
         `Email ID: ${value("email")}`,
         `PAN No.: ${value("panNo").toUpperCase()}`,
-        `CIBIL Issue: ${value("cibilIssue")}`,
-        `Employment: ${value("employmentType")}`
+        `Employment: ${value("employmentType")}`,
+        `Cibil Issue: ${value("cibilIssue")}`
       ].join("\n");
       const emailPayload = {
         _subject: `New Fortune Loan Services Quick Inquiry - ${applicationId} - ${value("fullName")}`,
@@ -563,14 +564,15 @@ document.addEventListener("DOMContentLoaded", () => {
         "Form Type": "Quick Loan Inquiry",
         "Full Name": value("fullName"),
         "Mobile Number": value("mobile"),
-        City: value("city"),
+        State: value("state"),
+        "City / District": value("city"),
         "PIN Code": value("pincode"),
         "Loan Type": value("loanType"),
-        "Required Loan Amount": `₹${value("loanAmount")}`,
+        "Required Loan Amount": formatRequiredLoanAmount(value("loanAmount")),
         "Email ID": value("email"),
         "PAN No.": value("panNo").toUpperCase(),
-        "CIBIL Issue": value("cibilIssue"),
-        "Employment Type": value("employmentType"),
+        "Employment": value("employmentType"),
+        "Cibil Issue": value("cibilIssue"),
         Consent: "Agreed"
       };
       const emailDelivery = fetch("/api/send-email", {
@@ -897,7 +899,8 @@ document.addEventListener("DOMContentLoaded", () => {
       `Type of Loan: ${value("inqLoanType") === "Other" ? value("inqLoanTypeOther") : value("inqLoanType")}`,
       `Purpose of Loan: ${value("inqPurpose")}`,
       `Income Source: ${value("inqIncomeSource")}`,
-      `Interested in Referral Program: ${value("inqReferralInterest")}`
+      `Interested in Referral Program: ${value("inqReferralInterest")}`,
+      `Consent & Data Privacy: ${document.getElementById("inqPrivacyConsent")?.checked ? "Agreed" : "Not agreed"}`
     ];
     if (value("inqIncomeSource") === "Business Owner / Self Employed") {
       lines.push("", "*BUSINESS / SELF-EMPLOYED DETAILS*",
@@ -1040,7 +1043,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const label = partnerForm.querySelector(`label[for="${el.id}"]`);
         return { name: el.name, label: el.name === "privacyConsent" ? "Partner Registration Consent & Declaration" : (label?.innerText || el.name).replace(/\s*\*\s*$/, "").trim(), value: el.value.trim() };
       }).filter(item => item.value);
-      const message = "*FORTUNE LOAN SERVICES - PARTNER REGISTRATION*\n\n" + entries.filter(item => !/consent|privacy|declaration/i.test(item.name)).map(item => `*${item.label}:* ${item.value}`).join("\n");
+      const message = "*FORTUNE LOAN SERVICES - PARTNER REGISTRATION*\n\n" + entries.map(item => `*${item.label}:* ${item.value}`).join("\n");
       const emailPayload = { _subject: "New Fortune Loan Services - Partner Registration", _template: "table" };
       entries.forEach(item => { emailPayload[item.label] = item.value; });
       const emailDelivery = fetch("/api/send-email", {
@@ -1205,16 +1208,17 @@ document.addEventListener("DOMContentLoaded", () => {
       // Explicit field map for Quick Loan Inquiry: never export dropdown option lists as labels.
       const read = name => String(form.elements.namedItem(name)?.value || "").trim();
       const quickFields = [
-        ["Full Name", read("fullName")],
-        ["Primary Mobile Number", read("mobile")],
-        ["City / Location", read("city")],
+        ["Name", read("fullName")],
+        ["Mobile", read("mobile")],
+        ["State", read("state")],
+        ["City / District", read("city")],
         ["PIN Code", read("pincode")],
         ["Loan Type", read("loanType")],
         ["Required Loan Amount", formatRequiredLoanAmount(read("loanAmount"))],
         ["Email ID", read("email")],
         ["PAN No.", read("panNo").toUpperCase()],
-        ["Employment Type", read("employmentType")],
-        ["CIBIL Issue?", read("cibilIssue")],
+        ["Employment", read("employmentType")],
+        ["Cibil Issue", read("cibilIssue")],
         ["Consent", form.elements.namedItem("consent")?.checked ? "Agreed" : "Not agreed"]
       ];
       quickFields.forEach(([label, value]) => {
@@ -1241,11 +1245,17 @@ document.addEventListener("DOMContentLoaded", () => {
         if (value) entries.push({label, value, fieldKey});
       });
     }
-    // Consent is retained in the Resend email payload, but excluded from WhatsApp.
-    const lines = entries.filter(item => !/consent|privacyconsent/i.test(String(item.fieldKey || "")) && !/^consent(?:\b|\s|\s*&)/i.test(item.label)).map(item => `${item.label}: ${item.value}`);
-    const message = `FORTUNE LOAN SERVICES — ${config.label}\nApplication ID: ${applicationId}\n\n${lines.join("\n")}`;
+    const lines = entries
+      .filter(item => form.id !== "quickInquiryForm" || item.label !== "Consent")
+      .map(item => `${item.label}: ${item.value}`);
+    const message = form.id === "quickInquiryForm"
+      ? `*Hello Fortune Loan Services!*\n*Quick Loan Inquiry*\n\nApplication ID: ${applicationId}\n${lines.join("\n")}`
+      : `FORTUNE LOAN SERVICES — ${config.label}\nApplication ID: ${applicationId}\n\n${lines.join("\n")}`;
     const payload = { _subject: `Fortune Loan Services | ${config.label} | ${applicationId}`, "Application ID": applicationId, "Form Type": config.label };
-    entries.forEach(item => { payload[item.label || item.fieldKey || "Field"] = item.value; });
+    entries.forEach(item => {
+      const key = form.id === "quickInquiryForm" && item.label === "Consent" ? "Consent" : (item.label || item.fieldKey || "Field");
+      payload[key] = item.value;
+    });
     let waWindow = null;
     try { waWindow = window.open("about:blank", "_blank"); if (waWindow) waWindow.opener = null; } catch (_) {}
     try {
