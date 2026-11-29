@@ -1149,8 +1149,50 @@ document.addEventListener("DOMContentLoaded", () => {
       if ((control.type === "checkbox" || control.type === "radio") && !control.checked) return;
       const labelEl = control.id ? form.querySelector(`label[for="${control.id}"]`) : control.closest("label");
       const fieldKey = control.name || control.id;
-      const label = (labelEl?.innerText || fieldKey).replace(/\s*\*\s*/g," ").replace(/\s+/g," ").trim();
-      const value = control.type === "checkbox" ? (control.value || "Yes") : String(control.value || "").trim();
+
+      // Remove nested controls from the label before reading it. This prevents
+      // every <option> in a dropdown from being included in the exported label.
+      const cleanLabel = labelEl ? labelEl.cloneNode(true) : null;
+      if (cleanLabel) {
+        cleanLabel.querySelectorAll("input, select, textarea, button, option")
+          .forEach(node => node.remove());
+      }
+      let label = (cleanLabel?.textContent || fieldKey)
+        .replace(/\\s*\\*\\s*/g, " ")
+        .replace(/\\s+/g, " ")
+        .trim();
+
+      // Keep consent concise in WhatsApp and email exports.
+      if (/consent|privacy/i.test(fieldKey) || /consent|privacy/i.test(label)) {
+        label = "Consent";
+      }
+
+      // Read only the selected option/value, never the full dropdown contents.
+      const selectedOption = control instanceof HTMLSelectElement
+        ? control.selectedOptions[0]
+        : null;
+      let value = control.type === "checkbox"
+        ? (control.checked ? "Agreed" : "")
+        : String(selectedOption?.value || control.value || "").trim();
+
+      // Format monetary fields in Indian units: 500000 -> ₹5 Lakh.
+      if (value && /amount|loanamount|income|salary|emi|turnover|profit/i.test(`${fieldKey} ${label}`)) {
+        const numericAmount = Number(String(value).replace(/[₹,\\s]/g, ""));
+        if (Number.isFinite(numericAmount) && numericAmount > 0) {
+          const formatUnit = (amount, unit) => {
+            const rounded = Number(amount.toFixed(2));
+            return `${rounded.toLocaleString("en-IN", { maximumFractionDigits: 2 })} ${unit}`;
+          };
+          if (numericAmount >= 10000000) {
+            value = `₹${formatUnit(numericAmount / 10000000, "Crore")}`;
+          } else if (numericAmount >= 100000) {
+            value = `₹${formatUnit(numericAmount / 100000, "Lakh")}`;
+          } else {
+            value = `₹${numericAmount.toLocaleString("en-IN")}`;
+          }
+        }
+      }
+
       if (value) entries.push({label, value, fieldKey});
     });
     const lines = entries.map(item => `${item.label}: ${item.value}`);
