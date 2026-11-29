@@ -893,8 +893,7 @@ document.addEventListener("DOMContentLoaded", () => {
       `Type of Loan: ${value("inqLoanType") === "Other" ? value("inqLoanTypeOther") : value("inqLoanType")}`,
       `Purpose of Loan: ${value("inqPurpose")}`,
       `Income Source: ${value("inqIncomeSource")}`,
-      `Interested in Referral Program: ${value("inqReferralInterest")}`,
-      `Consent & Data Privacy: ${document.getElementById("inqPrivacyConsent")?.checked ? "Agreed" : "Not agreed"}`
+      `Interested in Referral Program: ${value("inqReferralInterest")}`
     ];
     if (value("inqIncomeSource") === "Business Owner / Self Employed") {
       lines.push("", "*BUSINESS / SELF-EMPLOYED DETAILS*",
@@ -1037,7 +1036,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const label = partnerForm.querySelector(`label[for="${el.id}"]`);
         return { name: el.name, label: el.name === "privacyConsent" ? "Partner Registration Consent & Declaration" : (label?.innerText || el.name).replace(/\s*\*\s*$/, "").trim(), value: el.value.trim() };
       }).filter(item => item.value);
-      const message = "*FORTUNE LOAN SERVICES - PARTNER REGISTRATION*\n\n" + entries.map(item => `*${item.label}:* ${item.value}`).join("\n");
+      const message = "*FORTUNE LOAN SERVICES - PARTNER REGISTRATION*\n\n" + entries.filter(item => !/consent|privacy|declaration/i.test(item.name)).map(item => `*${item.label}:* ${item.value}`).join("\n");
       const emailPayload = { _subject: "New Fortune Loan Services - Partner Registration", _template: "table" };
       entries.forEach(item => { emailPayload[item.label] = item.value; });
       const emailDelivery = fetch("/api/send-email", {
@@ -1171,7 +1170,7 @@ document.addEventListener("DOMContentLoaded", () => {
     style.textContent = `#fortuneSubmissionSuccessModal{position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(5,18,36,.58);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}#fortuneSubmissionSuccessModal.is-visible{display:flex}#fortuneSubmissionSuccessModal .fss-card{width:min(100%,480px);background:#fff;border-radius:22px;padding:30px 26px;text-align:center;box-shadow:0 24px 80px #00152e55;color:#10284c}#fortuneSubmissionSuccessModal .fss-icon{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;margin:0 auto 16px;background:#e9f8ef;color:#16834a;font-size:34px;font-weight:900}#fortuneSubmissionSuccessModal h2{margin:0 0 10px;font-size:clamp(23px,5vw,30px)}#fortuneSubmissionSuccessModal p{line-height:1.6;color:#5d6b7d;margin:8px 0}#fortuneSubmissionSuccessModal .fss-id{display:block;margin:16px 0;padding:13px 12px;border:1px dashed #c5a45d;border-radius:10px;background:#fffaf0;color:#092c58;font-weight:800;overflow-wrap:anywhere}#fortuneSubmissionSuccessModal .fss-ok{margin-top:15px;min-width:140px;padding:13px 25px;border:0;border-radius:10px;background:#092c58;color:#fff;font-weight:800;cursor:pointer}`;
     document.head.appendChild(style);
     modal = document.createElement("div"); modal.id = "fortuneSubmissionSuccessModal"; modal.setAttribute("aria-hidden","true");
-    modal.innerHTML = `<section class="fss-card" role="dialog" aria-modal="true" aria-labelledby="fssTitle"><div class="fss-icon" aria-hidden="true">✓</div><h2 id="fssTitle">Submission Successful!</h2><p id="fssMessage">Your form has been submitted successfully.</p><span class="fss-id" id="fssApplicationId"></span><p>Thank you for submitting your application. We have received your details and will contact you soon.</p><button type="button" class="fss-ok" id="fssOk">OK</button></section>`;
+    modal.innerHTML = `<section class="fss-card" role="dialog" aria-modal="true" aria-labelledby="fssTitle"><div class="fss-icon" aria-hidden="true">✓</div><h2 id="fssTitle">Submission Successful!</h2><p id="fssMessage">Your form has been submitted successfully.</p><span class="fss-id" id="fssApplicationId"></span><p>Your reference ID has also been included in the email and WhatsApp message.</p><button type="button" class="fss-ok" id="fssOk">OK</button></section>`;
     document.body.appendChild(modal); return modal;
   };
   document.addEventListener("submit", async event => {
@@ -1200,7 +1199,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const entries = [];
     if (form.id === "quickInquiryForm") {
       // Explicit field map for Quick Loan Inquiry: never export dropdown option lists as labels.
-      const read = name => String(form.elements.namedItem(name)?.value || "").trim();  
+      const read = name => String(form.elements.namedItem(name)?.value || "").trim();
       const quickFields = [
         ["Full Name", read("fullName")],
         ["Primary Mobile Number", read("mobile")],
@@ -1236,7 +1235,8 @@ document.addEventListener("DOMContentLoaded", () => {
         if (value) entries.push({label, value, fieldKey});
       });
     }
-    const lines = entries.map(item => `${item.label}: ${item.value}`);
+    // Consent is retained in the Resend email payload, but excluded from WhatsApp.
+    const lines = entries.filter(item => !/consent|privacyconsent/i.test(String(item.fieldKey || "")) && !/^consent(?:\b|\s|\s*&)/i.test(item.label)).map(item => `${item.label}: ${item.value}`);
     const message = `FORTUNE LOAN SERVICES — ${config.label}\nApplication ID: ${applicationId}\n\n${lines.join("\n")}`;
     const payload = { _subject: `Fortune Loan Services | ${config.label} | ${applicationId}`, "Application ID": applicationId, "Form Type": config.label };
     entries.forEach(item => { payload[item.label || item.fieldKey || "Field"] = item.value; });
