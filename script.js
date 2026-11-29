@@ -524,6 +524,16 @@ document.addEventListener("DOMContentLoaded", () => {
       quickStatus.textContent = "";
       quickEmailStatus.textContent = "";
 
+      let applicationId;
+      try {
+        applicationId = createApplicationId("QI", quickForm);
+      } catch (error) {
+        quickStatus.textContent = error.message;
+        quickSubmitting = false;
+        if (quickSubmit) quickSubmit.disabled = false;
+        return;
+      }
+
       const data = new FormData(quickForm);
       // Read the currently selected option only. Do not serialize the full
       // Loan Type dropdown option list into the enquiry/export.
@@ -535,6 +545,7 @@ document.addEventListener("DOMContentLoaded", () => {
         "Hello Fortune Loan Services!",
         "",
         "Quick Loan Inquiry",
+        `Application ID: ${applicationId}`,
         `Name: ${value("fullName")}`,
         `Mobile: ${value("mobile")}`,
         `City: ${value("city")}`,
@@ -545,7 +556,9 @@ document.addEventListener("DOMContentLoaded", () => {
         `Employment: ${value("employmentType")}`
       ].join("\n");
       const emailPayload = {
-        _subject: `New Fortune Loan Services Quick Inquiry - ${value("fullName")}`,
+        _subject: `New Fortune Loan Services Quick Inquiry - ${applicationId} - ${value("fullName")}`,
+        "Application ID": applicationId,
+        "Form Type": "Quick Loan Inquiry",
         "Full Name": value("fullName"),
         "Mobile Number": value("mobile"),
         City: value("city"),
@@ -881,7 +894,7 @@ document.addEventListener("DOMContentLoaded", () => {
       `Purpose of Loan: ${value("inqPurpose")}`,
       `Income Source: ${value("inqIncomeSource")}`,
       `Interested in Referral Program: ${value("inqReferralInterest")}`,
-      `Consent: ${document.getElementById("inqPrivacyConsent")?.checked ? "Agreed" : "Not agreed"}`
+      `Consent & Data Privacy: ${document.getElementById("inqPrivacyConsent")?.checked ? "Agreed" : "Not agreed"}`
     ];
     if (value("inqIncomeSource") === "Business Owner / Self Employed") {
       lines.push("", "*BUSINESS / SELF-EMPLOYED DETAILS*",
@@ -1113,11 +1126,33 @@ document.addEventListener("DOMContentLoaded", () => {
     referForm: { code: "RE", label: "Refer and Earn", button: "Send Referral on WhatsApp ↗" },
     inquiryForm: { code: "LA", label: "Loan Application", button: "Submit Inquiry ↗" }
   };
-  const createApplicationId = code => {
-    const date = new Date();
-    const stamp = `${date.getFullYear()}${String(date.getMonth()+1).padStart(2,"0")}${String(date.getDate()).padStart(2,"0")}`;
-    const random = (window.crypto && crypto.randomUUID) ? crypto.randomUUID().replace(/-/g,"").slice(0,8).toUpperCase() : Math.random().toString(36).slice(2,10).toUpperCase();
-    return `FLS-${code}-${stamp}-${random}`;
+  const getApplicantMobileLast4 = form => {
+    const preferredIds = ["mobile", "pfMobile", "inqContact", "contact", "phone", "mobileNumber", "applicantMobile"];
+    let mobileField = null;
+    for (const id of preferredIds) {
+      const candidate = form.querySelector(`#${CSS.escape(id)}`);
+      if (candidate && !/ref(erence)?/i.test(`${candidate.id} ${candidate.name}`)) {
+        mobileField = candidate;
+        break;
+      }
+    }
+    if (!mobileField) {
+      mobileField = [...form.querySelectorAll('input[type="tel"],input[inputmode="numeric"],input[name],input[id]')]
+        .find(field => /mobile|phone|contact/i.test(`${field.name || ""} ${field.id || ""}`) &&
+          !/ref(erence)?/i.test(`${field.name || ""} ${field.id || ""}`));
+    }
+    const digits = String(mobileField?.value || "").replace(/\D/g, "");
+    if (digits.length < 4) throw new Error("Please enter a valid mobile number to generate your Application ID.");
+    return digits.slice(-4);
+  };
+
+  const createApplicationId = (code, form) => {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit"
+    }).formatToParts(new Date());
+    const dateParts = Object.fromEntries(parts.map(part => [part.type, part.value]));
+    const stamp = `${dateParts.year}${dateParts.month}${dateParts.day}`;
+    return `FLS-${code}-${stamp}-${getApplicantMobileLast4(form)}`;
   };
   const ensureSubmissionModal = () => {
     let modal = document.getElementById("fortuneSubmissionSuccessModal");
@@ -1141,7 +1176,17 @@ document.addEventListener("DOMContentLoaded", () => {
     const submitButton = form.querySelector('button[type="submit"]');
     const originalButtonText = submitButton ? submitButton.textContent : "Submit";
     if (submitButton) { submitButton.disabled = true; submitButton.textContent = "Submitting…"; }
-    const applicationId = createApplicationId(config.code);
+    let applicationId;
+    try {
+      applicationId = createApplicationId(config.code, form);
+    } catch (error) {
+      const status = form.querySelector('[role="status"]');
+      if (status) status.textContent = error.message;
+      else alert(error.message);
+      delete form.dataset.unifiedSubmitting;
+      if (submitButton) { submitButton.disabled = false; submitButton.textContent = originalButtonText; }
+      return;
+    }
     const entries = [];
     const controls = [...form.querySelectorAll("input,select,textarea")];
     controls.forEach(control => {
@@ -1149,50 +1194,8 @@ document.addEventListener("DOMContentLoaded", () => {
       if ((control.type === "checkbox" || control.type === "radio") && !control.checked) return;
       const labelEl = control.id ? form.querySelector(`label[for="${control.id}"]`) : control.closest("label");
       const fieldKey = control.name || control.id;
-
-      // Remove nested controls from the label before reading it. This prevents
-      // every <option> in a dropdown from being included in the exported label.
-      const cleanLabel = labelEl ? labelEl.cloneNode(true) : null;
-      if (cleanLabel) {
-        cleanLabel.querySelectorAll("input, select, textarea, button, option")
-          .forEach(node => node.remove());
-      }
-      let label = (cleanLabel?.textContent || fieldKey)
-        .replace(/\\s*\\*\\s*/g, " ")
-        .replace(/\\s+/g, " ")
-        .trim();
-
-      // Keep consent concise in WhatsApp and email exports.
-      if (/consent|privacy/i.test(fieldKey) || /consent|privacy/i.test(label)) {
-        label = "Consent";
-      }
-
-      // Read only the selected option/value, never the full dropdown contents.
-      const selectedOption = control instanceof HTMLSelectElement
-        ? control.selectedOptions[0]
-        : null;
-      let value = control.type === "checkbox"
-        ? (control.checked ? "Agreed" : "")
-        : String(selectedOption?.value || control.value || "").trim();
-
-      // Format monetary fields in Indian units: 500000 -> ₹5 Lakh.
-      if (value && /amount|loanamount|income|salary|emi|turnover|profit/i.test(`${fieldKey} ${label}`)) {
-        const numericAmount = Number(String(value).replace(/[₹,\\s]/g, ""));
-        if (Number.isFinite(numericAmount) && numericAmount > 0) {
-          const formatUnit = (amount, unit) => {
-            const rounded = Number(amount.toFixed(2));
-            return `${rounded.toLocaleString("en-IN", { maximumFractionDigits: 2 })} ${unit}`;
-          };
-          if (numericAmount >= 10000000) {
-            value = `₹${formatUnit(numericAmount / 10000000, "Crore")}`;
-          } else if (numericAmount >= 100000) {
-            value = `₹${formatUnit(numericAmount / 100000, "Lakh")}`;
-          } else {
-            value = `₹${numericAmount.toLocaleString("en-IN")}`;
-          }
-        }
-      }
-
+      const label = (labelEl?.innerText || fieldKey).replace(/\s*\*\s*/g," ").replace(/\s+/g," ").trim();
+      const value = control.type === "checkbox" ? (control.value || "Yes") : String(control.value || "").trim();
       if (value) entries.push({label, value, fieldKey});
     });
     const lines = entries.map(item => `${item.label}: ${item.value}`);
