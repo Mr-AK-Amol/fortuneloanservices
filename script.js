@@ -551,7 +551,7 @@ document.addEventListener("DOMContentLoaded", () => {
         `City: ${value("city")}`,
         `PIN Code: ${value("pincode")}`,
         `Loan Type: ${value("loanType")}`,
-        `Required Loan Amount: ${formatRequiredLoanAmount(value("loanAmount"))}`,
+        `Required Amount: ₹${value("loanAmount")}`,
         `CIBIL Issue: ${value("cibilIssue")}`,
         `Employment: ${value("employmentType")}`
       ].join("\n");
@@ -564,7 +564,7 @@ document.addEventListener("DOMContentLoaded", () => {
         City: value("city"),
         "PIN Code": value("pincode"),
         "Loan Type": value("loanType"),
-        "Required Loan Amount": formatRequiredLoanAmount(value("loanAmount")),
+        "Required Loan Amount": `₹${value("loanAmount")}`,
         "CIBIL Issue": value("cibilIssue"),
         "Employment Type": value("employmentType"),
         Consent: "Agreed"
@@ -1146,14 +1146,13 @@ document.addEventListener("DOMContentLoaded", () => {
     return digits.slice(-4);
   };
 
-  // Format only the required loan amount for outgoing Email/WhatsApp text.
-  // The form input remains numeric and unchanged for validation/calculations.
+  // Keep the form's numeric value untouched; format only outgoing email/WhatsApp exports.
   const formatRequiredLoanAmount = rawValue => {
-    const amount = Number(String(rawValue ?? "").replace(/[^0-9.]/g, ""));
+    const amount = Number(String(rawValue ?? "").replace(/,/g, "").trim());
     if (!Number.isFinite(amount) || amount <= 0) return String(rawValue ?? "").trim();
-    const compact = value => Number(value.toFixed(2)).toString();
-    if (amount >= 10000000) return `${compact(amount / 10000000)} Crore`;
-    if (amount >= 100000) return `${compact(amount / 100000)} Lakh`;
+    const clean = number => Number(number.toFixed(2)).toString();
+    if (amount >= 10000000) return `${clean(amount / 10000000)} Crore`;
+    if (amount >= 100000) return `${clean(amount / 100000)} Lakh`;
     return `₹${new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(amount)}`;
   };
 
@@ -1199,30 +1198,48 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
     const entries = [];
-    const controls = [...form.querySelectorAll("input,select,textarea")];
-    controls.forEach(control => {
-      if ((!control.name && !control.id) || control.disabled || ["submit","button","reset","file"].includes(control.type)) return;
-      if ((control.type === "checkbox" || control.type === "radio") && !control.checked) return;
-      const labelEl = control.id ? form.querySelector(`label[for="${control.id}"]`) : control.closest("label");
-      const fieldKey = control.name || control.id;
-      // Remove nested controls from labels so select options are not exported as label text.
-      let labelText = "";
-      if (labelEl) {
-        const labelClone = labelEl.cloneNode(true);
-        labelClone.querySelectorAll("input,select,textarea,button").forEach(node => node.remove());
-        labelText = labelClone.textContent || "";
-      }
-      const label = (labelText || fieldKey).replace(/\s*\*\s*/g," ").replace(/\s+/g," ").trim();
-      let value = control.type === "checkbox" ? (control.value || "Yes") : String(control.value || "").trim();
-      if (/^loanAmount$/i.test(fieldKey) || /^Required Loan Amount/i.test(label)) {
-        value = formatRequiredLoanAmount(value);
-      }
-      if (value) entries.push({label, value, fieldKey});
-    });
+    if (form.id === "quickInquiryForm") {
+      // Explicit field map for Quick Loan Inquiry: never export dropdown option lists as labels.
+      const read = name => String(form.elements.namedItem(name)?.value || "").trim();
+      const quickFields = [
+        ["Full Name", read("fullName")],
+        ["Primary Mobile Number", read("mobile")],
+        ["City / Location", read("city")],
+        ["PIN Code", read("pincode")],
+        ["Loan Type", read("loanType")],
+        ["Required Loan Amount", formatRequiredLoanAmount(read("loanAmount"))],
+        ["Employment Type", read("employmentType")],
+        ["CIBIL Issue?", read("cibilIssue")],
+        ["Consent", form.elements.namedItem("consent")?.checked ? "Agreed" : "Not agreed"]
+      ];
+      quickFields.forEach(([label, value]) => {
+        if (value) entries.push({ label, value, fieldKey: label });
+      });
+    } else {
+      const controls = [...form.querySelectorAll("input,select,textarea")];
+      controls.forEach(control => {
+        if ((!control.name && !control.id) || control.disabled || ["submit","button","reset","file"].includes(control.type)) return;
+        if ((control.type === "checkbox" || control.type === "radio") && !control.checked) return;
+        const labelEl = control.id ? form.querySelector(`label[for="${control.id}"]`) : control.closest("label");
+        const fieldKey = control.name || control.id;
+        let labelText = "";
+        if (labelEl) {
+          const labelClone = labelEl.cloneNode(true);
+          labelClone.querySelectorAll("input,select,textarea,button").forEach(node => node.remove());
+          labelText = labelClone.textContent || "";
+        }
+        const label = (labelText || fieldKey).replace(/\s*\*\s*/g," ").replace(/\s+/g," ").trim();
+        let value = control.type === "checkbox" ? (control.value || "Yes") : String(control.value || "").trim();
+        if (/^(loanAmount|inqAmount)$/i.test(fieldKey) || /required loan amount/i.test(label)) {
+          value = formatRequiredLoanAmount(value);
+        }
+        if (value) entries.push({label, value, fieldKey});
+      });
+    }
     const lines = entries.map(item => `${item.label}: ${item.value}`);
     const message = `FORTUNE LOAN SERVICES — ${config.label}\nApplication ID: ${applicationId}\n\n${lines.join("\n")}`;
     const payload = { _subject: `Fortune Loan Services | ${config.label} | ${applicationId}`, "Application ID": applicationId, "Form Type": config.label };
-    entries.forEach((item, index) => { payload[`${item.label || item.fieldKey || "Field"} ${index+1}`] = item.value; });
+    entries.forEach(item => { payload[item.label || item.fieldKey || "Field"] = item.value; });
     let waWindow = null;
     try { waWindow = window.open("about:blank", "_blank"); if (waWindow) waWindow.opener = null; } catch (_) {}
     try {
