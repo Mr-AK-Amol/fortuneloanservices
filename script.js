@@ -218,26 +218,6 @@ document.addEventListener("DOMContentLoaded", () => {
     };
     makeTrack(lenders.slice(0, 10), 0);
     makeTrack(lenders.slice(4, 14), 1);
-            const logo = document.createElement("span");
-        logo.className = "bank-stream-logo";
-        const img = document.createElement("img");
-        img.alt = "";
-        img.loading = "lazy";
-        img.referrerPolicy = "no-referrer";
-        img.src = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(lender.domain)}&sz=64`;
-        img.onerror = () => { img.remove(); logo.textContent = lender.short; };
-        logo.appendChild(img);
-        const name = document.createElement("span");
-        name.className = "bank-stream-name";
-        name.textContent = lender.name;
-        card.append(logo, name);
-        track.appendChild(card);
-      });
-      lane.appendChild(track);
-      bankStreams.appendChild(lane);
-    };
-    makeTrack(lenders.slice(0, 10), 0);
-    makeTrack(lenders.slice(4, 14), 1);
     makeTrack(lenders.slice(2, 12), 2);
     makeTrack(lenders.slice(6, 16), 3);
     makeTrack(lenders.slice(0, 10), 4);
@@ -418,7 +398,7 @@ document.addEventListener("DOMContentLoaded", () => {
       };
 
       amount.textContent = formatINR(existingTotal);
-          }
+    }
 
     const scheduleHeroRotation = () => {
       window.clearTimeout(heroRotationTimer);
@@ -618,7 +598,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const salariedFields = document.getElementById("salariedFields");
   const setSectionVisibility = (section, visible) => {
     if (!section) return;
-        section.hidden = !visible;
+    section.hidden = !visible;
     section.querySelectorAll("[data-required-when-visible]").forEach(field => {
       field.required = visible && !field.closest("[hidden]");
       if (!field.required) field.removeAttribute("aria-invalid");
@@ -819,7 +799,6 @@ document.addEventListener("DOMContentLoaded", () => {
         valid = false;
       }
     });
-        });
     const contact = document.getElementById("inqContact");
     const pin = document.getElementById("inqPin");
     const aadhaar = document.getElementById("inqAadhaar");
@@ -1009,7 +988,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
   }
-  // Contact form
+
   const contactForm = document.getElementById("contactForm");
   if (contactForm) {
     const mobile = document.getElementById("cfMobile");
@@ -1025,7 +1004,6 @@ document.addEventListener("DOMContentLoaded", () => {
     mobile.addEventListener("input", () => mobile.setCustomValidity(""));
   }
 
-  // Partner registration form
   const partnerForm = document.getElementById("partnerForm");
   if (partnerForm) {
     const mobile = document.getElementById("pfMobile");
@@ -1059,7 +1037,6 @@ document.addEventListener("DOMContentLoaded", () => {
     pincode.addEventListener("input", () => pincode.setCustomValidity(""));
   }
 
-  // Loan calculator
   const calculatorButton = document.getElementById("calcBtn");
   const calculatorResults = {
     emi: document.getElementById("emiValue"),
@@ -1113,26 +1090,11 @@ document.addEventListener("DOMContentLoaded", () => {
     calculateEmi();
   }
 
-  // Monthly income range labels
-  [["inqIncomeMin","inqIncomeMax","incomeMinLabel","incomeMaxLabel"],["cfIncomeMin","cfIncomeMax","cfIncomeMinLabel","cfIncomeMaxLabel"]].forEach(([minId,maxId,minLabel,maxLabel]) => {
-    const min = document.getElementById(minId), max = document.getElementById(maxId);
-    const ml = document.getElementById(minLabel), xl = document.getElementById(maxLabel);
-    if (!min || !max || !ml || !xl) return;
-    const fmt = n => Number(n).toLocaleString("en-IN");
-    const update = changed => {
-      if (Number(min.value) > Number(max.value)) {
-        if (changed === min) max.value = min.value;
-        else min.value = max.value;
-      }
-      ml.textContent = fmt(min.value);
-      xl.textContent = fmt(max.value);
-    };
-    min.addEventListener("input", () => update(min));
-    max.addEventListener("input", () => update(max));
-    update();
-  });
+// Monthly income is selected from optional dropdowns on both enquiry forms.
+[ ["inqIncomeMin","inqIncomeMax","incomeMinLabel","incomeMaxLabel"], ["cfIncomeMin","cfIncomeMax","cfIncomeMinLabel","cfIncomeMaxLabel"] ].forEach(([minId,maxId,minLabel,maxLabel])=>{const min=document.getElementById(minId),max=document.getElementById(maxId),ml=document.getElementById(minLabel),xl=document.getElementById(maxLabel);if(!min||!max||!ml||!xl)return;const fmt=n=>Number(n).toLocaleString("en-IN");const update=(changed)=>{if(Number(min.value)>Number(max.value)){if(changed===min)max.value=min.value;else min.value=max.value;}ml.textContent=fmt(min.value);xl.textContent=fmt(max.value);};min.addEventListener("input",()=>update(min));max.addEventListener("input",()=>update(max));update();});
 
-  // Expert contact popup
+
+  // Expert contact popup: the phone CTA opens the device dialer.
   const expertModal = document.getElementById("expertModal");
   if (expertModal) {
     const openExpert = () => { expertModal.classList.add("show"); expertModal.setAttribute("aria-hidden", "false"); document.body.classList.add("expert-modal-open"); };
@@ -1143,36 +1105,30 @@ document.addEventListener("DOMContentLoaded", () => {
       if (event.key === "Escape" && expertModal.classList.contains("show")) closeExpert();
     });
   }
-
-  // Unified successful-submission flow for the customer forms.
+  // Unified successful-submission flow for the four customer forms.
+  // Capture phase prevents the legacy per-form handlers from submitting twice.
   const unifiedForms = {
     quickInquiryForm: { code: "QI", label: "Quick Loan Inquiry", button: "Submit Loan Inquiry ↗" },
     partnerForm: { code: "PR", label: "Partner Registration", button: "Register as Loan Partner ↗" },
     referForm: { code: "RE", label: "Refer and Earn", button: "Send Referral on WhatsApp ↗" },
     inquiryForm: { code: "LA", label: "Loan Application", button: "Submit Inquiry ↗" }
   };
-
   const createApplicationId = code => {
     const date = new Date();
     const stamp = `${date.getFullYear()}${String(date.getMonth()+1).padStart(2,"0")}${String(date.getDate()).padStart(2,"0")}`;
     const random = (window.crypto && crypto.randomUUID) ? crypto.randomUUID().replace(/-/g,"").slice(0,8).toUpperCase() : Math.random().toString(36).slice(2,10).toUpperCase();
     return `FLS-${code}-${stamp}-${random}`;
   };
-
   const ensureSubmissionModal = () => {
     let modal = document.getElementById("fortuneSubmissionSuccessModal");
     if (modal) return modal;
     const style = document.createElement("style");
     style.textContent = `#fortuneSubmissionSuccessModal{position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(5,18,36,.58);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}#fortuneSubmissionSuccessModal.is-visible{display:flex}#fortuneSubmissionSuccessModal .fss-card{width:min(100%,480px);background:#fff;border-radius:22px;padding:30px 26px;text-align:center;box-shadow:0 24px 80px #00152e55;color:#10284c}#fortuneSubmissionSuccessModal .fss-icon{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;margin:0 auto 16px;background:#e9f8ef;color:#16834a;font-size:34px;font-weight:900}#fortuneSubmissionSuccessModal h2{margin:0 0 10px;font-size:clamp(23px,5vw,30px)}#fortuneSubmissionSuccessModal p{line-height:1.6;color:#5d6b7d;margin:8px 0}#fortuneSubmissionSuccessModal .fss-id{display:block;margin:16px 0;padding:13px 12px;border:1px dashed #c5a45d;border-radius:10px;background:#fffaf0;color:#092c58;font-weight:800;overflow-wrap:anywhere}#fortuneSubmissionSuccessModal .fss-ok{margin-top:15px;min-width:140px;padding:13px 25px;border:0;border-radius:10px;background:#092c58;color:#fff;font-weight:800;cursor:pointer}`;
     document.head.appendChild(style);
-    modal = document.createElement("div");
-    modal.id = "fortuneSubmissionSuccessModal";
-    modal.setAttribute("aria-hidden","true");
+    modal = document.createElement("div"); modal.id = "fortuneSubmissionSuccessModal"; modal.setAttribute("aria-hidden","true");
     modal.innerHTML = `<section class="fss-card" role="dialog" aria-modal="true" aria-labelledby="fssTitle"><div class="fss-icon" aria-hidden="true">✓</div><h2 id="fssTitle">Submission Successful!</h2><p id="fssMessage">Your form has been submitted successfully.</p><span class="fss-id" id="fssApplicationId"></span><p>Your reference ID has also been included in the email and WhatsApp message.</p><button type="button" class="fss-ok" id="fssOk">OK</button></section>`;
-    document.body.appendChild(modal);
-    return modal;
+    document.body.appendChild(modal); return modal;
   };
-
   document.addEventListener("submit", async event => {
     const form = event.target;
     const config = form && unifiedForms[form.id];
@@ -1185,98 +1141,60 @@ document.addEventListener("DOMContentLoaded", () => {
     const submitButton = form.querySelector('button[type="submit"]');
     const originalButtonText = submitButton ? submitButton.textContent : "Submit";
     if (submitButton) { submitButton.disabled = true; submitButton.textContent = "Submitting…"; }
-
     const applicationId = createApplicationId(config.code);
     const entries = [];
     const controls = [...form.querySelectorAll("input,select,textarea")];
-
     controls.forEach(control => {
       if ((!control.name && !control.id) || control.disabled || ["submit","button","reset","file"].includes(control.type)) return;
       if ((control.type === "checkbox" || control.type === "radio") && !control.checked) return;
-
-      const labelEl = control.id
-        ? form.querySelector(`label[for="${control.id}"]`)
-        : control.closest("label");
-
+      const labelEl = control.id ? form.querySelector(`label[for="${control.id}"]`) : control.closest("label");
       const fieldKey = control.name || control.id;
-
-      // BUG FIX:
-      // Clone the label and remove all form controls inside it before reading
-      // its text. This prevents every dropdown option from being exported.
+      // Read label text without nested form controls. A label that wraps a
+      // <select> also contains every option in innerText; exporting innerText
+      // caused all loan types/employment/CIBIL choices to appear in the message.
       const cleanLabel = labelEl ? labelEl.cloneNode(true) : null;
       if (cleanLabel) {
-        cleanLabel.querySelectorAll("input,select,textarea,button,option").forEach(node => node.remove());
+        cleanLabel.querySelectorAll("input, select, textarea, button, option").forEach(node => node.remove());
       }
-
       const label = (cleanLabel?.textContent || fieldKey)
-        .replace(/\s*\*\s*/g," ")
-        .replace(/\s+/g," ")
+        .replace(/\s*\*\s*/g, " ")
+        .replace(/\s+/g, " ")
         .trim();
 
-      // For select controls, control.value is the selected option only.
+      // Select controls contribute only the currently selected option.
+      const selectedOption = control instanceof HTMLSelectElement
+        ? control.selectedOptions[0]
+        : null;
       const value = control.type === "checkbox"
         ? (control.value || "Yes")
-        : String(control.value || "").trim();
-
+        : String(control.value || selectedOption?.textContent || "").trim();
       if (value) entries.push({label, value, fieldKey});
     });
-
     const lines = entries.map(item => `${item.label}: ${item.value}`);
     const message = `FORTUNE LOAN SERVICES — ${config.label}\nApplication ID: ${applicationId}\n\n${lines.join("\n")}`;
-
-    const payload = {
-      _subject: `Fortune Loan Services | ${config.label} | ${applicationId}`,
-      "Application ID": applicationId,
-      "Form Type": config.label
-    };
-
-    entries.forEach((item, index) => {
-      payload[`${item.label || item.fieldKey || "Field"} ${index+1}`] = item.value;
-    });
-
+    const payload = { _subject: `Fortune Loan Services | ${config.label} | ${applicationId}`, "Application ID": applicationId, "Form Type": config.label };
+    entries.forEach((item, index) => { payload[`${item.label || item.fieldKey || "Field"} ${index+1}`] = item.value; });
     let waWindow = null;
+    try { waWindow = window.open("about:blank", "_blank"); if (waWindow) waWindow.opener = null; } catch (_) {}
     try {
-      waWindow = window.open("about:blank", "_blank");
-      if (waWindow) waWindow.opener = null;
-    } catch (_) {}
-
-    try {
-      const response = await fetch("/api/send-email", {
-        method:"POST",
-        headers:{"Content-Type":"application/json","Accept":"application/json"},
-        body:JSON.stringify(payload)
-      });
+      const response = await fetch("/api/send-email", {method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(payload)});
       const result = await response.json().catch(()=>({}));
-      if (!response.ok || result.success === false || result.success === "false") {
-        throw new Error(result.message || "Email submission could not be confirmed.");
-      }
-
-      if (waWindow) {
-        waWindow.location.href = `https://wa.me/919028346900?text=${encodeURIComponent(message)}`;
-      } else {
-        window.open(`https://wa.me/919028346900?text=${encodeURIComponent(message)}`,"_blank");
-      }
-
+      if (!response.ok || result.success === false || result.success === "false") throw new Error(result.message || "Email submission could not be confirmed.");
+      if (waWindow) waWindow.location.href = `https://wa.me/919028346900?text=${encodeURIComponent(message)}`;
+      else window.open(`https://wa.me/919028346900?text=${encodeURIComponent(message)}`,"_blank");
       const modal = ensureSubmissionModal();
       modal.querySelector("#fssMessage").textContent = `${config.label} has been submitted successfully.`;
       modal.querySelector("#fssApplicationId").textContent = applicationId;
-      modal.classList.add("is-visible");
-      modal.setAttribute("aria-hidden","false");
-
+      modal.classList.add("is-visible"); modal.setAttribute("aria-hidden","false");
       const ok = modal.querySelector("#fssOk");
       const close = () => {
-        modal.classList.remove("is-visible");
-        modal.setAttribute("aria-hidden","true");
+        modal.classList.remove("is-visible"); modal.setAttribute("aria-hidden","true");
         form.reset();
         form.dispatchEvent(new Event("reset", {bubbles:true}));
         delete form.dataset.unifiedSubmitting;
-        if (submitButton) {
-          submitButton.disabled = false;
-          submitButton.textContent = originalButtonText;
-        }
+        if (submitButton) { submitButton.disabled = false; submitButton.textContent = originalButtonText; }
       };
-      ok.onclick = close;
-      ok.focus();
+      ok.onclick = close; ok.focus();
     } catch (error) {
       if (waWindow && !waWindow.closed) waWindow.close();
       console.error(`${config.label} submission failed:`, error);
@@ -1284,10 +1202,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (status) status.textContent = `Submission could not be confirmed. ${error.message || "Please try again."}`;
       else alert(`Submission could not be confirmed. ${error.message || "Please try again."}`);
       delete form.dataset.unifiedSubmitting;
-      if (submitButton) {
-        submitButton.disabled = false;
-        submitButton.textContent = originalButtonText;
-      }
+      if (submitButton) { submitButton.disabled = false; submitButton.textContent = originalButtonText; }
     }
   }, true);
 });
