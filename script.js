@@ -1150,7 +1150,25 @@ document.addEventListener("DOMContentLoaded", () => {
       const labelEl = control.id ? form.querySelector(`label[for="${control.id}"]`) : control.closest("label");
       const fieldKey = control.name || control.id;
       const label = (labelEl?.innerText || fieldKey).replace(/\s*\*\s*/g," ").replace(/\s+/g," ").trim();
-      const value = control.type === "checkbox" ? (control.value || "Yes") : String(control.value || "").trim();
+
+      // For dropdowns, export only the currently selected option.
+      // Never serialize the dropdown's option list or placeholder text.
+      let value = "";
+      if (control instanceof HTMLSelectElement) {
+        const selectedOptions = Array.from(control.selectedOptions || []);
+        value = selectedOptions
+          .filter(option => option.value.trim() !== "" && !option.disabled)
+          .map(option => String(option.value || option.textContent || "").trim())
+          .filter(Boolean)
+          .join(", ");
+      } else if (control.type === "checkbox") {
+        value = control.checked ? (control.value || "Yes") : "";
+      } else if (control.type === "radio") {
+        value = control.checked ? String(control.value || "").trim() : "";
+      } else {
+        value = String(control.value || "").trim();
+      }
+
       if (value) entries.push({label, value, fieldKey});
     });
     const lines = entries.map(item => `${item.label}: ${item.value}`);
