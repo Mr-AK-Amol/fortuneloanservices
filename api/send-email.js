@@ -78,7 +78,7 @@ module.exports = async function handler(req, res) {
     try { result = raw ? JSON.parse(raw) : {}; } catch { result = { message: raw }; }
 
     if (!upstream.ok) {
-      console.error("Resend API error:", upstream.status, result);
+      console.error("Resend API error:", upstream.status, result); 
       const detail = result.message || result.name || `Resend returned HTTP ${upstream.status}.`;
       return res.status(502).json({
         success: false,
