@@ -32,9 +32,15 @@ module.exports = async function handler(req, res) {
     const entries = Object.entries(payload)
       .filter(([key]) => !key.startsWith("_") && !["to", "from", "cc", "bcc", "reply_to"].includes(key.toLowerCase()))
       .map(([key, value]) => {
+        // Normalize the long Quick Inquiry consent sentence from older/cached
+        // frontend versions so Resend always displays the concise field label.
+        const rawKey = String(key);
+        const normalizedKey = /i agree to be contacted by fortune loan services/i.test(rawKey)
+          ? "Consent"
+          : rawKey;
         const safeValue = Array.isArray(value) ? value.join(", ")
           : (value === null || value === undefined ? "" : String(value));
-        return [String(key).slice(0, 180), safeValue.slice(0, 12000)];
+        return [normalizedKey.slice(0, 180), safeValue.slice(0, 12000)];
       })
       .filter(([, value]) => value.trim() !== "");
 
