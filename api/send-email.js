@@ -28,6 +28,8 @@ module.exports = async function handler(req, res) {
     // Ignore client-supplied provider/system fields and keep delivery destination fixed.
     const subject = String(payload._subject || "New Fortune Loan Services Website Enquiry")
       .replace(/[\r\n]+/g, " ").slice(0, 180);
+    const applicationId = String(payload["Application ID"] || "")
+      .replace(/[^A-Za-z0-9_-]/g, "").slice(0, 100);
 
     const entries = Object.entries(payload)
       .filter(([key]) => !key.startsWith("_") && !["to", "from", "cc", "bcc", "reply_to"].includes(key.toLowerCase()))
@@ -58,12 +60,17 @@ module.exports = async function handler(req, res) {
 
     const textBody = entries.map(([key, value]) => `${key}: ${value}`).join("\n\n");
 
+    const resendHeaders = {
+      "Authorization": `Bearer ${apiKey}`,
+      "Content-Type": "application/json"
+    };
+    if (applicationId.startsWith("FLS-QI-")) {
+      resendHeaders["Idempotency-Key"] = `quick-inquiry-${applicationId}`;
+    }
+
     const upstream = await fetch("https://api.resend.com/emails", {
       method: "POST",
-      headers: {
-        "Authorization": `Bearer ${apiKey}`,
-        "Content-Type": "application/json"
-      },
+      headers: resendHeaders,
       body: JSON.stringify({
         from: "Fortune Loan Services <notifications@fortuneloan.services>",
         to: ["loanservicesfortune@gmail.com"],

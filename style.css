@@ -3971,3 +3971,69 @@ MIT License, Copyright (c) vinodjangid07, vinodjangid07 (Vinod Jangid), PapaUiis
   .nav-links>a{white-space:nowrap}
   .nav-links .nav-cta,.nav-links .nav-contact-cta{padding:10px 13px!important}
 }
+
+/* Quick Inquiry payment and consent additions */
+.qi-payment-terms{margin:22px 0 16px;padding:18px 20px;border:1px solid rgba(9,44,88,.16);border-radius:16px;background:#fbfaf7;color:#18304d}
+.qi-payment-terms h3{margin:0 0 10px;font-size:1.05rem;color:#092c58}
+.qi-payment-terms ol{margin:0;padding-left:20px;display:grid;gap:8px;font-size:.88rem;line-height:1.55}
+.qi-payment-terms .quick-inquiry-consent{margin-top:15px}
+.qi-action-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.qi-action-row button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.25)}
+.qi-pay-button{background:linear-gradient(135deg,#092c58,#174d83)!important}
+.qi-final-submit{background:linear-gradient(135deg,#b88632,#e1b95f)!important;color:#10233a!important}
+.qi-payment-modal{position:fixed;inset:0;z-index:10050;display:none;align-items:center;justify-content:center;padding:18px}
+.qi-payment-modal.is-open{display:flex}
+.qi-payment-backdrop{position:absolute;inset:0;background:rgba(5,18,35,.76);backdrop-filter:blur(7px)}
+.qi-payment-dialog{position:relative;z-index:1;width:min(100%,520px);max-height:min(92vh,850px);overflow:auto;background:#fff;border-radius:22px;padding:28px;box-shadow:0 25px 80px rgba(0,0,0,.3);color:#152943}
+.qi-payment-close{position:absolute;right:14px;top:10px;border:0;background:#f1f4f8;border-radius:50%;width:36px;height:36px;font-size:25px;cursor:pointer}
+.qi-payment-dialog h2{margin:4px 0 12px;color:#092c58}
+.qi-payment-amount{display:flex;justify-content:space-between;align-items:center;padding:13px 15px;background:#f5f7fa;border-radius:12px}
+.qi-payment-amount strong{font-size:1.65rem;color:#137344}
+.qi-qr-wrap{text-align:center;padding:14px;border:1px solid #e7ebf0;border-radius:15px;margin:14px 0}
+.qi-qr-wrap img{display:block;width:min(100%,245px);height:auto;max-height:300px;object-fit:contain;margin:0 auto 8px}
+.qi-qr-wrap p,.qi-payment-note{font-size:.83rem;color:#64748b;line-height:1.5;margin:8px 0 0}
+.qi-payment-dialog>label{display:grid;gap:7px;margin:14px 0;font-weight:650;font-size:.9rem}
+.qi-payment-dialog input{width:100%;padding:12px;border:1px solid #ccd5df;border-radius:10px;font:inherit}
+.qi-payment-dialog small{font-weight:400;color:#64748b}
+.qi-customer-readonly{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 12px}
+.qi-customer-readonly label{display:grid;gap:7px;margin:0;font-size:.88rem;font-weight:700;color:#24364b}
+.qi-customer-readonly input{width:100%;padding:12px;border:1px solid #ccd5df;border-radius:10px;background:#f4f6f8;color:#526174;font:inherit;cursor:not-allowed}
+.qi-customer-readonly p{grid-column:1/-1;margin:0;color:#748094;font-size:.78rem}
+.qi-payment-proof-frame{display:block;width:100%;height:360px;border:0;background:#fff;overflow:hidden;overscroll-behavior:contain;scrollbar-width:none}
+.qi-payment-proof-frame::-webkit-scrollbar{display:none}
+@media(max-width:520px){.qi-customer-readonly{grid-template-columns:1fr}.qi-payment-proof-frame{height:380px}}
+@media(max-width:600px){.qi-action-row{grid-template-columns:1fr}.qi-payment-dialog{padding:23px 18px}.qi-payment-terms{padding:15px}}
+
+/* Quick Inquiry additions: residential address, conditional Home Loan terms and contact support. */
+.qi-address-field{grid-column:1/-1}
+.quick-inquiry-grid textarea[name="residentialAddress"]{width:100%;min-height:76px;padding:12px 14px;border:1px solid #ccd5df;border-radius:10px;font:inherit;resize:vertical;background:#fff;color:#152943}
+.qi-payment-terms li[hidden]{display:none!important}
+.qi-contact-help{margin:14px 0 4px;padding:16px 18px;border:1px solid rgba(9,44,88,.15);border-radius:14px;background:#f7f9fc;color:#18304d;display:grid;gap:7px;font-size:.9rem}
+.qi-contact-help>strong{color:#092c58;font-size:.98rem}
+.qi-contact-help a{color:#0b5e9b;font-weight:750;text-decoration:none}
+.qi-contact-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+.qi-contact-actions a{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border-radius:10px;background:#092c58;color:#fff;min-width:130px}
+.qi-contact-actions a:last-child{background:#16834a}
+.qi-upload-overlay{position:fixed;inset:0;z-index:10080;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(4,15,29,.72);backdrop-filter:blur(7px)}
+.qi-upload-overlay.is-open{display:flex}
+.qi-upload-card{width:min(100%,390px);padding:28px 24px;border-radius:20px;background:#fff;text-align:center;box-shadow:0 25px 80px rgba(0,0,0,.3);color:#18304d}
+.qi-upload-card h3{margin:12px 0 7px;color:#092c58}
+.qi-upload-card p{margin:0 0 16px;color:#64748b;font-size:.9rem;line-height:1.5}
+.qi-upload-spinner{width:38px;height:38px;margin:0 auto;border:4px solid #e5edf5;border-top-color:#0d477c;border-radius:50%;animation:qiSpin .8s linear infinite}
+.qi-upload-track{height:9px;overflow:hidden;border-radius:20px;background:#e9eef4;margin:12px 0 8px}
+.qi-upload-track span{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#0c477d,#d2a34d);transition:width .35s ease}
+.qi-upload-card>strong{font-variant-numeric:tabular-nums;color:#092c58}
+@keyframes qiSpin{to{transform:rotate(360deg)}}
+@media(max-width:600px){.qi-address-field{grid-column:1}.qi-contact-actions a{flex:1}}
+
+/* Payment proof success confirmation */
+.qi-payment-success-modal{position:fixed;inset:0;z-index:10120;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(4,15,29,.72);backdrop-filter:blur(7px)}
+.qi-payment-success-modal.is-open{display:flex}
+.qi-payment-success-card{width:min(100%,440px);padding:30px 26px;border-radius:22px;background:#fff;text-align:center;box-shadow:0 24px 80px rgba(0,0,0,.28);animation:qiPaymentSuccessIn .22s ease-out}
+.qi-payment-success-icon{width:66px;height:66px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center;background:#e8f7ef;color:#16834a;font-size:38px;font-weight:800}
+.qi-payment-success-card h2{margin:0 0 10px;color:#092c58;font-size:23px;line-height:1.25}
+.qi-payment-success-card p{margin:0 0 22px;color:#667386;font-size:15px;line-height:1.6}
+.qi-payment-success-card button{width:100%;min-height:52px;border:0;border-radius:12px;background:linear-gradient(100deg,#ffb51b,#f15a24);color:#fff;font-size:16px;font-weight:800;cursor:pointer}
+.qi-payment-success-card button:focus-visible{outline:3px solid #092c58;outline-offset:3px}
+@keyframes qiPaymentSuccessIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:480px){.qi-payment-success-card{padding:25px 20px}.qi-payment-success-card h2{font-size:21px}}

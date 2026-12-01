@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root{font-family:Inter,Arial,sans-serif;color:#10284c;background:#fff}
+    *{box-sizing:border-box}
+    body{margin:0;padding:16px;background:#fff}
+    .panel{max-width:560px;margin:0 auto;padding:20px;border:1px solid #e3eaf2;border-radius:16px;background:#fff;box-shadow:0 10px 28px #10284c12}
+    h1{margin:0 0 16px;font-size:20px}
+    label{display:block;margin:12px 0 6px;font-size:13px;font-weight:700}
+    input{width:100%;min-height:44px;padding:10px 12px;border:1px solid #d5deea;border-radius:9px;font:inherit;color:#10284c}
+    .file-help{margin:5px 0;color:#6b7788;font-size:12px}
+    button{width:100%;min-height:46px;margin-top:14px;border:0;border-radius:10px;background:linear-gradient(110deg,#ffb21c,#f15a24);color:#fff;font-size:14px;font-weight:800;cursor:pointer}
+    button:disabled{opacity:.55;cursor:wait}
+    #status{min-height:20px;margin:10px 0 0;color:#315d40;font-size:13px;text-align:center}
+    #status.error{color:#b42318}
+  </style>
+</head>
+<body>
+  <main class="panel">
+    <h1>Payment Details</h1>
+    <form id="paymentForm">
+      <input id="customerName" type="hidden" value="<?= customerName ?>">
+      <input id="customerMobile" type="hidden" value="<?= customerMobile ?>">
+      <input id="paymentReference" type="hidden" value="<?= paymentReference ?>">
+      <label for="utr">UPI Transaction ID / UTR Number</label>
+      <input id="utr" name="utr" type="text" maxlength="80" autocomplete="off" required>
+      <label for="screenshot">Payment Screenshot</label>
+      <input id="screenshot" name="screenshot" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf" required>
+      <p class="file-help">JPG, JPEG, PNG, WEBP or PDF. Maximum file size: 5 MB.</p>
+      <button id="submitButton" type="submit">Upload Payment Proof</button>
+      <p id="status" role="status" aria-live="polite"></p>
+    </form>
+  </main>
+  <script>
+    (() => {
+      const form = document.getElementById("paymentForm");
+      const submitButton = document.getElementById("submitButton");
+      const status = document.getElementById("status");
+      const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp", "application/pdf"]);
+      const mimeByExtension = {
+        jpg: "image/jpeg",
+        jpeg: "image/jpeg",
+        png: "image/png",
+        webp: "image/webp",
+        pdf: "application/pdf"
+      };
+      const reference = document.getElementById("paymentReference").value.trim();
+      const messageToken = "<?= paymentMessageToken ?>";
+      let submitting = false;
+
+      const parentOrigin = (() => {
+        try {
+          const suppliedOrigin = "<?= parentOrigin ?>";
+          const origin = suppliedOrigin || new URL(document.referrer).origin;
+          const parsed = new URL(origin);
+          const secureWebsite = parsed.protocol === "https:" &&
+            (parsed.hostname === "fortuneloan.services" || parsed.hostname.endsWith(".fortuneloan.services") ||
+              parsed.hostname === "meek-alpaca-89186c.netlify.app");
+          const localDevelopment = parsed.protocol === "http:" &&
+            (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1");
+          return secureWebsite || localDevelopment ? origin : "";
+        } catch {
+          return "";
+        }
+      })();
+
+      const notifyParent = (type, details = {}) => {
+        if (parentOrigin) {
+          window.top.postMessage({ source: "fortune-payment-proof", token: messageToken, type, ...details }, parentOrigin);
+        }
+      };
+      const setError = message => {
+        status.classList.add("error");
+        status.textContent = message;
+        notifyParent("error", { message });
+      };
+
+      notifyParent("ready");
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        if (submitting || !form.reportValidity()) return;
+
+        const fullName = document.getElementById("customerName").value.trim();
+        const mobile = document.getElementById("customerMobile").value.trim();
+        const utrInput = document.getElementById("utr");
+        const utr = utrInput.value.trim();
+        const fileInput = document.getElementById("screenshot");
+        const file = fileInput.files && fileInput.files[0];
+        if (!fullName || !/^\d{10}$/.test(mobile)) {
+          setError("Customer name or 10-digit contact number is missing. Close this window and reopen payment.");
+          return;
+        }
+        if (!/^[A-Za-z0-9-]{8,80}$/.test(utr)) {
+          utrInput.setCustomValidity("Enter a valid UTR / transaction reference (8–80 letters, numbers or hyphens).");
+          utrInput.reportValidity();
+          utrInput.setCustomValidity("");
+          return;
+        }
+        if (!file) {
+          setError("Select your payment screenshot or PDF.");
+          return;
+        }
+        const extension = file.name.split(".").pop().toLowerCase();
+        const expectedMime = mimeByExtension[extension];
+        const mimeType = file.type || expectedMime;
+        if (!expectedMime || !allowedTypes.has(mimeType) || mimeType !== expectedMime) {
+          setError("Invalid file type. Upload a JPG, JPEG, PNG, WEBP or PDF.");
+          return;
+        }
+        if (file.size < 1 || file.size > 5 * 1024 * 1024) {
+          setError("Payment screenshot must be a non-empty file of 5 MB or less.");
+          return;
+        }
+        if (!reference) {
+          setError("Payment reference is missing. Close this window and reopen payment.");
+          return;
+        }
+
+        submitting = true;
+        submitButton.disabled = true;
+        status.classList.remove("error");
+        status.textContent = "Uploading payment proof…";
+        notifyParent("progress", { progress: 5, message: "Preparing payment proof" });
+        const reader = new FileReader();
+        reader.onerror = () => {
+          submitting = false;
+          submitButton.disabled = false;
+          setError("The selected file could not be read. Please choose it again.");
+        };
+        reader.onload = () => {
+          const dataUrl = String(reader.result || "");
+          const marker = "base64,";
+          const markerIndex = dataUrl.indexOf(marker);
+          if (markerIndex < 0) {
+            submitting = false;
+            submitButton.disabled = false;
+            setError("The selected file could not be read. Please choose it again.");
+            return;
+          }
+          status.textContent = "Validating screenshot…";
+          notifyParent("progress", { progress: 20, message: "Validating screenshot" });
+          const fileBase64 = dataUrl.slice(markerIndex + marker.length);
+          status.textContent = "Reading payment details…";
+          notifyParent("progress", { progress: 40, message: "Reading payment details" });
+          const payload = {
+            fullName,
+            mobile,
+            utr,
+            reference,
+            amount: "650",
+            fileName: file.name,
+            mimeType,
+            fileBase64
+          };
+          status.textContent = "Sending information to server…";
+          notifyParent("progress", { progress: 55, message: "Sending information to server" });
+          window.setTimeout(() => {
+            status.textContent = "Saving files to Google Drive…";
+            notifyParent("progress", { progress: 75, message: "Saving files to Google Drive" });
+            google.script.run
+              .withSuccessHandler(result => {
+                submitting = false;
+                submitButton.disabled = false;
+                if (!result || result.success !== true) {
+                  setError(result && result.message ? result.message : "The server did not confirm that the payment proof was saved. Please retry.");
+                  return;
+                }
+                status.classList.remove("error");
+                status.textContent = "Payment proof uploaded successfully.";
+                notifyParent("complete", {
+                  success: true,
+                  reference: result.reference || reference,
+                  utr: result.utr || utr,
+                  message: result.message || "Payment proof saved. Status: PENDING BANK VERIFICATION."
+                });
+              })
+              .withFailureHandler(error => {
+                submitting = false;
+                submitButton.disabled = false;
+                const message = error && error.message
+                  ? `Payment proof could not be saved: ${error.message}`
+                  : "Payment proof could not be saved because the server request failed. Please retry.";
+                setError(message);
+              })
+              .savePaymentProof(payload);
+          }, 350);
+        };
+        reader.readAsDataURL(file);
+      });
+    })();
+  </script>
+</body>
+</html>

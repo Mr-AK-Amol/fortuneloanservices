@@ -1,0 +1,5 @@
+FORTUNE LOAN SERVICES - PAYMENT PROOF PROGRESS
+The website script.js listens for fortune-payment-proof messages from the Apps Script
+Index.html iframe. Use the matching Index.html supplied in the separate Apps Script ZIP.
+The Apps Script Index.html sends staged upload progress, then success/failure only after
+savePaymentProof returns. google.script.run does not expose server-side Drive byte progress.
