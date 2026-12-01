@@ -822,8 +822,7 @@ document.addEventListener("DOMContentLoaded", () => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Accept": "application/json",
-          "Idempotency-Key": `quick-inquiry-${applicationId}`
+          "Accept": "application/json"
         },
         body: JSON.stringify(payload)
       }).then(async response => {

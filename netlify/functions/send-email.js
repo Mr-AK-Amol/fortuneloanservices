@@ -1,3 +1,5 @@
+const { createHash } = require("node:crypto");
+
 const jsonResponse = (statusCode, body, extraHeaders = {}) => ({
   statusCode,
   headers: {
@@ -67,25 +69,27 @@ exports.handler = async event => {
     `<tr><th align="left" style="padding:10px;border:1px solid #e5e7eb;background:#f8fafc">${escapeHtml(key)}</th><td style="padding:10px;border:1px solid #e5e7eb;white-space:pre-wrap">${escapeHtml(value)}</td></tr>`
   ).join("");
   const textBody = entries.map(([key, value]) => `${key}: ${value}`).join("\n\n");
+  const emailBody = {
+    from: "Fortune Loan Services <notifications@fortuneloan.services>",
+    to: ["loanservicesfortune@gmail.com"],
+    subject,
+    html: `<div style="font-family:Arial,sans-serif;color:#172033"><h2>Fortune Loan Services — Website Enquiry</h2><table style="border-collapse:collapse;width:100%;max-width:760px">${htmlRows}</table></div>`,
+    text: textBody
+  };
   const headers = {
     Authorization: `Bearer ${apiKey}`,
     "Content-Type": "application/json"
   };
   if (applicationId.startsWith("FLS-QI-")) {
-    headers["Idempotency-Key"] = `quick-inquiry-${applicationId}`;
+    const requestHash = createHash("sha256").update(JSON.stringify(emailBody)).digest("hex").slice(0, 32);
+    headers["Idempotency-Key"] = `quick-inquiry-${applicationId}-${requestHash}`;
   }
 
   try {
     const upstream = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers,
-      body: JSON.stringify({
-        from: "Fortune Loan Services <notifications@fortuneloan.services>",
-        to: ["loanservicesfortune@gmail.com"],
-        subject,
-        html: `<div style="font-family:Arial,sans-serif;color:#172033"><h2>Fortune Loan Services — Website Enquiry</h2><table style="border-collapse:collapse;width:100%;max-width:760px">${htmlRows}</table></div>`,
-        text: textBody
-      })
+      body: JSON.stringify(emailBody)
     });
     const raw = await upstream.text();
     let result = {};

@@ -1,6 +1,8 @@
 // Vercel serverless function: send website enquiries through Resend.
 // Set RESEND_API_KEY in Vercel Project Settings > Environment Variables.
 // The recipient and sender are fixed server-side to prevent client-side redirection.
+const { createHash } = require("node:crypto");
+
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
 
@@ -60,24 +62,26 @@ module.exports = async function handler(req, res) {
 
     const textBody = entries.map(([key, value]) => `${key}: ${value}`).join("\n\n");
 
+    const emailBody = {
+      from: "Fortune Loan Services <notifications@fortuneloan.services>",
+      to: ["loanservicesfortune@gmail.com"],
+      subject,
+      html: `<div style="font-family:Arial,sans-serif;color:#172033"><h2>Fortune Loan Services — Website Enquiry</h2><table style="border-collapse:collapse;width:100%;max-width:760px">${htmlRows}</table></div>`,
+      text: textBody
+    };
     const resendHeaders = {
       "Authorization": `Bearer ${apiKey}`,
       "Content-Type": "application/json"
     };
     if (applicationId.startsWith("FLS-QI-")) {
-      resendHeaders["Idempotency-Key"] = `quick-inquiry-${applicationId}`;
+      const requestHash = createHash("sha256").update(JSON.stringify(emailBody)).digest("hex").slice(0, 32);
+      resendHeaders["Idempotency-Key"] = `quick-inquiry-${applicationId}-${requestHash}`;
     }
 
     const upstream = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: resendHeaders,
-      body: JSON.stringify({
-        from: "Fortune Loan Services <notifications@fortuneloan.services>",
-        to: ["loanservicesfortune@gmail.com"],
-        subject,
-        html: `<div style="font-family:Arial,sans-serif;color:#172033"><h2>Fortune Loan Services — Website Enquiry</h2><table style="border-collapse:collapse;width:100%;max-width:760px">${htmlRows}</table></div>`,
-        text: textBody
-      })
+      body: JSON.stringify(emailBody)
     });
 
     const raw = await upstream.text();
