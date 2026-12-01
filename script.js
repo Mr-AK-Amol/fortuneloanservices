@@ -752,7 +752,7 @@ document.addEventListener("DOMContentLoaded", () => {
         `Company / Firm Type: ${value("companyFirmType")}`, `Consultancy Fee: ₹650 including GST (non-refundable)`,
         `Payment UTR: ${paymentUtr}`, `Payment Reference: ${paymentReference}`,
         `Payment Proof Status: UPLOADED`, `Payment Verification Status: PENDING BANK VERIFICATION`,
-        `Terms & Conditions Consent: Agreed`
+        `Consent: agree`
       ].join("\n");
       const fieldLabels = {
         fullName: "Full Name",
@@ -784,7 +784,6 @@ document.addEventListener("DOMContentLoaded", () => {
         "",
         `Application ID: ${applicationId}`,
         ...whatsappFormLines,
-        "Terms & Conditions Consent: Agreed",
         "Consultancy Fee: ₹650 including GST (non-refundable)",
         `UTR Number: ${paymentUtr}`,
         `Payment Reference: ${paymentReference}`,
@@ -803,7 +802,7 @@ document.addEventListener("DOMContentLoaded", () => {
         "Consultancy Fee": "₹650 including GST (non-refundable)", "Payment UTR": paymentUtr,
         "Payment Reference": paymentReference, "Payment Proof Status": "UPLOADED",
         "Payment Verification Status": "PENDING BANK VERIFICATION",
-        "Terms & Conditions Consent": "Agreed"
+        "Consent": paymentConsent?.checked ? "agree" : "not agreed"
       };
       const whatsappUrl = `https://wa.me/919028346900?text=${encodeURIComponent(whatsappMessage)}`;
       const setWhatsAppLink = emailMessage => {
@@ -1480,7 +1479,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ["CIBIL Issue?", read("cibilIssue")],
         ["GST Registered?", read("gstRegistered")],
         ["Company / Firm Type", read("companyFirmType")],
-        ["WhatsApp Consent", form.elements.namedItem("consent")?.checked ? "Agreed" : "Not agreed"]
+        ["Consent", form.elements.namedItem("paymentTermsConsent")?.checked ? "agree" : "not agreed"]
       ];
       quickFields.forEach(([label, value]) => {
         if (value) entries.push({ label, value, fieldKey: label });
@@ -1507,7 +1506,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
     const lines = entries
-      .filter(item => form.id !== "quickInquiryForm" || item.label !== "WhatsApp Consent")
+      .filter(item => form.id !== "quickInquiryForm" || item.label !== "Consent")
       .map(item => `${item.label}: ${item.value}`);
     const quickRead = name => String(form.elements.namedItem(name)?.value || "").trim();
     const quickWhatsAppLines = [
@@ -1531,7 +1530,7 @@ document.addEventListener("DOMContentLoaded", () => {
       : `FORTUNE LOAN SERVICES — ${config.label}\nApplication ID: ${applicationId}\n\n${lines.join("\n")}`;
     const payload = { _subject: `Fortune Loan Services | ${config.label} | ${applicationId}`, "Application ID": applicationId, "Form Type": config.label };
     entries.forEach(item => {
-      const key = form.id === "quickInquiryForm" && item.label === "WhatsApp Consent" ? "WhatsApp Consent" : (item.label || item.fieldKey || "Field");
+      const key = item.label || item.fieldKey || "Field";
       payload[key] = item.value;
     });
     let waWindow = null;

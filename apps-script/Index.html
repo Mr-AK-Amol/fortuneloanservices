@@ -15,6 +15,10 @@
     .file-help{margin:5px 0;color:#6b7788;font-size:12px}
     button{width:100%;min-height:46px;margin-top:14px;border:0;border-radius:10px;background:linear-gradient(110deg,#ffb21c,#f15a24);color:#fff;font-size:14px;font-weight:800;cursor:pointer}
     button:disabled{opacity:.55;cursor:wait}
+    .upload-progress{margin-top:16px}
+    .progress-track{height:9px;overflow:hidden;border-radius:20px;background:#e9eef4}
+    .progress-track span{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#0c477d,#d2a34d);transition:width .3s ease}
+    .progress-meta{display:flex;justify-content:space-between;gap:12px;margin-top:7px;color:#52627a;font-size:12px}
     #status{min-height:20px;margin:10px 0 0;color:#315d40;font-size:13px;text-align:center}
     #status.error{color:#b42318}
   </style>
@@ -32,6 +36,10 @@
       <input id="screenshot" name="screenshot" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf" required>
       <p class="file-help">JPG, JPEG, PNG, WEBP or PDF. Maximum file size: 5 MB.</p>
       <button id="submitButton" type="submit">Upload Payment Proof</button>
+      <div class="upload-progress" aria-live="polite">
+        <div class="progress-track" role="progressbar" aria-label="Payment proof upload progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progressBar"></span></div>
+        <div class="progress-meta"><span id="progressMessage">Ready to upload</span><strong id="progressPercent">0%</strong></div>
+      </div>
       <p id="status" role="status" aria-live="polite"></p>
     </form>
   </main>
@@ -40,6 +48,10 @@
       const form = document.getElementById("paymentForm");
       const submitButton = document.getElementById("submitButton");
       const status = document.getElementById("status");
+      const progressBar = document.getElementById("progressBar");
+      const progressTrack = document.querySelector(".progress-track");
+      const progressMessage = document.getElementById("progressMessage");
+      const progressPercent = document.getElementById("progressPercent");
       const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp", "application/pdf"]);
       const mimeByExtension = {
         jpg: "image/jpeg",
@@ -73,9 +85,18 @@
           window.top.postMessage({ source: "fortune-payment-proof", token: messageToken, type, ...details }, parentOrigin);
         }
       };
+      const setProgress = (percent, message, failed = false) => {
+        const value = Math.max(0, Math.min(100, percent));
+        progressBar.style.width = `${value}%`;
+        progressTrack.setAttribute("aria-valuenow", String(value));
+        progressMessage.textContent = message;
+        progressMessage.style.color = failed ? "#b42318" : "";
+        progressPercent.textContent = `${value}%`;
+      };
       const setError = message => {
         status.classList.add("error");
         status.textContent = message;
+        setProgress(0, "Upload failed", true);
         notifyParent("error", { message });
       };
 
@@ -124,6 +145,7 @@
         submitButton.disabled = true;
         status.classList.remove("error");
         status.textContent = "Uploading payment proof…";
+        setProgress(5, "Preparing payment proof");
         notifyParent("progress", { progress: 5, message: "Preparing payment proof" });
         const reader = new FileReader();
         reader.onerror = () => {
@@ -142,9 +164,11 @@
             return;
           }
           status.textContent = "Validating screenshot…";
+          setProgress(20, "Validating screenshot");
           notifyParent("progress", { progress: 20, message: "Validating screenshot" });
           const fileBase64 = dataUrl.slice(markerIndex + marker.length);
           status.textContent = "Reading payment details…";
+          setProgress(40, "Reading payment details");
           notifyParent("progress", { progress: 40, message: "Reading payment details" });
           const payload = {
             fullName,
@@ -157,9 +181,11 @@
             fileBase64
           };
           status.textContent = "Sending information to server…";
+          setProgress(55, "Sending information to server");
           notifyParent("progress", { progress: 55, message: "Sending information to server" });
           window.setTimeout(() => {
             status.textContent = "Saving files to Google Drive…";
+            setProgress(75, "Saving files to Google Drive");
             notifyParent("progress", { progress: 75, message: "Saving files to Google Drive" });
             google.script.run
               .withSuccessHandler(result => {
@@ -171,6 +197,7 @@
                 }
                 status.classList.remove("error");
                 status.textContent = "Payment proof uploaded successfully.";
+                setProgress(100, "Upload complete");
                 notifyParent("complete", {
                   success: true,
                   reference: result.reference || reference,
