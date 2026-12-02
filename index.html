@@ -30,67 +30,6 @@
 </link></link><script type="application/ld+json">{"@context":"https://schema.org","@type":"FinancialService","name":"Fortune Loan Services","url":"https://fortuneloan.services/","logo":"https://fortuneloan.services/assets/fortune-logo.png","image":"https://fortuneloan.services/assets/fortune-logo.png"}</script>
 </head>
 <body>
-<div aria-hidden="true" class="quick-inquiry-modal" id="quickInquiryModal">
-  <div class="quick-inquiry-overlay" data-close-quick></div>
-  <section class="quick-inquiry-card" role="dialog" aria-modal="true" aria-labelledby="quickInquiryTitle" tabindex="-1">
-    <button class="quick-inquiry-close" type="button" aria-label="Close Quick Loan Inquiry">×</button>
-    <img src="assets/fortune-logo.svg" alt="Fortune Loan Services" class="quick-inquiry-logo">
-    <p class="section-kicker">QUICK LOAN INQUIRY</p>
-    <h2 id="quickInquiryTitle">Tell us what you need.</h2>
-    <p class="quick-inquiry-intro">Share a few details and our team will contact you about suitable loan options.</p>
-    <form id="quickInquiryForm">
-      <div class="quick-inquiry-grid">
-        <label>Full Name *<input name="fullName" autocomplete="name" required placeholder="Enter your full name"></label>
-        <label>Primary Mobile Number *<input name="mobile" type="tel" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" required placeholder="10-digit mobile number"></label>
-        <label>State *<input name="state" required autocomplete="address-level1" placeholder="Enter your state"></label>
-        <label>City / District *<input name="city" required autocomplete="address-level2" placeholder="Enter your city or district"></label>
-        <label>Residential PIN Code *<input name="pincode" type="tel" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required autocomplete="postal-code" placeholder="6-digit residential PIN code"></label>
-        <label class="qi-address-field">Residential Address *<textarea name="residentialAddress" rows="2" required autocomplete="street-address" placeholder="Enter your complete residential address"></textarea></label>
-
-<label for="loanType">Loan Type *<select name="loanType" id="loanType" required><option value="">Select loan type</option><option value="Home Loan">🏠 Home Loan</option><option value="Balance Transfer">🔄 Balance Transfer</option><option value="Top-Up Home Loan">⬆️ Top-Up Home Loan</option><option value="Mortgage Loan">🏘️ Mortgage Loan</option><option value="Salaried Personal Loan">👔 Salaried Personal Loan</option><option value="Business Loan">🏢 Business Loan</option><option value="Working Capital Loan">📈 Working Capital Loan</option><option value="MSME Loan">🏭 MSME Loan</option><option value="Vehicle & Car Loan">🚗 Vehicle & Car Loan</option><option value="Commercial Vehicle Loan">🚚 Commercial Vehicle Loan</option><option value="Project Finance">🏗️ Project Finance</option><option value="Industrial Property Loan">🏬 Industrial Property Loan</option><option value="Loan Against Property">🏘️ Loan Against Property</option><option value="Machinery Loan">⚙️ Machinery Loan</option><option value="Equipment Finance">🛠️ Equipment Finance</option><option value="Startup Loan">🚀 Startup Loan</option><option value="Agriculture Loan">🌾 Agriculture Loan</option><option value="Solar Loan">☀️ Solar Loan</option><option value="Doctor Loan">👨‍⚕️ Doctor Loan</option><option value="Professional Loan">💼 Professional Loan</option><option value="Construction Loan">🏗️ Construction Loan</option><option value="Equity Funding">🤝 Equity Funding</option><option value="CC / OD Loan">💼 CC / OD Loan</option><option value="Private Funding">💰 Private Funding</option></select></label>        <label>Required Loan Amount (₹) *<input name="loanAmount" type="number" min="1" required placeholder="Enter amount"></label>
-        <label>Email ID *<input name="email" type="email" required autocomplete="email" placeholder="Enter your email address"></label>
-        <label>PAN No. *<input name="panNo" type="text" required minlength="10" maxlength="10" pattern="[A-Za-z]{5}[0-9]{4}[A-Za-z]" title="Enter a valid 10-character PAN number (e.g. ABCDE1234F)" autocomplete="off" placeholder="ABCDE1234F" style="text-transform:uppercase"></label>
-        <label>Employment Type *<select name="employmentType" required><option value="">Select employment type</option><option>Salaried</option><option>Self-Employed</option><option>Business Owner</option><option>Other</option></select></label>
-        <label>CIBIL Issue? *<select name="cibilIssue" required><option value="">Select Yes or No</option><option value="Yes">Yes</option><option value="No">No</option></select></label>
-        <label>GST Registered? *<select name="gstRegistered" required><option value="">Select Yes or No</option><option value="Yes">Yes</option><option value="No">No</option></select></label>
-        <label>Company / Firm Type *<select name="companyFirmType" required><option value="">Select company / firm type</option><option value="Partnership Firm">Partnership Firm</option><option value="Limited Liability Partnership (LLP)">Limited Liability Partnership (LLP)</option><option value="Private Limited Company (Pvt. Ltd.)">Private Limited Company (Pvt. Ltd.)</option><option value="Public Limited Company">Public Limited Company</option><option value="One Person Company (OPC)">One Person Company (OPC)</option><option value="Sole Proprietorship">Sole Proprietorship</option><option value="Limited Company (Ltd.)">Limited Company (Ltd.)</option></select></label>
-      </div>
-      <section class="qi-payment-terms" aria-labelledby="qiTermsTitle">
-        <h3 id="qiTermsTitle">Terms &amp; Conditions</h3>
-        <ol>
-          <li><strong>Professional Consultancy Charges:</strong> A non-refundable consultancy fee of ₹650, including GST, is applicable towards professional loan application guidance, documentation assistance and related support.</li>
-          <li class="qi-property-loan-only"><strong>Bank Login Fee:</strong> Bank login fees or property-related fees, if applicable, shall be charged by the concerned bank, lender, NBFC or financial institution according to its policies and shall be paid directly to that institution.</li>
-          <li><strong>Professional Fees and Lender Deductions:</strong> Fortune Loan Services may charge professional service fees of up to 3% of the final sanctioned loan amount. This fee is solely for services provided by Fortune Loan Services and is payable to Fortune Loan Services; it is separate from all bank, lender, NBFC or financial institution charges. After sanction, any applicable processing fees, insurance premiums or other lender-authorized deductions may be deducted by the concerned bank, lender, NBFC or financial institution from the sanctioned loan amount, in accordance with its policies.</li>
-          <li>Loan approval is solely subject to the eligibility criteria, credit policies, verification procedures and final decision of the concerned Bank, NBFC or Financial Institution. Fortune Loan Services does not guarantee loan approval or disbursement.</li>
-          <li>After paying the ₹650 consultancy fee, send a clear payment screenshot using the WhatsApp link in the payment window. Payment is subject to manual verification.</li>
-          <li><strong>Loan Rejection &amp; Customer Grievance Policy:</strong> If a loan application is rejected, the customer agrees not to publish, post or circulate false, misleading or defamatory statements about Fortune Loan Services, its services or representatives on any social media platform or other public forum. Genuine feedback and lawful complaints are respected and may be raised through our official communication channels.</li>
-        </ol>
-        <label class="quick-inquiry-consent shared-consent-label"><input type="checkbox" id="qiPaymentConsent" name="paymentTermsConsent" value="Agreed"><span>I have read and agree to the Terms &amp; Conditions, including the non-refundable ₹650 consultancy fee inclusive of GST and the applicable professional and bank service fees.</span></label>
-      </section>
-      <div class="qi-contact-help"><strong>Have any form-related or payment-related queries?</strong><span>Contact Founder &amp; Director <b>Aamin Khan</b>: <a href="tel:+919028346900">+91 9028346900</a></span><div class="qi-contact-actions"><a href="tel:+919028346900"><span aria-hidden="true">☎</span> Call Now</a><a href="https://wa.me/919028346900" target="_blank" rel="noopener"><span aria-hidden="true">◉</span> WhatsApp</a></div></div>
-      <div class="qi-action-row">
-        <button class="quick-inquiry-submit qi-pay-button" type="button" id="qiMakePayment" disabled>Make Payment <span>₹650 incl. GST</span></button>
-        <button class="quick-inquiry-submit qi-final-submit" type="submit" id="qiFinalSubmit" disabled>Submit Form <span>↗</span></button>
-      </div>
-      <p class="quick-inquiry-status" id="qiPaymentStatus" aria-live="polite" role="status">Agree to the terms to enable payment.</p>
-      <p class="quick-inquiry-status" id="quickInquiryStatus" aria-live="polite" role="status"></p>
-      <p class="quick-inquiry-status" id="quickInquiryEmailStatus" aria-live="polite" role="status"></p>
-    </form>
-  </section>
-  <div class="qi-payment-modal" id="qiPaymentModal" aria-hidden="true">
-    <div class="qi-payment-backdrop" data-close-payment></div>
-    <section class="qi-payment-dialog" role="dialog" aria-modal="true" aria-labelledby="qiPaymentTitle">
-      <button class="qi-payment-close" type="button" data-close-payment aria-label="Close payment window">×</button>
-      <p class="section-kicker">FORTUNE LOAN SERVICES</p>
-      <h2 id="qiPaymentTitle">Complete Your Payment</h2>
-      <p class="qi-payment-amount">Payable amount <strong>₹650</strong></p>
-      <div class="qi-qr-wrap"><img src="assets/payment-qr.webp" alt="Fortune Loan Services UPI payment QR code"><p>Scan this QR code using any UPI app and pay exactly ₹650, including GST.</p></div>
-      <p class="qi-payment-note">After you pay, send your payment screenshot to <strong class="qi-payment-recipient">Aamin Khan — Founder &amp; Director</strong> on WhatsApp 💬9028346900. Attach the screenshot in the chat before sending.</p>
-      <a class="qi-payment-whatsapp" id="qiSendPaymentScreenshot" href="https://wa.me/919028346900" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">◉</span> Send Screenshot on WhatsApp</a>
-      <p id="qiPaymentModalStatus" class="quick-inquiry-status" role="status" aria-live="polite"></p>
-    </section>
-  </div>
-</div>
 <div class="preloader" id="preloader">
 <div class="loader-ring"></div>
 <img alt="Fortune Loan Services" src="assets/fortune-logo.png"/>
@@ -180,6 +119,60 @@
 </nav>
 <div class="hero-bottom-wave"></div>
 </div></section>
+<div aria-hidden="true" class="quick-inquiry-modal" id="quickInquiryModal">
+  <div class="quick-inquiry-overlay" data-close-quick></div>
+  <section class="quick-inquiry-card" role="dialog" aria-modal="true" aria-labelledby="quickInquiryTitle" tabindex="-1">
+      <button class="quick-inquiry-close" type="button" aria-label="Close Quick Loan Inquiry">×</button>
+      <img src="assets/fortune-logo.svg" alt="Fortune Loan Services" class="quick-inquiry-logo">
+      <p class="section-kicker">QUICK LOAN INQUIRY</p>
+      <h2 id="quickInquiryTitle">Tell us what you need.</h2>
+      <p class="quick-inquiry-intro">Share a few details and our team will contact you about suitable loan options.</p>
+      <form id="quickInquiryForm">
+        <div class="quick-inquiry-grid">
+          <label>Full Name *<input name="fullName" autocomplete="name" required placeholder="Enter your full name"></label>
+          <label>Primary Mobile Number *<input name="mobile" type="tel" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" required placeholder="10-digit mobile number"></label>
+          <label>State *<input name="state" required autocomplete="address-level1" placeholder="Enter your state"></label>
+          <label>City / District *<input name="city" required autocomplete="address-level2" placeholder="Enter your city or district"></label>
+          <label>Residential PIN Code *<input name="pincode" type="tel" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required autocomplete="postal-code" placeholder="6-digit residential PIN code"></label>
+          <label class="qi-address-field">Residential Address *<textarea name="residentialAddress" rows="2" required autocomplete="street-address" placeholder="Enter your complete residential address"></textarea></label>
+          <label for="loanType">Loan Type *<select name="loanType" id="loanType" required><option value="">Select loan type</option><option value="Home Loan">🏠 Home Loan</option><option value="Balance Transfer">🔄 Balance Transfer</option><option value="Top-Up Home Loan">⬆️ Top-Up Home Loan</option><option value="Mortgage Loan">🏘️ Mortgage Loan</option><option value="Salaried Personal Loan">👔 Salaried Personal Loan</option><option value="Business Loan">🏢 Business Loan</option><option value="Working Capital Loan">📈 Working Capital Loan</option><option value="MSME Loan">🏭 MSME Loan</option><option value="Vehicle & Car Loan">🚗 Vehicle & Car Loan</option><option value="Commercial Vehicle Loan">🚚 Commercial Vehicle Loan</option><option value="Project Finance">🏗️ Project Finance</option><option value="Industrial Property Loan">🏬 Industrial Property Loan</option><option value="Loan Against Property">🏘️ Loan Against Property</option><option value="Machinery Loan">⚙️ Machinery Loan</option><option value="Equipment Finance">🛠️ Equipment Finance</option><option value="Startup Loan">🚀 Startup Loan</option><option value="Agriculture Loan">🌾 Agriculture Loan</option><option value="Solar Loan">☀️ Solar Loan</option><option value="Doctor Loan">👨‍⚕️ Doctor Loan</option><option value="Professional Loan">💼 Professional Loan</option><option value="Construction Loan">🏗️ Construction Loan</option><option value="Equity Funding">🤝 Equity Funding</option><option value="CC / OD Loan">💼 CC / OD Loan</option><option value="Private Funding">💰 Private Funding</option></select></label>
+          <label>Required Loan Amount (₹) *<input name="loanAmount" type="number" min="1" required placeholder="Enter amount"></label>
+          <label>Email ID *<input name="email" type="email" required autocomplete="email" placeholder="Enter your email address"></label>
+          <label>PAN No. *<input name="panNo" type="text" required minlength="10" maxlength="10" pattern="[A-Za-z]{5}[0-9]{4}[A-Za-z]" title="Enter a valid 10-character PAN number (e.g. ABCDE1234F)" autocomplete="off" placeholder="ABCDE1234F" style="text-transform:uppercase"></label>
+          <label>Employment Type *<select name="employmentType" required><option value="">Select employment type</option><option>Salaried</option><option>Self-Employed</option><option>Business Owner</option><option>Other</option></select></label>
+          <label>CIBIL Issue? *<select name="cibilIssue" required><option value="">Select Yes or No</option><option value="Yes">Yes</option><option value="No">No</option></select></label>
+          <label>GST Registered? *<select name="gstRegistered" required><option value="">Select Yes or No</option><option value="Yes">Yes</option><option value="No">No</option></select></label>
+          <label>Company / Firm Type *<select name="companyFirmType" required><option value="">Select company / firm type</option><option value="Partnership Firm">Partnership Firm</option><option value="Limited Liability Partnership (LLP)">Limited Liability Partnership (LLP)</option><option value="Private Limited Company (Pvt. Ltd.)">Private Limited Company (Pvt. Ltd.)</option><option value="Public Limited Company">Public Limited Company</option><option value="One Person Company (OPC)">One Person Company (OPC)</option><option value="Sole Proprietorship">Sole Proprietorship</option><option value="Limited Company (Ltd.)">Limited Company (Ltd.)</option></select></label>
+        </div>
+        <section class="qi-payment-terms" aria-labelledby="qiTermsTitle">
+          <h3 id="qiTermsTitle">Terms &amp; Conditions</h3>
+          <ol>
+            <li><strong>Professional Consultancy Charges:</strong> A non-refundable consultancy fee of ₹650, including GST, is applicable towards professional loan application guidance, documentation assistance and related support.</li>
+            <li class="qi-property-loan-only"><strong>Bank Login Fee:</strong> Bank login fees or property-related fees, if applicable, shall be charged by the concerned bank, lender, NBFC or financial institution according to its policies and shall be paid directly to that institution.</li>
+            <li><strong>Professional Fees and Lender Deductions:</strong> Fortune Loan Services may charge professional service fees of up to 3% of the final sanctioned loan amount. This fee is solely for services provided by Fortune Loan Services and is payable to Fortune Loan Services; it is separate from all bank, lender, NBFC or financial institution charges. After sanction, any applicable processing fees, insurance premiums or other lender-authorized deductions may be deducted by the concerned bank, lender, NBFC or financial institution from the sanctioned loan amount, in accordance with its policies.</li>
+            <li>Loan approval is solely subject to the eligibility criteria, credit policies, verification procedures and final decision of the concerned Bank, NBFC or Financial Institution. Fortune Loan Services does not guarantee loan approval or disbursement.</li>
+            <li>After paying the ₹650 consultancy fee, send a clear payment screenshot to Aamin Khan on WhatsApp using the contact link below. Payment is subject to manual verification.</li>
+            <li><strong>Loan Rejection &amp; Customer Grievance Policy:</strong> If a loan application is rejected, the customer agrees not to publish, post or circulate false, misleading or defamatory statements about Fortune Loan Services, its services or representatives on any social media platform or other public forum. Genuine feedback and lawful complaints are respected and may be raised through our official communication channels.</li>
+          </ol>
+          <label class="quick-inquiry-consent shared-consent-label"><input type="checkbox" id="qiPaymentConsent" name="paymentTermsConsent" value="Agreed"><span>I have read and agree to the Terms &amp; Conditions, including the non-refundable ₹650 consultancy fee inclusive of GST and the applicable professional and bank service fees.</span></label>
+        </section>
+        <section class="qi-payment-inline" aria-labelledby="qiPaymentInlineTitle">
+          <div class="qi-payment-inline-copy">
+            <p class="section-kicker">PAYMENT</p>
+            <h3 id="qiPaymentInlineTitle">Pay ₹650 consultancy fee</h3>
+            <p>Scan the QR code using any UPI app. After payment, send your payment screenshot to <strong class="qi-payment-recipient">Aamin Khan — Founder &amp; Director</strong> on WhatsApp at +91 9028346900.</p>
+            <p class="qi-payment-verification">Payment is subject to manual verification. A reminder will appear before your inquiry is submitted.</p>
+          </div>
+          <div class="qi-qr-wrap"><img src="assets/payment-qr.webp" alt="Fortune Loan Services UPI payment QR code"><p>Scan to pay exactly ₹650, including GST.</p></div>
+        </section>
+        <div class="qi-contact-help"><strong>Have any form-related or payment-related queries?</strong><span>Contact Founder &amp; Director <b>Aamin Khan</b>: <a href="tel:+919028346900">+91 9028346900</a></span><div class="qi-contact-actions"><a href="tel:+919028346900"><span aria-hidden="true">☎</span> Call Now</a><a href="https://wa.me/919028346900" target="_blank" rel="noopener"><span aria-hidden="true">◉</span> WhatsApp</a></div></div>
+        <div class="qi-action-row">
+          <button class="quick-inquiry-submit qi-final-submit" type="submit" id="qiFinalSubmit" disabled>Submit Form <span>↗</span></button>
+        </div>
+        <p class="quick-inquiry-status" id="qiPaymentStatus" aria-live="polite" role="status">Agree to the terms to enable submission.</p>
+      </form>
+  </section>
+</div>
 <section class="stats-strip">
 <div class="container stats-grid">
 <div class="stat reveal"><span class="stat-icon">✓</span><div><strong>60,000+</strong><small>Satisfied Clients Served</small></div></div>

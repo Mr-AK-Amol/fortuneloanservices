@@ -470,12 +470,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const quickForm = document.getElementById("quickInquiryForm");
   if (quickModal && quickForm) {
     const quickCard = quickModal.querySelector(".quick-inquiry-card");
-    const quickStatus = document.getElementById("quickInquiryStatus");
-    const quickEmailStatus = document.getElementById("quickInquiryEmailStatus");
-    const quickSubmit = quickForm.querySelector('button[type="submit"]');
     let previousFocus = null;
-    let quickSubmitting = false;
-    const quickFocusableSelector = "a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex='-1'])";
+    const focusableSelector = "a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex='-1'])";
     const openQuickInquiry = () => {
       previousFocus = document.activeElement;
       quickModal.classList.add("is-open");
@@ -498,7 +494,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
       if (event.key !== "Tab") return;
-      const focusable = Array.from(quickModal.querySelectorAll(quickFocusableSelector))
+      const focusable = Array.from(quickModal.querySelectorAll(focusableSelector))
         .filter(element => element.getClientRects().length);
       if (!focusable.length) {
         event.preventDefault();
@@ -516,202 +512,24 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
     window.setTimeout(openQuickInquiry, preloader ? 1400 : 0);
-    const paymentModal = document.getElementById("qiPaymentModal");
+  }
+  if (quickForm) {
     const paymentConsent = document.getElementById("qiPaymentConsent");
-    const makePaymentButton = document.getElementById("qiMakePayment");
     const finalSubmitButton = document.getElementById("qiFinalSubmit");
     const paymentStatus = document.getElementById("qiPaymentStatus");
-    const paymentModalStatus = document.getElementById("qiPaymentModalStatus");
-    const paymentScreenshotLink = document.getElementById("qiSendPaymentScreenshot");
-    let paymentContactOpened = false;
-    let paymentModalClosed = false;
-    let applicationId = "";
-    let quickSubmitted = false;
-
-    const syncPaymentButtons = () => {
+    const syncQuickInquiryForm = () => {
       const agreed = !!paymentConsent?.checked;
-      if (makePaymentButton) makePaymentButton.disabled = !agreed || !quickForm.checkValidity();
-      if (finalSubmitButton) finalSubmitButton.disabled = !(agreed && paymentContactOpened && paymentModalClosed && quickForm.checkValidity()) || quickSubmitting || quickSubmitted;
-      if (paymentStatus) {
-        if (!agreed) paymentStatus.textContent = "Agree to the Terms & Conditions to enable payment.";
-        else if (!paymentContactOpened) paymentStatus.textContent = "Pay ₹650, open the WhatsApp chat, and send your screenshot.";
-        else if (!paymentModalClosed) paymentStatus.textContent = "Send your screenshot in WhatsApp, then close the payment window to enable form submission.";
-        else paymentStatus.textContent = "Payment window closed. You can now submit your inquiry. Payment remains subject to manual verification.";
-      }
+      const submitting = quickForm.dataset.unifiedSubmitting === "true";
+      if (finalSubmitButton) finalSubmitButton.disabled = !agreed || !quickForm.checkValidity() || submitting;
+      if (paymentStatus) paymentStatus.textContent = agreed
+        ? "Pay ₹650 using the QR code, then send your screenshot on WhatsApp. A reminder will appear before submission."
+        : "Agree to the Terms & Conditions to enable submission.";
     };
-    quickForm.addEventListener("input", syncPaymentButtons);
-    quickForm.addEventListener("change", syncPaymentButtons);
-    paymentConsent?.addEventListener("change", syncPaymentButtons);
-    const invalidateChangedPaymentCustomer = () => {
-      const currentName = String(quickForm.elements.namedItem("fullName")?.value || "").trim();
-      const currentMobile = String(quickForm.elements.namedItem("mobile")?.value || "").trim();
-      if (paymentContactOpened && (currentName !== paymentScreenshotLink.dataset.customerName || currentMobile !== paymentScreenshotLink.dataset.customerMobile)) {
-        paymentContactOpened = false;
-        paymentModalClosed = false;
-        applicationId = "";
-      }
-      syncPaymentButtons();
-    };
-    quickForm.elements.namedItem("fullName")?.addEventListener("input", invalidateChangedPaymentCustomer);
-    quickForm.elements.namedItem("mobile")?.addEventListener("input", invalidateChangedPaymentCustomer);
-    makePaymentButton?.addEventListener("click", () => {
-      if (!quickForm.reportValidity() || !paymentConsent.checked) return;
-      const customerData = new FormData(quickForm);
-      const customerName = String(customerData.get("fullName") || "").trim();
-      const customerMobile = String(customerData.get("mobile") || "").trim();
-      const message = `Hello Aamin Khan, I have paid the ₹650 consultancy fee for Fortune Loan Services. I am attaching my payment screenshot here.\nName: ${customerName}\nMobile: ${customerMobile}`;
-      if (paymentScreenshotLink) {
-        paymentScreenshotLink.href = `https://wa.me/919028346900?text=${encodeURIComponent(message)}`;
-        paymentScreenshotLink.dataset.customerName = customerName;
-        paymentScreenshotLink.dataset.customerMobile = customerMobile;
-      }
-      paymentModalClosed = false;
-      paymentModal?.classList.add("is-open");
-      paymentModal?.setAttribute("aria-hidden", "false");
-      paymentModalStatus.textContent = "After paying, attach and send your payment screenshot in the WhatsApp chat before submitting your inquiry.";
-      syncPaymentButtons();
-    });
-    paymentModal?.querySelectorAll("[data-close-payment]").forEach(button => button.addEventListener("click", () => {
-      paymentModal.classList.remove("is-open");
-      paymentModal.setAttribute("aria-hidden", "true");
-      paymentModalClosed = true;
-      syncPaymentButtons();
-    }));
-    paymentScreenshotLink?.addEventListener("click", () => {
-      paymentContactOpened = true;
-      paymentModalClosed = false;
-      paymentStatus.textContent = "WhatsApp opened. Attach and send your payment screenshot before submitting; payment requires manual verification.";
-      paymentModalStatus.textContent = "WhatsApp opened. Attach and send your payment screenshot in the chat before submitting your inquiry.";
-      syncPaymentButtons();
-    });
-
-    quickForm.addEventListener("submit", event => {
-      event.preventDefault();
-      if (quickSubmitting || quickSubmitted || !quickForm.reportValidity()) return;
-      if (!paymentConsent?.checked) { paymentStatus.textContent = "Please agree to the Terms & Conditions."; return; }
-      if (!paymentContactOpened || !paymentModalClosed) { paymentStatus.textContent = "Open the WhatsApp screenshot chat and close the payment window before submitting."; return; }
-      quickSubmitting = true;
-      syncPaymentButtons();
-      quickStatus.textContent = "Saving your completed inquiry…";
-      quickEmailStatus.textContent = "";
-      const data = new FormData(quickForm);
-      const selectedLoanType = quickForm.querySelector('#loanType')?.selectedOptions?.[0]?.value || "";
-      const value = name => name === "loanType" ? String(selectedLoanType).trim() : String(data.get(name) || "").trim();
-      try { if (!applicationId) applicationId = createApplicationId("QI", quickForm); }
-      catch (error) { quickStatus.textContent = error.message; quickSubmitting = false; if (quickSubmit) quickSubmit.disabled = false; return; }
-      const inquiryLines = [
-        `Application ID: ${applicationId}`, `Full Name: ${value("fullName")}`, `Mobile: ${value("mobile")}`,
-        `State: ${value("state")}`, `City / District: ${value("city")}`, `Residential PIN Code: ${value("pincode")}`, `Residential Address: ${value("residentialAddress")}`,
-        `Loan Type: ${value("loanType")}`, `Required Loan Amount: ${formatRequiredLoanAmount(value("loanAmount"))}`,
-        `Email ID: ${value("email")}`, `PAN No.: ${value("panNo").toUpperCase()}`,
-        `Employment Type: ${value("employmentType")}`, `CIBIL Issue: ${value("cibilIssue")}`,
-        `GST Registered: ${value("gstRegistered")}`,
-        `Company / Firm Type: ${value("companyFirmType")}`, `Consultancy Fee: ₹650 including GST (non-refundable)`,
-        "Payment Proof Status: CUSTOMER DIRECTED TO SEND SCREENSHOT VIA WHATSAPP (NOT VERIFIED)",
-        "Payment Verification Status: PENDING BANK VERIFICATION",
-        `Consent: agree`
-      ].join("\n");
-      const fieldLabels = {
-        fullName: "Full Name",
-        mobile: "Contact Number",
-        state: "State",
-        city: "City / District",
-        pincode: "Residential PIN Code",
-        residentialAddress: "Residential Address",
-        loanType: "Loan Type",
-        loanAmount: "Required Loan Amount",
-        email: "Email ID",
-        panNo: "PAN No.",
-        employmentType: "Employment Type",
-        cibilIssue: "CIBIL Issue",
-        gstRegistered: "GST Registered",
-        companyFirmType: "Company / Firm Type"
-      };
-      const whatsappFormLines = Array.from(data.entries())
-        .filter(([name]) => name !== "paymentTermsConsent")
-        .map(([name, fieldValue]) => {
-          const formattedValue = name === "loanAmount"
-            ? formatRequiredLoanAmount(fieldValue)
-            : name === "panNo" ? String(fieldValue).toUpperCase() : String(fieldValue);
-          return `${fieldLabels[name] || name}: ${formattedValue}`;
-        });
-      const whatsappMessage = [
-        "*HELLO FORTUNE LOAN SERVICES*",
-        "----Quick Loan Inquiry----",
-        "",
-        `Application ID: ${applicationId}`,
-        ...whatsappFormLines,
-        "Consultancy Fee: ₹650 including GST (non-refundable)",
-        "Payment Proof Status: CUSTOMER DIRECTED TO SEND SCREENSHOT VIA WHATSAPP (NOT VERIFIED)",
-        "Payment Verification Status: PENDING BANK VERIFICATION"
-      ].join("\n");
-      const payload = {
-        _subject: `New Fortune Loan Services Quick Inquiry - ${applicationId} - ${value("fullName")}`,
-        "Application ID": applicationId, "Form Type": "Quick Loan Inquiry", "Full Name": value("fullName"),
-        "Mobile Number": value("mobile"), State: value("state"), "City / District": value("city"),
-        "Residential PIN Code": value("pincode"), "Residential Address": value("residentialAddress"), "Loan Type": value("loanType"),
-        "Required Loan Amount": formatRequiredLoanAmount(value("loanAmount")), "Email ID": value("email"),
-        "PAN No.": value("panNo").toUpperCase(), Employment: value("employmentType"),
-        "CIBIL Issue": value("cibilIssue"), "Company / Firm Type": value("companyFirmType"),
-        "GST Registered": value("gstRegistered"),
-        "Consultancy Fee": "₹650 including GST (non-refundable)",
-        "Payment Proof Status": "CUSTOMER DIRECTED TO SEND SCREENSHOT VIA WHATSAPP (NOT VERIFIED)",
-        "Payment Verification Status": "PENDING BANK VERIFICATION",
-        "Consent": paymentConsent?.checked ? "agree" : "not agreed"
-      };
-      const whatsappUrl = `https://wa.me/919028346900?text=${encodeURIComponent(whatsappMessage)}`;
-      const setWhatsAppLink = emailMessage => {
-        const link = document.createElement("a");
-        link.href = whatsappUrl;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.textContent = "Open WhatsApp message";
-        quickStatus.replaceChildren(
-          document.createTextNode(`${emailMessage} `),
-          link,
-          document.createTextNode(" Review the details in WhatsApp and tap Send.")
-        );
-      };
-      fetch("/api/send-email", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Accept": "application/json"
-        },
-        body: JSON.stringify(payload)
-      }).then(async response => {
-        const result = await response.json().catch(() => ({}));
-        if (!response.ok || result.success !== true) throw new Error(result.message || "Email could not be submitted.");
-        quickSubmitted = true;
-        quickEmailStatus.textContent = "Email submission was accepted by our email service.";
-        setWhatsAppLink("Your inquiry email was accepted.");
-        const successModal = ensureSubmissionModal();
-        const successMessage = successModal.querySelector("#fssMessage");
-        const successId = successModal.querySelector("#fssApplicationId");
-        const successButton = successModal.querySelector("#fssOk");
-        if (successMessage) successMessage.textContent = "Your inquiry email was accepted. Use the WhatsApp link in the form to review and send your details.";
-        if (successId) successId.textContent = `Application ID: ${applicationId}`;
-        if (successButton) {
-          successButton.textContent = "OK";
-          successButton.href = "#";
-          successButton.onclick = event => {
-            event.preventDefault();
-            successModal.classList.remove("is-visible");
-            successModal.setAttribute("aria-hidden", "true");
-          };
-        }
-        successModal.classList.add("is-visible");
-        successModal.setAttribute("aria-hidden", "false");
-      }).catch(error => {
-        console.error("Quick inquiry email delivery failed:", error);
-        setWhatsAppLink("Email delivery could not be confirmed. Your details are preserved.");
-        quickEmailStatus.textContent = error.message || "Email could not be confirmed.";
-      }).finally(() => {
-        quickSubmitting = false;
-        syncPaymentButtons();
-      });
-    });
-    syncPaymentButtons();
+    quickForm.addEventListener("input", syncQuickInquiryForm);
+    quickForm.addEventListener("change", syncQuickInquiryForm);
+    quickForm.addEventListener("reset", () => window.setTimeout(syncQuickInquiryForm, 0));
+    paymentConsent?.addEventListener("change", syncQuickInquiryForm);
+    syncQuickInquiryForm();
   }
 
   // Full loan application form behavior for the standalone application page.
@@ -1299,6 +1117,15 @@ document.addEventListener("DOMContentLoaded", () => {
     event.stopImmediatePropagation();
     if (form.dataset.unifiedSubmitting === "true") return;
     if (!form.checkValidity()) { form.reportValidity(); return; }
+    if (form.id === "quickInquiryForm") {
+      const paymentConsent = form.elements.namedItem("paymentTermsConsent");
+      if (!paymentConsent?.checked) {
+        const status = document.getElementById("qiPaymentStatus");
+        if (status) status.textContent = "Please agree to the Terms & Conditions before submitting.";
+        return;
+      }
+      window.alert("Reminder: After you pay, attach and send your ₹650 payment screenshot to Aamin Khan — Founder & Director on WhatsApp at +91 9028346900 before submitting your inquiry.");
+    }
     form.dataset.unifiedSubmitting = "true";
     const submitButton = form.querySelector('button[type="submit"]');
     const originalButtonText = submitButton ? submitButton.textContent : "Submit";

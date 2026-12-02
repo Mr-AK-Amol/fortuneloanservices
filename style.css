@@ -3759,8 +3759,29 @@ button, .btn, [role="button"] { white-space: normal; }
   }
 }
 
-/* Click-to-open Quick Loan Inquiry modal and standalone application page */
-.quick-inquiry-modal{position:fixed;inset:0;z-index:3000;display:none;place-items:center;padding:24px;background:rgba(7,20,39,.48)}.quick-inquiry-modal.is-open{display:grid}.quick-inquiry-overlay{position:absolute;inset:0;background:rgba(7,20,39,.55);backdrop-filter:blur(5px)}.quick-inquiry-card{position:relative;z-index:1;width:min(680px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:#fff;border:1px solid rgba(255,255,255,.8);border-radius:22px;padding:clamp(22px,4vw,38px);box-shadow:0 24px 80px rgba(7,20,39,.28);color:#10284c}.quick-inquiry-close{position:absolute;right:15px;top:12px;width:42px;height:42px;border:0;border-radius:50%;background:#f0f3f8;color:#10284c;font-size:28px;cursor:pointer}.quick-inquiry-logo{display:block;width:min(190px,55%);height:auto;object-fit:contain;margin:0 auto 18px}.quick-inquiry-card .section-kicker{text-align:center}.quick-inquiry-card h2{text-align:center;font-size:clamp(25px,4vw,36px);margin:8px 0;color:#10284c}.quick-inquiry-intro{text-align:center;color:#65748b;margin:0 auto 24px;max-width:490px;line-height:1.6}.quick-inquiry-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.quick-inquiry-grid label{display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:700;color:#30425d;min-width:0}.quick-inquiry-grid input,.quick-inquiry-grid select{width:100%;min-width:0;height:48px;border:1px solid #dce3ed;border-radius:10px;background:#f8faff;padding:0 12px;color:#10284c;font:inherit;font-size:14px}.quick-inquiry-grid input:focus,.quick-inquiry-grid select:focus{outline:3px solid rgba(241,90,36,.15);border-color:#f15a24}.quick-inquiry-consent{display:flex;align-items:flex-start;gap:10px;margin:18px 0;color:#52627a;font-size:12px;line-height:1.55}.quick-inquiry-consent input{margin-top:3px;flex:0 0 17px;accent-color:#f15a24}.quick-inquiry-submit{width:100%;min-height:50px;border:0;border-radius:10px;background:linear-gradient(110deg,#ffb21c,#f15a24);color:white;font-weight:800;font-size:15px;display:flex;justify-content:center;align-items:center;gap:10px;cursor:pointer}.quick-inquiry-status{min-height:18px;margin:12px 0 0;color:#315d40;font-size:13px;text-align:center}.quick-inquiry-open{overflow:hidden}.application-page-modal .inquiry-box{position:relative;transform:none!important}.application-page-modal .inquiry-form{max-width:100%}@media(max-width:600px){.quick-inquiry-modal{padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));align-items:start;overflow:auto}.quick-inquiry-card{max-height:calc(100dvh - max(24px,env(safe-area-inset-top)) - max(12px,env(safe-area-inset-bottom)));padding:22px 16px 18px;border-radius:18px}.quick-inquiry-grid{grid-template-columns:1fr;gap:12px}.quick-inquiry-logo{width:150px;margin-bottom:12px}.quick-inquiry-intro{font-size:13px;margin-bottom:18px}.quick-inquiry-close{right:10px;top:10px;width:36px;height:36px}}
+/* Quick Loan Inquiry popup and standalone application page */
+.quick-inquiry-modal{position:fixed;inset:0;z-index:3000;display:none;place-items:center;padding:24px}
+.quick-inquiry-modal.is-open{display:grid}
+.quick-inquiry-overlay{position:absolute;inset:0;background:rgba(7,20,39,.58);backdrop-filter:blur(5px)}
+.quick-inquiry-card{position:relative;z-index:1;width:min(920px,100%);max-height:calc(100dvh - 32px);overflow:auto;margin:0 auto;padding:clamp(22px,4vw,40px);border:1px solid #e5eaf1;border-radius:22px;background:#fff;box-shadow:0 20px 60px rgba(7,20,39,.28);color:#10284c}
+.quick-inquiry-close{position:absolute;z-index:2;right:15px;top:12px;width:42px;height:42px;border:0;border-radius:50%;background:#f0f3f8;color:#10284c;font-size:28px;cursor:pointer}
+.quick-inquiry-open{overflow:hidden}
+.quick-inquiry-logo{display:block;width:min(190px,55%);height:auto;object-fit:contain;margin:0 auto 18px}
+.quick-inquiry-card .section-kicker{text-align:center}
+.quick-inquiry-card h2{text-align:center;font-size:clamp(25px,4vw,36px);margin:8px 0;color:#10284c}
+.quick-inquiry-intro{text-align:center;color:#65748b;margin:0 auto 24px;max-width:490px;line-height:1.6}
+.quick-inquiry-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.quick-inquiry-grid label{display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:700;color:#30425d;min-width:0}
+.quick-inquiry-grid input,.quick-inquiry-grid select{width:100%;min-width:0;height:48px;border:1px solid #dce3ed;border-radius:10px;background:#f8faff;padding:0 12px;color:#10284c;font:inherit;font-size:14px}
+.quick-inquiry-grid input:focus,.quick-inquiry-grid select:focus{outline:3px solid rgba(241,90,36,.15);border-color:#f15a24}
+.quick-inquiry-consent{display:flex;align-items:flex-start;gap:10px;margin:18px 0;color:#52627a;font-size:12px;line-height:1.55}
+.quick-inquiry-consent input{margin-top:3px;flex:0 0 17px;accent-color:#f15a24}
+.quick-inquiry-submit{width:100%;min-height:50px;border:0;border-radius:10px;background:linear-gradient(110deg,#ffb21c,#f15a24);color:white;font-weight:800;font-size:15px;display:flex;justify-content:center;align-items:center;gap:10px;cursor:pointer}
+.quick-inquiry-submit:disabled{opacity:.5;cursor:not-allowed;filter:grayscale(.25)}
+.quick-inquiry-status{min-height:18px;margin:12px 0 0;color:#315d40;font-size:13px;text-align:center}
+.application-page-modal .inquiry-box{position:relative;transform:none!important}
+.application-page-modal .inquiry-form{max-width:100%}
+@media(max-width:600px){.quick-inquiry-card{padding:22px 16px}.quick-inquiry-grid{grid-template-columns:1fr;gap:12px}.quick-inquiry-logo{width:150px;margin-bottom:12px}.quick-inquiry-intro{font-size:13px;margin-bottom:18px}}
 /* Mobile fixed-header clearance: prevent the first hero content from sitting under navigation. */
 @media(max-width:767px){.hero-content{padding-top:clamp(126px,30vw,156px)!important}.hero-content .hero-copy{scroll-margin-top:100px}}
 
@@ -3977,30 +3998,17 @@ MIT License, Copyright (c) vinodjangid07, vinodjangid07 (Vinod Jangid), PapaUiis
 .qi-payment-terms h3{margin:0 0 10px;font-size:1.05rem;color:#092c58}
 .qi-payment-terms ol{margin:0;padding-left:20px;display:grid;gap:8px;font-size:.88rem;line-height:1.55}
 .qi-payment-terms .quick-inquiry-consent{margin-top:15px}
-.qi-action-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
-.qi-action-row button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.25)}
-.qi-pay-button{background:linear-gradient(135deg,#092c58,#174d83)!important}
+.qi-action-row{margin-top:14px}
 .qi-final-submit{background:linear-gradient(135deg,#b88632,#e1b95f)!important;color:#10233a!important}
-.qi-payment-modal{position:fixed;inset:0;z-index:10050;display:none;align-items:center;justify-content:center;padding:18px}
-.qi-payment-modal.is-open{display:flex}
-.qi-payment-backdrop{position:absolute;inset:0;background:rgba(5,18,35,.76);backdrop-filter:blur(7px)}
-.qi-payment-dialog{position:relative;z-index:1;width:min(100%,520px);max-height:min(92vh,850px);overflow:auto;background:#fff;border-radius:22px;padding:28px;box-shadow:0 25px 80px rgba(0,0,0,.3);color:#152943}
-.qi-payment-close{position:absolute;right:14px;top:10px;border:0;background:#f1f4f8;border-radius:50%;width:36px;height:36px;font-size:25px;cursor:pointer}
-.qi-payment-dialog h2{margin:4px 0 12px;color:#092c58}
-.qi-payment-amount{display:flex;justify-content:space-between;align-items:center;padding:13px 15px;background:#f5f7fa;border-radius:12px}
-.qi-payment-amount strong{font-size:1.65rem;color:#137344}
+.qi-payment-inline{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(230px,.85fr);align-items:center;gap:24px;margin:20px 0;padding:22px;border:1px solid #e8dfce;border-radius:16px;background:#fbfaf7}
+.qi-payment-inline-copy h3{margin:3px 0 10px;color:#092c58;font-size:1.25rem}
+.qi-payment-inline-copy>p:not(.section-kicker){color:#34445a;font-size:.92rem;line-height:1.6}
+.qi-payment-verification{margin:8px 0 0;color:#64748b;font-size:.8rem;line-height:1.5}
 .qi-qr-wrap{text-align:center;padding:14px;border:1px solid #e7ebf0;border-radius:15px;margin:14px 0}
 .qi-qr-wrap img{display:block;width:min(100%,245px);height:auto;max-height:300px;object-fit:contain;margin:0 auto 8px}
 .qi-qr-wrap p{font-size:.83rem;color:#64748b;line-height:1.5;margin:8px 0 0}
-.qi-payment-note{margin:14px 0 0;padding:14px 16px;border:1px solid #e8c86d;border-left:5px solid #bd801e;border-radius:10px;background:#fff8e6;color:#24364b;font-size:.95rem;font-weight:600;line-height:1.6}
-.qi-payment-dialog>label{display:grid;gap:7px;margin:14px 0;font-weight:650;font-size:.9rem}
-.qi-payment-dialog input{width:100%;padding:12px;border:1px solid #ccd5df;border-radius:10px;font:inherit}
-.qi-payment-dialog small{font-weight:400;color:#64748b}
 .qi-payment-recipient{display:inline-block;padding:3px 8px;border:1px solid #e3b845;border-radius:6px;background:#ffedb3;color:#633c00;font-weight:800}
-.qi-payment-whatsapp{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin:16px 0 12px;padding:13px 16px;border-radius:11px;background:#16834a;color:#fff;text-decoration:none;font-weight:800}
-.qi-payment-whatsapp:hover{background:#116b3c}
-.qi-payment-whatsapp:focus-visible{outline:3px solid rgba(22,131,74,.35);outline-offset:3px}
-@media(max-width:600px){.qi-action-row{grid-template-columns:1fr}.qi-payment-dialog{padding:23px 18px}.qi-payment-terms{padding:15px}}
+@media(max-width:600px){.quick-inquiry-modal{padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));overflow:auto}.quick-inquiry-card{max-height:calc(100dvh - max(24px,env(safe-area-inset-top)) - max(12px,env(safe-area-inset-bottom)));padding:22px 16px}.quick-inquiry-grid{grid-template-columns:1fr;gap:12px}.quick-inquiry-logo{width:150px;margin-bottom:12px}.quick-inquiry-intro{font-size:13px;margin-bottom:18px}.quick-inquiry-close{right:10px;top:10px;width:36px;height:36px}.qi-payment-inline{grid-template-columns:1fr;padding:16px}.qi-qr-wrap{margin:0 auto;width:min(100%,320px)}.qi-payment-terms{padding:15px}}
 
 /* Quick Inquiry additions: residential address, conditional Home Loan terms and contact support. */
 .qi-address-field{grid-column:1/-1}
@@ -4013,15 +4021,3 @@ MIT License, Copyright (c) vinodjangid07, vinodjangid07 (Vinod Jangid), PapaUiis
 .qi-contact-actions a{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border-radius:10px;background:#092c58;color:#fff;min-width:130px}
 .qi-contact-actions a:last-child{background:#16834a}
 @media(max-width:600px){.qi-address-field{grid-column:1}.qi-contact-actions a{flex:1}}
-
-/* Payment proof success confirmation */
-.qi-payment-success-modal{position:fixed;inset:0;z-index:10120;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(4,15,29,.72);backdrop-filter:blur(7px)}
-.qi-payment-success-modal.is-open{display:flex}
-.qi-payment-success-card{width:min(100%,440px);padding:30px 26px;border-radius:22px;background:#fff;text-align:center;box-shadow:0 24px 80px rgba(0,0,0,.28);animation:qiPaymentSuccessIn .22s ease-out}
-.qi-payment-success-icon{width:66px;height:66px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center;background:#e8f7ef;color:#16834a;font-size:38px;font-weight:800}
-.qi-payment-success-card h2{margin:0 0 10px;color:#092c58;font-size:23px;line-height:1.25}
-.qi-payment-success-card p{margin:0 0 22px;color:#667386;font-size:15px;line-height:1.6}
-.qi-payment-success-card button{width:100%;min-height:52px;border:0;border-radius:12px;background:linear-gradient(100deg,#ffb51b,#f15a24);color:#fff;font-size:16px;font-weight:800;cursor:pointer}
-.qi-payment-success-card button:focus-visible{outline:3px solid #092c58;outline-offset:3px}
-@keyframes qiPaymentSuccessIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
-@media(max-width:480px){.qi-payment-success-card{padding:25px 20px}.qi-payment-success-card h2{font-size:21px}}
