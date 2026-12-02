@@ -3991,17 +3991,15 @@ MIT License, Copyright (c) vinodjangid07, vinodjangid07 (Vinod Jangid), PapaUiis
 .qi-payment-amount strong{font-size:1.65rem;color:#137344}
 .qi-qr-wrap{text-align:center;padding:14px;border:1px solid #e7ebf0;border-radius:15px;margin:14px 0}
 .qi-qr-wrap img{display:block;width:min(100%,245px);height:auto;max-height:300px;object-fit:contain;margin:0 auto 8px}
-.qi-qr-wrap p,.qi-payment-note{font-size:.83rem;color:#64748b;line-height:1.5;margin:8px 0 0}
+.qi-qr-wrap p{font-size:.83rem;color:#64748b;line-height:1.5;margin:8px 0 0}
+.qi-payment-note{margin:14px 0 0;padding:14px 16px;border:1px solid #e8c86d;border-left:5px solid #bd801e;border-radius:10px;background:#fff8e6;color:#24364b;font-size:.95rem;font-weight:600;line-height:1.6}
 .qi-payment-dialog>label{display:grid;gap:7px;margin:14px 0;font-weight:650;font-size:.9rem}
 .qi-payment-dialog input{width:100%;padding:12px;border:1px solid #ccd5df;border-radius:10px;font:inherit}
 .qi-payment-dialog small{font-weight:400;color:#64748b}
-.qi-customer-readonly{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 12px}
-.qi-customer-readonly label{display:grid;gap:7px;margin:0;font-size:.88rem;font-weight:700;color:#24364b}
-.qi-customer-readonly input{width:100%;padding:12px;border:1px solid #ccd5df;border-radius:10px;background:#f4f6f8;color:#526174;font:inherit;cursor:not-allowed}
-.qi-customer-readonly p{grid-column:1/-1;margin:0;color:#748094;font-size:.78rem}
-.qi-payment-proof-frame{display:block;width:100%;height:360px;border:0;background:#fff;overflow:hidden;overscroll-behavior:contain;scrollbar-width:none}
-.qi-payment-proof-frame::-webkit-scrollbar{display:none}
-@media(max-width:520px){.qi-customer-readonly{grid-template-columns:1fr}.qi-payment-proof-frame{height:380px}}
+.qi-payment-recipient{display:inline-block;padding:3px 8px;border:1px solid #e3b845;border-radius:6px;background:#ffedb3;color:#633c00;font-weight:800}
+.qi-payment-whatsapp{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin:16px 0 12px;padding:13px 16px;border-radius:11px;background:#16834a;color:#fff;text-decoration:none;font-weight:800}
+.qi-payment-whatsapp:hover{background:#116b3c}
+.qi-payment-whatsapp:focus-visible{outline:3px solid rgba(22,131,74,.35);outline-offset:3px}
 @media(max-width:600px){.qi-action-row{grid-template-columns:1fr}.qi-payment-dialog{padding:23px 18px}.qi-payment-terms{padding:15px}}
 
 /* Quick Inquiry additions: residential address, conditional Home Loan terms and contact support. */
@@ -4014,16 +4012,6 @@ MIT License, Copyright (c) vinodjangid07, vinodjangid07 (Vinod Jangid), PapaUiis
 .qi-contact-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
 .qi-contact-actions a{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border-radius:10px;background:#092c58;color:#fff;min-width:130px}
 .qi-contact-actions a:last-child{background:#16834a}
-.qi-upload-overlay{position:fixed;inset:0;z-index:10080;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(4,15,29,.72);backdrop-filter:blur(7px)}
-.qi-upload-overlay.is-open{display:flex}
-.qi-upload-card{width:min(100%,390px);padding:28px 24px;border-radius:20px;background:#fff;text-align:center;box-shadow:0 25px 80px rgba(0,0,0,.3);color:#18304d}
-.qi-upload-card h3{margin:12px 0 7px;color:#092c58}
-.qi-upload-card p{margin:0 0 16px;color:#64748b;font-size:.9rem;line-height:1.5}
-.qi-upload-spinner{width:38px;height:38px;margin:0 auto;border:4px solid #e5edf5;border-top-color:#0d477c;border-radius:50%;animation:qiSpin .8s linear infinite}
-.qi-upload-track{height:9px;overflow:hidden;border-radius:20px;background:#e9eef4;margin:12px 0 8px}
-.qi-upload-track span{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#0c477d,#d2a34d);transition:width .35s ease}
-.qi-upload-card>strong{font-variant-numeric:tabular-nums;color:#092c58}
-@keyframes qiSpin{to{transform:rotate(360deg)}}
 @media(max-width:600px){.qi-address-field{grid-column:1}.qi-contact-actions a{flex:1}}
 
 /* Payment proof success confirmation */

@@ -522,50 +522,17 @@ document.addEventListener("DOMContentLoaded", () => {
     const finalSubmitButton = document.getElementById("qiFinalSubmit");
     const paymentStatus = document.getElementById("qiPaymentStatus");
     const paymentModalStatus = document.getElementById("qiPaymentModalStatus");
-    const paymentProofFrame = document.getElementById("qiPaymentProofFrame");
-    const paymentCustomerName = document.getElementById("qiPaymentCustomerName");
-    const paymentCustomerMobile = document.getElementById("qiPaymentCustomerMobile");
-    const uploadOverlay = document.getElementById("qiUploadOverlay");
-    const uploadTitle = document.getElementById("qiUploadTitle");
-    const uploadMessage = document.getElementById("qiUploadMessage");
-    const uploadProgress = document.getElementById("qiUploadProgress");
-    const uploadPercent = document.getElementById("qiUploadPercent");
-    let paymentUtr = "";
-    let uploadedCustomerName = "";
-    let uploadedCustomerMobile = "";
+    const paymentScreenshotLink = document.getElementById("qiSendPaymentScreenshot");
+    let paymentContactOpened = false;
     let applicationId = "";
     let quickSubmitted = false;
-    let uploadProgressTimer = null;
-    const driveFrame = document.getElementById("qiDriveUploadFrame");
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw4_RotSI4vHjBMQPWNrBG8NKJznnnaAjFrzP989yjCQHXr_WyjXtZWwCX27WWiiB-DZg/exec";
-    let paymentProofSaved = false;
-    let paymentReference = "";
-    let driveUploadPending = false;
-    let paymentFrameLoadTimer = null;
-    let paymentFrameToken = "";
-    const setUploadOverlay = (visible, percent = 0, failed = false) => {
-      if (!uploadOverlay) return;
-      uploadOverlay.classList.toggle("is-open", visible);
-      uploadOverlay.setAttribute("aria-hidden", visible ? "false" : "true");
-      if (uploadProgress) uploadProgress.style.width = `${percent}%`;
-      if (uploadPercent) uploadPercent.textContent = `${percent}%`;
-      if (uploadTitle) uploadTitle.textContent = failed ? "Upload Could Not Be Confirmed" : "Uploading Payment Proof";
-      if (uploadMessage) uploadMessage.textContent = failed
-        ? "The payment window is still open. Check the status and retry if needed."
-        : "Please wait while your payment proof is saved securely.";
-    };
-    const createPaymentFrameToken = () => {
-      const bytes = new Uint8Array(16);
-      window.crypto.getRandomValues(bytes);
-      return Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
-    };
 
     const syncPaymentButtons = () => {
       const agreed = !!paymentConsent?.checked;
-      if (makePaymentButton) makePaymentButton.disabled = !agreed || !quickForm.checkValidity() || paymentProofSaved;
-      if (finalSubmitButton) finalSubmitButton.disabled = !(agreed && paymentProofSaved && quickForm.checkValidity()) || quickSubmitting || quickSubmitted;
-      if (paymentStatus && !paymentProofSaved) paymentStatus.textContent = agreed
-        ? "You can now proceed to payment. The Submit button will be enabled after your payment proof is uploaded."
+      if (makePaymentButton) makePaymentButton.disabled = !agreed || !quickForm.checkValidity();
+      if (finalSubmitButton) finalSubmitButton.disabled = !(agreed && paymentContactOpened && quickForm.checkValidity()) || quickSubmitting || quickSubmitted;
+      if (paymentStatus && !paymentContactOpened) paymentStatus.textContent = agreed
+        ? "Pay ₹650, open the WhatsApp chat, send your screenshot, then submit the form."
         : "Agree to the Terms & Conditions to enable payment.";
     };
     quickForm.addEventListener("input", syncPaymentButtons);
@@ -574,165 +541,46 @@ document.addEventListener("DOMContentLoaded", () => {
     const invalidateChangedPaymentCustomer = () => {
       const currentName = String(quickForm.elements.namedItem("fullName")?.value || "").trim();
       const currentMobile = String(quickForm.elements.namedItem("mobile")?.value || "").trim();
-      if (paymentProofSaved && (currentName !== uploadedCustomerName || currentMobile !== uploadedCustomerMobile)) {
-        paymentProofSaved = false;
-        paymentReference = "";
-        paymentUtr = "";
-        uploadedCustomerName = "";
-        uploadedCustomerMobile = "";
+      if (paymentContactOpened && (currentName !== paymentScreenshotLink.dataset.customerName || currentMobile !== paymentScreenshotLink.dataset.customerMobile)) {
+        paymentContactOpened = false;
         applicationId = "";
-        paymentStatus.textContent = "Name or contact number changed. Submit payment proof again for the updated customer details.";
       }
       syncPaymentButtons();
     };
     quickForm.elements.namedItem("fullName")?.addEventListener("input", invalidateChangedPaymentCustomer);
     quickForm.elements.namedItem("mobile")?.addEventListener("input", invalidateChangedPaymentCustomer);
     makePaymentButton?.addEventListener("click", () => {
-      if (window.location.protocol === "file:") {
-        paymentStatus.textContent = "Open this website from its live URL or a localhost server to use payment upload. Browsers block the secure return message when this page is opened as a file.";
-        return;
-      }
       if (!quickForm.reportValidity() || !paymentConsent.checked) return;
       const customerData = new FormData(quickForm);
       const customerName = String(customerData.get("fullName") || "").trim();
       const customerMobile = String(customerData.get("mobile") || "").trim();
-      if (paymentCustomerName) paymentCustomerName.value = customerName;
-      if (paymentCustomerMobile) paymentCustomerMobile.value = customerMobile;
-      paymentUtr = "";
-      paymentReference = `FLS-PAY-${Date.now()}-${customerMobile.slice(-4)}`;
-      paymentFrameToken = createPaymentFrameToken();
-      if (paymentFrameLoadTimer) window.clearTimeout(paymentFrameLoadTimer);
-      paymentFrameReady = false;
-      if (paymentProofFrame) {
-        const query = new URLSearchParams({
-          fullName: customerName,
-          mobile: customerMobile,
-          reference: paymentReference,
-          parentOrigin: window.location.origin === "null" ? "" : window.location.origin,
-          messageToken: paymentFrameToken
-        });
-        paymentProofFrame.src = `${APPS_SCRIPT_URL}?${query.toString()}`;
-        paymentFrameLoadTimer = window.setTimeout(() => {
-          if (!paymentFrameReady && paymentModal?.classList.contains("is-open")) {
-            paymentModalStatus.textContent = "The payment form could not be reached. Check your connection and reopen the payment window.";
-          }
-        }, 20000);
+      const message = `Hello Aamin Khan, I have paid the ₹650 consultancy fee for Fortune Loan Services. I am attaching my payment screenshot here.\nName: ${customerName}\nMobile: ${customerMobile}`;
+      if (paymentScreenshotLink) {
+        paymentScreenshotLink.href = `https://wa.me/919028346900?text=${encodeURIComponent(message)}`;
+        paymentScreenshotLink.dataset.customerName = customerName;
+        paymentScreenshotLink.dataset.customerMobile = customerMobile;
       }
       paymentModal?.classList.add("is-open");
       paymentModal?.setAttribute("aria-hidden", "false");
-      paymentModalStatus.textContent = "Scan the QR code, then enter your UTR and upload the payment screenshot below.";
+      paymentModalStatus.textContent = "After paying, attach and send your payment screenshot in the WhatsApp chat before submitting your inquiry.";
       syncPaymentButtons();
     });
     paymentModal?.querySelectorAll("[data-close-payment]").forEach(button => button.addEventListener("click", () => {
-      if (driveUploadPending) return;
-      if (paymentFrameLoadTimer) window.clearTimeout(paymentFrameLoadTimer);
       paymentModal.classList.remove("is-open");
       paymentModal.setAttribute("aria-hidden", "true");
     }));
-    const postToAppsScript = (fields) => {
-      const form = document.createElement("form");
-      form.method = "POST";
-      form.action = APPS_SCRIPT_URL;
-      form.target = "qiDriveUploadFrame";
-      form.style.display = "none";
-      fields.parentOrigin = window.location.origin;
-      Object.entries(fields).forEach(([name, value]) => {
-        const input = document.createElement("input");
-        input.type = "hidden"; input.name = name; input.value = String(value ?? "");
-        form.appendChild(input);
-      });
-      document.body.appendChild(form);
-      form.submit();
-      form.remove();
-    };
-    window.addEventListener("message", event => {
-      if (event.source !== driveFrame?.contentWindow || !/^https:\/\/(?:script\.google\.com|script\.googleusercontent\.com|[a-z0-9-]+-script\.googleusercontent\.com)$/.test(event.origin)) return;
-      const result = event.data;
-      if (!result || result.source !== "fortune-drive-upload") return;
-      driveUploadPending = false;
-      if (result.success && result.action === "saveInquiry") {
-        // Inquiry TXT has been saved alongside the payment proof in the same Payment folder.
-      } else if (!result.success) {
-        console.warn("Fortune Apps Script inquiry save failed:", result.message || "Unknown error");
-      }
-      if (makePaymentButton) makePaymentButton.disabled = !paymentConsent.checked || !quickForm.checkValidity();
-    });
-
-    let paymentFrameReady = false;
-    const isAppsScriptOrigin = origin => {
-      try {
-        const host = new URL(origin).hostname.toLowerCase();
-        return host === "script.google.com" || host === "script.googleusercontent.com" || host.endsWith("-script.googleusercontent.com");
-      } catch { return false; }
-    };
-    window.addEventListener("message", event => {
-      if (!isAppsScriptOrigin(event.origin)) return;
-      if (!event.data || event.data.source !== "fortune-payment-proof" || event.data.token !== paymentFrameToken) return;
-      const result = event.data;
-
-      if (result.type === "ready") {
-        paymentFrameReady = true;
-        if (paymentFrameLoadTimer) window.clearTimeout(paymentFrameLoadTimer);
-        paymentModalStatus.textContent = "Scan the QR code, then enter your UTR and upload the payment screenshot below.";
-        return;
-      }
-
-      if (result.type === "progress") {
-        driveUploadPending = true;
-        if (uploadProgressTimer) window.clearTimeout(uploadProgressTimer);
-        uploadProgressTimer = window.setTimeout(() => {
-          if (!driveUploadPending) return;
-          driveUploadPending = false;
-          setUploadOverlay(false, 0, true);
-          paymentProofSaved = false;
-          paymentModalStatus.textContent = "Google Apps Script did not confirm the upload. Check your connection and retry; an already-saved proof will not be duplicated.";
-          syncPaymentButtons();
-        }, 90000);
-        const progress = Math.max(5, Math.min(95, Number(result.progress) || 5));
-        setUploadOverlay(true, progress);
-        if (uploadMessage && result.message) uploadMessage.textContent = result.message;
-        return;
-      }
-
-      if (result.type === "complete" && result.success === true) {
-        driveUploadPending = false;
-        if (uploadProgressTimer) window.clearTimeout(uploadProgressTimer);
-        setUploadOverlay(true, 100);
-        if (uploadTitle) uploadTitle.textContent = "Payment Proof Uploaded Successfully";
-        if (uploadMessage) uploadMessage.textContent = "Your payment details are saved. Returning to your inquiry form…";
-        paymentProofSaved = true;
-        paymentReference = String(result.reference || paymentReference);
-        paymentUtr = String(result.utr || "");
-        uploadedCustomerName = String(paymentCustomerName?.value || "").trim();
-        uploadedCustomerMobile = String(paymentCustomerMobile?.value || "").trim();
-        paymentModalStatus.textContent = "Payment proof saved successfully.";
-        paymentStatus.textContent = "PAYMENT PROOF UPLOADED. You can now submit your Quick Loan Inquiry.";
-        syncPaymentButtons();
-        window.setTimeout(() => {
-          setUploadOverlay(false, 100);
-          paymentModal?.classList.remove("is-open");
-          paymentModal?.setAttribute("aria-hidden", "true");
-          if (quickModal?.classList.contains("is-open") === false) openQuickInquiry();
-          if (finalSubmitButton && !finalSubmitButton.disabled) {
-            finalSubmitButton.scrollIntoView({ behavior: "smooth", block: "center" });
-            finalSubmitButton.focus({ preventScroll: true });
-          }
-        }, 650);
-      } else if (result.type === "error") {
-        driveUploadPending = false;
-        if (uploadProgressTimer) window.clearTimeout(uploadProgressTimer);
-        setUploadOverlay(false, 0, true);
-        paymentProofSaved = false;
-        paymentModalStatus.textContent = result.message || "Payment proof could not be saved. Please retry.";
-        syncPaymentButtons();
-      }
+    paymentScreenshotLink?.addEventListener("click", () => {
+      paymentContactOpened = true;
+      paymentStatus.textContent = "WhatsApp opened. Attach and send your payment screenshot before submitting; payment requires manual verification.";
+      paymentModalStatus.textContent = "WhatsApp opened. Attach and send your payment screenshot in the chat before submitting your inquiry.";
+      syncPaymentButtons();
     });
 
     quickForm.addEventListener("submit", event => {
       event.preventDefault();
       if (quickSubmitting || quickSubmitted || !quickForm.reportValidity()) return;
       if (!paymentConsent?.checked) { paymentStatus.textContent = "Please agree to the Terms & Conditions."; return; }
-      if (!paymentProofSaved || !paymentReference) { paymentStatus.textContent = "Please complete the payment proof submission first."; return; }
+      if (!paymentContactOpened) { paymentStatus.textContent = "Please pay the fee and open the WhatsApp screenshot chat before submitting."; return; }
       quickSubmitting = true;
       syncPaymentButtons();
       quickStatus.textContent = "Saving your completed inquiry…";
@@ -750,8 +598,8 @@ document.addEventListener("DOMContentLoaded", () => {
         `Employment Type: ${value("employmentType")}`, `CIBIL Issue: ${value("cibilIssue")}`,
         `GST Registered: ${value("gstRegistered")}`,
         `Company / Firm Type: ${value("companyFirmType")}`, `Consultancy Fee: ₹650 including GST (non-refundable)`,
-        `Payment UTR: ${paymentUtr}`, `Payment Reference: ${paymentReference}`,
-        `Payment Proof Status: UPLOADED`, `Payment Verification Status: PENDING BANK VERIFICATION`,
+        "Payment Proof Status: CUSTOMER DIRECTED TO SEND SCREENSHOT VIA WHATSAPP (NOT VERIFIED)",
+        "Payment Verification Status: PENDING BANK VERIFICATION",
         `Consent: agree`
       ].join("\n");
       const fieldLabels = {
@@ -785,9 +633,7 @@ document.addEventListener("DOMContentLoaded", () => {
         `Application ID: ${applicationId}`,
         ...whatsappFormLines,
         "Consultancy Fee: ₹650 including GST (non-refundable)",
-        `UTR Number: ${paymentUtr}`,
-        `Payment Reference: ${paymentReference}`,
-        "Payment Proof Status: UPLOADED",
+        "Payment Proof Status: CUSTOMER DIRECTED TO SEND SCREENSHOT VIA WHATSAPP (NOT VERIFIED)",
         "Payment Verification Status: PENDING BANK VERIFICATION"
       ].join("\n");
       const payload = {
@@ -799,8 +645,8 @@ document.addEventListener("DOMContentLoaded", () => {
         "PAN No.": value("panNo").toUpperCase(), Employment: value("employmentType"),
         "CIBIL Issue": value("cibilIssue"), "Company / Firm Type": value("companyFirmType"),
         "GST Registered": value("gstRegistered"),
-        "Consultancy Fee": "₹650 including GST (non-refundable)", "Payment UTR": paymentUtr,
-        "Payment Reference": paymentReference, "Payment Proof Status": "UPLOADED",
+        "Consultancy Fee": "₹650 including GST (non-refundable)",
+        "Payment Proof Status": "CUSTOMER DIRECTED TO SEND SCREENSHOT VIA WHATSAPP (NOT VERIFIED)",
         "Payment Verification Status": "PENDING BANK VERIFICATION",
         "Consent": paymentConsent?.checked ? "agree" : "not agreed"
       };
@@ -817,7 +663,6 @@ document.addEventListener("DOMContentLoaded", () => {
           document.createTextNode(" Review the details in WhatsApp and tap Send.")
         );
       };
-      postToAppsScript({ action: "saveInquiry", reference: paymentReference, applicationId, inquiryText: inquiryLines.join("\n") });
       fetch("/api/send-email", {
         method: "POST",
         headers: {

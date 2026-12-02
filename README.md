@@ -15,12 +15,12 @@ The website uses responsive HTML/CSS/JavaScript and does not require a backend.
 Partner names are informational and should be updated to match Fortune Loan Services' actual current partner relationships before publishing.
 
 
-## Quick Inquiry and Payment Proof
-The homepage Quick Inquiry form validates the completed customer details and terms consent, then collects the ₹650 payment proof in a separate Apps Script iframe. Payment screenshots/PDFs and `Payment Details.txt` are stored in the dedicated payment Drive folder and remain **PENDING BANK VERIFICATION**. Payment proof upload does not submit the inquiry.
+## Quick Inquiry and Payment
+The homepage Quick Inquiry form validates customer details and terms consent, then displays the ₹650 payment QR code directly in the payment popup; this flow does not use an iframe or Apps Script upload. After paying, customers open the WhatsApp link to **Aamin Khan — Founder & Director** at **+91 9028346900** and attach and send the screenshot. The website does not receive or store the screenshot; opening the WhatsApp chat enables inquiry submission, while payment remains **PENDING BANK VERIFICATION**.
 
-After payment proof is confirmed as stored, the customer must manually click **Submit Form**. The website sends the completed inquiry to the Netlify Resend email function and provides a WhatsApp link addressed to **+91 9028346900** with the submitted details prefilled. The customer must open the link and tap Send; WhatsApp does not expose a delivery confirmation to this website.
+The website sends the completed inquiry to the Netlify Resend email function and provides a separate WhatsApp link with the submitted details prefilled. The customer must open the link and tap Send; WhatsApp does not expose a delivery confirmation to this website.
 
-Apps Script source files are in `Code.gs` and `apps-script/Index.html`. Deploy them together as a Google Apps Script web app, with the existing Customer Documents folder and Payment folder IDs preserved. The website's Apps Script URL is configured in `script.js`; the email endpoint requires `RESEND_API_KEY` in Netlify's environment variables.
+Apps Script source files are in `Code.gs` and `apps-script/Index.html` for the separate Documents Upload integration; Apps Script is not used by the Quick Inquiry payment popup. The email endpoint requires `RESEND_API_KEY` in Netlify's environment variables.
 
 ## Contact, Partner Registration and EMI Calculator
 The contact and partner forms validate required fields and Indian mobile/pincode formats before opening WhatsApp with the entered details. They do not store form details server-side. The EMI calculator provides an illustrative estimate and validates amount, rate and tenure; lender terms may differ.

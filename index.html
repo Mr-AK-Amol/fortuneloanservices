@@ -62,7 +62,7 @@
           <li class="qi-property-loan-only"><strong>Bank Login Fee:</strong> Bank login fees or property-related fees, if applicable, shall be charged by the concerned bank, lender, NBFC or financial institution according to its policies and shall be paid directly to that institution.</li>
           <li><strong>Professional Fees and Lender Deductions:</strong> Fortune Loan Services may charge professional service fees of up to 3% of the final sanctioned loan amount. This fee is solely for services provided by Fortune Loan Services and is payable to Fortune Loan Services; it is separate from all bank, lender, NBFC or financial institution charges. After sanction, any applicable processing fees, insurance premiums or other lender-authorized deductions may be deducted by the concerned bank, lender, NBFC or financial institution from the sanctioned loan amount, in accordance with its policies.</li>
           <li>Loan approval is solely subject to the eligibility criteria, credit policies, verification procedures and final decision of the concerned Bank, NBFC or Financial Institution. Fortune Loan Services does not guarantee loan approval or disbursement.</li>
-          <li>Please enter the correct UPI transaction reference and upload a genuine payment screenshot for the ₹650 consultancy fee.</li>
+          <li>After paying the ₹650 consultancy fee, send a clear payment screenshot using the WhatsApp link in the payment window. Payment is subject to manual verification.</li>
           <li><strong>Loan Rejection &amp; Customer Grievance Policy:</strong> If a loan application is rejected, the customer agrees not to publish, post or circulate false, misleading or defamatory statements about Fortune Loan Services, its services or representatives on any social media platform or other public forum. Genuine feedback and lawful complaints are respected and may be raised through our official communication channels.</li>
         </ol>
         <label class="quick-inquiry-consent shared-consent-label"><input type="checkbox" id="qiPaymentConsent" name="paymentTermsConsent" value="Agreed"><span>I have read and agree to the Terms &amp; Conditions, including the non-refundable ₹650 consultancy fee inclusive of GST and the applicable professional and bank service fees.</span></label>
@@ -85,23 +85,12 @@
       <h2 id="qiPaymentTitle">Complete Your Payment</h2>
       <p class="qi-payment-amount">Payable amount <strong>₹650</strong></p>
       <div class="qi-qr-wrap"><img src="assets/payment-qr.webp" alt="Fortune Loan Services UPI payment QR code"><p>Scan this QR code using any UPI app and pay exactly ₹650, including GST.</p></div>
-      <div class="qi-customer-readonly"><label>Full Name<input id="qiPaymentCustomerName" type="text" readonly aria-readonly="true"></label><label>Contact Number<input id="qiPaymentCustomerMobile" type="text" readonly aria-readonly="true"></label><p>To change these details, go back and edit the Quick Inquiry form.</p></div>
-      <iframe id="qiPaymentProofFrame" title="Submit UPI transaction ID and payment screenshot" class="qi-payment-proof-frame" loading="eager" scrolling="no"></iframe>
+      <p class="qi-payment-note">After you pay, send your payment screenshot to <strong class="qi-payment-recipient">Aamin Khan — Founder &amp; Director</strong> on WhatsApp. Attach the screenshot in the chat before sending.</p>
+      <a class="qi-payment-whatsapp" id="qiSendPaymentScreenshot" href="https://wa.me/919028346900" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">◉</span> Send Screenshot on WhatsApp</a>
       <p id="qiPaymentModalStatus" class="quick-inquiry-status" role="status" aria-live="polite"></p>
-      <p class="qi-payment-note">Upload your UTR number and genuine payment screenshot to continue. Do not submit a false or reused UTR.</p>
     </section>
   </div>
-  <div class="qi-upload-overlay" id="qiUploadOverlay" aria-hidden="true">
-    <div class="qi-upload-card" role="status" aria-live="polite">
-      <div class="qi-upload-spinner"></div>
-      <h3 id="qiUploadTitle">Uploading Payment Proof</h3>
-      <p id="qiUploadMessage">Please wait while your payment proof is saved securely.</p>
-      <div class="qi-upload-track"><span id="qiUploadProgress"></span></div>
-      <strong id="qiUploadPercent">0%</strong>
-    </div>
-  </div>
 </div>
-<iframe name="qiDriveUploadFrame" id="qiDriveUploadFrame" title="Secure payment proof upload" hidden></iframe>
 <div class="preloader" id="preloader">
 <div class="loader-ring"></div>
 <img alt="Fortune Loan Services" src="assets/fortune-logo.png"/>
