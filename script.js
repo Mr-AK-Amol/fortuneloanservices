@@ -524,16 +524,20 @@ document.addEventListener("DOMContentLoaded", () => {
     const paymentModalStatus = document.getElementById("qiPaymentModalStatus");
     const paymentScreenshotLink = document.getElementById("qiSendPaymentScreenshot");
     let paymentContactOpened = false;
+    let paymentModalClosed = false;
     let applicationId = "";
     let quickSubmitted = false;
 
     const syncPaymentButtons = () => {
       const agreed = !!paymentConsent?.checked;
       if (makePaymentButton) makePaymentButton.disabled = !agreed || !quickForm.checkValidity();
-      if (finalSubmitButton) finalSubmitButton.disabled = !(agreed && paymentContactOpened && quickForm.checkValidity()) || quickSubmitting || quickSubmitted;
-      if (paymentStatus && !paymentContactOpened) paymentStatus.textContent = agreed
-        ? "Pay ₹650, open the WhatsApp chat, send your screenshot, then submit the form."
-        : "Agree to the Terms & Conditions to enable payment.";
+      if (finalSubmitButton) finalSubmitButton.disabled = !(agreed && paymentContactOpened && paymentModalClosed && quickForm.checkValidity()) || quickSubmitting || quickSubmitted;
+      if (paymentStatus) {
+        if (!agreed) paymentStatus.textContent = "Agree to the Terms & Conditions to enable payment.";
+        else if (!paymentContactOpened) paymentStatus.textContent = "Pay ₹650, open the WhatsApp chat, and send your screenshot.";
+        else if (!paymentModalClosed) paymentStatus.textContent = "Send your screenshot in WhatsApp, then close the payment window to enable form submission.";
+        else paymentStatus.textContent = "Payment window closed. You can now submit your inquiry. Payment remains subject to manual verification.";
+      }
     };
     quickForm.addEventListener("input", syncPaymentButtons);
     quickForm.addEventListener("change", syncPaymentButtons);
@@ -543,6 +547,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const currentMobile = String(quickForm.elements.namedItem("mobile")?.value || "").trim();
       if (paymentContactOpened && (currentName !== paymentScreenshotLink.dataset.customerName || currentMobile !== paymentScreenshotLink.dataset.customerMobile)) {
         paymentContactOpened = false;
+        paymentModalClosed = false;
         applicationId = "";
       }
       syncPaymentButtons();
@@ -560,6 +565,7 @@ document.addEventListener("DOMContentLoaded", () => {
         paymentScreenshotLink.dataset.customerName = customerName;
         paymentScreenshotLink.dataset.customerMobile = customerMobile;
       }
+      paymentModalClosed = false;
       paymentModal?.classList.add("is-open");
       paymentModal?.setAttribute("aria-hidden", "false");
       paymentModalStatus.textContent = "After paying, attach and send your payment screenshot in the WhatsApp chat before submitting your inquiry.";
@@ -568,9 +574,12 @@ document.addEventListener("DOMContentLoaded", () => {
     paymentModal?.querySelectorAll("[data-close-payment]").forEach(button => button.addEventListener("click", () => {
       paymentModal.classList.remove("is-open");
       paymentModal.setAttribute("aria-hidden", "true");
+      paymentModalClosed = true;
+      syncPaymentButtons();
     }));
     paymentScreenshotLink?.addEventListener("click", () => {
       paymentContactOpened = true;
+      paymentModalClosed = false;
       paymentStatus.textContent = "WhatsApp opened. Attach and send your payment screenshot before submitting; payment requires manual verification.";
       paymentModalStatus.textContent = "WhatsApp opened. Attach and send your payment screenshot in the chat before submitting your inquiry.";
       syncPaymentButtons();
@@ -580,7 +589,7 @@ document.addEventListener("DOMContentLoaded", () => {
       event.preventDefault();
       if (quickSubmitting || quickSubmitted || !quickForm.reportValidity()) return;
       if (!paymentConsent?.checked) { paymentStatus.textContent = "Please agree to the Terms & Conditions."; return; }
-      if (!paymentContactOpened) { paymentStatus.textContent = "Please pay the fee and open the WhatsApp screenshot chat before submitting."; return; }
+      if (!paymentContactOpened || !paymentModalClosed) { paymentStatus.textContent = "Open the WhatsApp screenshot chat and close the payment window before submitting."; return; }
       quickSubmitting = true;
       syncPaymentButtons();
       quickStatus.textContent = "Saving your completed inquiry…";
