@@ -517,13 +517,17 @@ document.addEventListener("DOMContentLoaded", () => {
     const paymentConsent = document.getElementById("qiPaymentConsent");
     const finalSubmitButton = document.getElementById("qiFinalSubmit");
     const paymentStatus = document.getElementById("qiPaymentStatus");
+    const paymentStatusSelect = quickForm.elements.namedItem("paymentStatus");
     const syncQuickInquiryForm = () => {
       const agreed = !!paymentConsent?.checked;
+      const markedPaid = paymentStatusSelect?.value === "Paid";
       const submitting = quickForm.dataset.unifiedSubmitting === "true";
-      if (finalSubmitButton) finalSubmitButton.disabled = !agreed || !quickForm.checkValidity() || submitting;
-      if (paymentStatus) paymentStatus.textContent = agreed
-        ? "Pay ₹650 using the QR code, then send your screenshot on WhatsApp. A reminder will appear before submission."
-        : "Agree to the Terms & Conditions to enable submission.";
+      if (finalSubmitButton) finalSubmitButton.disabled = !agreed || !markedPaid || !quickForm.checkValidity() || submitting;
+      if (paymentStatus) {
+        if (!agreed) paymentStatus.textContent = "Agree to the Terms & Conditions to enable submission.";
+        else if (!markedPaid) paymentStatus.textContent = "Select Paid after payment to enable submission.";
+        else paymentStatus.textContent = "Payment marked as Paid; it is still subject to manual verification.";
+      }
     };
     quickForm.addEventListener("input", syncQuickInquiryForm);
     quickForm.addEventListener("change", syncQuickInquiryForm);
@@ -1124,7 +1128,12 @@ document.addEventListener("DOMContentLoaded", () => {
         if (status) status.textContent = "Please agree to the Terms & Conditions before submitting.";
         return;
       }
-      window.alert("Reminder: After you pay, attach and send your ₹650 payment screenshot to Aamin Khan — Founder & Director on WhatsApp at +91 9028346900 before submitting your inquiry.");
+      const paymentStatusSelect = form.elements.namedItem("paymentStatus");
+      if (paymentStatusSelect?.value !== "Paid") {
+        const status = document.getElementById("qiPaymentStatus");
+        if (status) status.textContent = "Select Paid after payment to enable submission.";
+        return;
+      }
     }
     form.dataset.unifiedSubmitting = "true";
     const submitButton = form.querySelector('button[type="submit"]');
@@ -1159,6 +1168,8 @@ document.addEventListener("DOMContentLoaded", () => {
         ["CIBIL Issue?", read("cibilIssue")],
         ["GST Registered?", read("gstRegistered")],
         ["Company / Firm Type", read("companyFirmType")],
+        ["Payment Status", read("paymentStatus")],
+        ["Payment Verification Status", "Pending manual verification"],
         ["Consent", form.elements.namedItem("paymentTermsConsent")?.checked ? "agree" : "not agreed"]
       ];
       quickFields.forEach(([label, value]) => {
@@ -1203,7 +1214,9 @@ document.addEventListener("DOMContentLoaded", () => {
       `Employment Type: ${quickRead("employmentType")}`,
       `CIBIL Issue?: ${quickRead("cibilIssue")}`,
       `GST Registered?: ${quickRead("gstRegistered")}`,
-      `Company / Firm Type: ${quickRead("companyFirmType")}`
+      `Company / Firm Type: ${quickRead("companyFirmType")}`,
+      `Payment Status: ${quickRead("paymentStatus")}`,
+      "Payment Verification Status: Pending manual verification"
     ];
     const message = form.id === "quickInquiryForm"
       ? `*HELLO FORTUNE LOAN SERVICES*\n ----Quick Loan Inquiry----\n\n${quickWhatsAppLines.join("\n")}`

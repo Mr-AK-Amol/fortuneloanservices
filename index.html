@@ -161,10 +161,18 @@
             <p class="section-kicker">PAYMENT</p>
             <h3 id="qiPaymentInlineTitle">Pay ₹650 consultancy fee</h3>
             <p>Scan the QR code using any UPI app. After payment, send your payment screenshot to <strong class="qi-payment-recipient">Aamin Khan — Founder &amp; Director</strong> on WhatsApp at +91 9028346900.</p>
-            <p class="qi-payment-verification">Payment is subject to manual verification. A reminder will appear before your inquiry is submitted.</p>
+            <p class="qi-payment-verification">Payments are subject to manual verification.</p>
           </div>
           <div class="qi-qr-wrap"><img src="assets/payment-qr.webp" alt="Fortune Loan Services UPI payment QR code"><p>Scan to pay exactly ₹650, including GST.</p></div>
         </section>
+        <label class="qi-payment-status-field" for="qiPaymentStatusSelect">Payment Status *
+          <select id="qiPaymentStatusSelect" name="paymentStatus" required>
+            <option value="">Select payment status</option>
+            <option value="Unpaid">Unpaid</option>
+            <option value="Paid">Paid</option>
+          </select>
+          <small>Select Paid after completing payment. Payment is still subject to manual verification.</small>
+        </label>
         <div class="qi-contact-help"><strong>Have any form-related or payment-related queries?</strong><span>Contact Founder &amp; Director <b>Aamin Khan</b>: <a href="tel:+919028346900">+91 9028346900</a></span><div class="qi-contact-actions"><a href="tel:+919028346900"><span aria-hidden="true">☎</span> Call Now</a><a href="https://wa.me/919028346900" target="_blank" rel="noopener"><span aria-hidden="true">◉</span> WhatsApp</a></div></div>
         <div class="qi-action-row">
           <button class="quick-inquiry-submit qi-final-submit" type="submit" id="qiFinalSubmit" disabled>Submit Form <span>↗</span></button>

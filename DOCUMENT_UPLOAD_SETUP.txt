@@ -38,7 +38,8 @@ QUICK INQUIRY PAYMENT FLOW
 - The Quick Inquiry form opens in a popup and shows Terms & Conditions, the ₹650 payment QR code, and a Submit Form button.
 - The QR image at assets/payment-qr.webp appears inside the Quick Inquiry popup; there is no Make Payment button, separate payment popup, or Apps Script upload.
 - The dedicated “Send Screenshot on WhatsApp” button is removed; customers can send screenshots manually to Aamin Khan — Founder & Director at +91 9028346900.
-- Before submission, a reminder asks the customer to attach and send a payment screenshot to Aamin Khan — Founder & Director on WhatsApp.
+- A Paid / Unpaid selector appears below the QR. Submission is enabled only when Paid is selected, the form is valid, and terms are accepted. The selection is customer-reported and does not replace manual verification.
+- The submit-time screenshot alert is removed; customers can send a payment screenshot to Aamin Khan — Founder & Director on WhatsApp manually.
 - The website does not receive or store the screenshot; payment remains pending manual bank verification.
 
 REQUIRED APPS SCRIPT SETUP FOR DOCUMENT UPLOADS

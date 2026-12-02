@@ -16,7 +16,7 @@ Partner names are informational and should be updated to match Fortune Loan Serv
 
 
 ## Quick Inquiry and Payment
-The homepage Quick Inquiry form opens in a popup and displays the ₹650 payment QR code inside the form. There is no Make Payment button or separate payment popup. Before submitting, customers see a reminder to attach and send the screenshot to **Aamin Khan — Founder & Director** at **+91 9028346900** on WhatsApp; the dedicated “Send Screenshot on WhatsApp” button is not shown. The website does not receive or store the screenshot; payment remains **PENDING BANK VERIFICATION**.
+The homepage Quick Inquiry form opens in a popup and displays the ₹650 payment QR code inside the form. Customers select Paid or Unpaid below the QR; submission is enabled only when Paid is selected, the form is valid, and terms are accepted. This is a customer-reported status, not payment verification; all payments remain subject to manual verification. There is no Make Payment button, separate payment popup, or submit-time alert.
 
 The website sends the completed inquiry to the Netlify Resend email function and provides a separate WhatsApp link with the submitted details prefilled. The customer must open the link and tap Send; WhatsApp does not expose a delivery confirmation to this website.
 
