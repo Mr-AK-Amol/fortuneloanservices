@@ -2,6 +2,7 @@
 // Set RESEND_API_KEY in Vercel Project Settings > Environment Variables.
 // The recipient and sender are fixed server-side to prevent client-side redirection.
 const { createHash } = require("node:crypto");
+const { CONSULTANCY_FEE, validatePromoCode } = require("../lib/promo");
 
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
@@ -25,6 +26,57 @@ module.exports = async function handler(req, res) {
     if (typeof payload === "string") payload = JSON.parse(payload);
     if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
       return res.status(400).json({ success: false, message: "Invalid email payload." });
+    }
+
+    const isQuickInquiry = payload["Form Type"] === "Quick Inquiry"
+      || payload["Do You Have a Promo Code"] !== undefined;
+    if (isQuickInquiry) {
+      const mobile = String(payload["Mobile"] || "").replace(/\D/g, "");
+      const email = String(payload["Email ID"] || "").trim();
+      const pan = String(payload["PAN No."] || "").trim().toUpperCase();
+      const pin = String(payload["PIN Code"] || "").trim();
+      if (!/^[6-9]\d{9}$/.test(mobile)) {
+        return res.status(400).json({ success: false, message: "Enter a valid 10-digit Indian mobile number." });
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return res.status(400).json({ success: false, message: "Enter a valid email address." });
+      }
+      if (!/^[A-Z]{5}\d{4}[A-Z]$/.test(pan)) {
+        return res.status(400).json({ success: false, message: "Enter a valid 10-character PAN number." });
+      }
+      if (!/^\d{6}$/.test(pin)) {
+        return res.status(400).json({ success: false, message: "Enter a valid 6-digit PIN code." });
+      }
+      payload["PAN No."] = pan;
+      const promoChoice = String(payload["Do You Have a Promo Code"] || "No").trim().toLowerCase();
+      if (!["yes", "no"].includes(promoChoice)) {
+        return res.status(400).json({ success: false, message: "Select YES or NO for the promo code question." });
+      }
+      if (promoChoice === "yes") {
+        const promo = validatePromoCode(payload["Promo Code"]);
+        if (!promo.valid) return res.status(400).json({ success: false, message: "Please enter a valid current-day promo code." });
+        if (payload["Payment Status"] !== "Waived by Promo Code") {
+          return res.status(400).json({ success: false, message: "The valid promo code must waive the consultancy fee before submission." });
+        }
+        payload["Promo Code"] = promo.code;
+        payload["Promo Code Employee"] = promo.employee;
+        payload["Promo Code Status"] = "VALID";
+        payload["Consultancy Fee Discount"] = `${promo.discountPercent}%`;
+        payload["Discount Amount"] = `₹${promo.discountAmount}`;
+        payload["Final Consultancy Fee"] = `₹${promo.finalConsultancyFee}`;
+        payload["Payment Verification Status"] = "Not required - consultancy fee waived by promo code";
+      } else {
+        if (payload["Payment Status"] !== "Paid") {
+          return res.status(400).json({ success: false, message: "Payment must be marked Paid when no promo code is applied." });
+        }
+        payload["Promo Code"] = "Not provided";
+        payload["Promo Code Employee"] = "Not applicable";
+        payload["Promo Code Status"] = "NOT APPLIED";
+        payload["Consultancy Fee Discount"] = "0%";
+        payload["Discount Amount"] = "₹0";
+        payload["Final Consultancy Fee"] = `₹${CONSULTANCY_FEE}`;
+        payload["Payment Verification Status"] = "Pending manual verification";
+      }
     }
 
     // Ignore client-supplied provider/system fields and keep delivery destination fixed.
