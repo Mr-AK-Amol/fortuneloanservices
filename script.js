@@ -515,24 +515,195 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   if (quickForm) {
     const paymentConsent = document.getElementById("qiPaymentConsent");
+    const panInput = quickForm.querySelector('input[name="panNo"]');
+    panInput?.addEventListener("input", () => {
+      const cursor = panInput.selectionStart;
+      panInput.value = panInput.value.toUpperCase();
+      if (cursor !== null) panInput.setSelectionRange(cursor, cursor);
+    });
     const finalSubmitButton = document.getElementById("qiFinalSubmit");
     const paymentStatus = document.getElementById("qiPaymentStatus");
     const paymentStatusSelect = quickForm.elements.namedItem("paymentStatus");
+    const paymentStatusField = quickForm.querySelector(".qi-payment-status-field");
+    const promoInterest = quickForm.elements.namedItem("promoCodeInterest");
+    const promoCodeInput = quickForm.elements.namedItem("promoCode");
+    const promoCodeField = quickForm.querySelector(".qi-promo-code-field");
+    const promoCodeStatus = document.getElementById("qiPromoStatus");
+    const paymentCard = quickForm.querySelector(".qi-payment-inline");
+    const paymentQrWrap = document.getElementById("qiPaymentQrWrap");
+    const paymentTitle = document.getElementById("qiPaymentInlineTitle");
+    const paymentInstructions = document.getElementById("qiPaymentInstructions");
+    const paymentConsentCopy = quickForm.querySelector(".qi-payment-terms .quick-inquiry-consent span");
+    const promoWaivedPaymentStatus = "Waived by Promo Code";
+    let validatedPromo = null;
+    let appliedPromo = null;
+    let lastPromoInputValue = null;
+    let promoValidationVersion = 0;
+    let promoValidationTimer = null;
+    let promoValidationController = null;
+
+    const showPromoMessage = (message, kind = "") => {
+      if (!promoCodeStatus) return;
+      promoCodeStatus.textContent = message;
+      promoCodeStatus.classList.toggle("is-error", kind === "error");
+      promoCodeStatus.classList.toggle("is-success", kind === "success");
+    };
+    const updateQuickFeeDisplay = () => {
+      if (appliedPromo) {
+        if (paymentTitle) paymentTitle.innerHTML = '<s class="qi-original-fee">₹650</s> <span class="qi-final-fee">Consultancy fee: ₹0</span>';
+        if (paymentInstructions) paymentInstructions.textContent = "Your valid promo code covers the full consultancy fee. No consultancy fee payment is due.";
+        if (paymentCard) paymentCard.hidden = true;
+        if (paymentQrWrap) paymentQrWrap.hidden = true;
+        if (paymentStatusField) paymentStatusField.hidden = true;
+        if (paymentStatusSelect) {
+          paymentStatusSelect.required = false;
+          paymentStatusSelect.value = promoWaivedPaymentStatus;
+        }
+        if (paymentConsentCopy) paymentConsentCopy.textContent = "I have read and agree to the Terms & Conditions. My valid promo code waives only the ₹650 consultancy fee inclusive of GST; applicable bank, lender and other third-party charges remain separate.";
+      } else {
+        if (paymentTitle) paymentTitle.textContent = "Pay ₹650 consultancy fee";
+        if (paymentInstructions) paymentInstructions.textContent = "Use the official Fortune Loan Services payment QR code to pay exactly ₹650, including GST. Keep the transaction confirmation for verification.";
+        if (paymentCard) paymentCard.hidden = false;
+        if (paymentQrWrap) paymentQrWrap.hidden = false;
+        if (paymentStatusField) paymentStatusField.hidden = false;
+        if (paymentStatusSelect) {
+          if (paymentStatusSelect.value === promoWaivedPaymentStatus) paymentStatusSelect.value = "";
+          paymentStatusSelect.required = true;
+        }
+        if (paymentConsentCopy) paymentConsentCopy.textContent = "I have read and agree to the Terms & Conditions, including the applicable consultancy fee and professional and bank service fees.";
+      }
+    };
+    const showPromoCongratulations = () => {
+      const modal = document.createElement("div");
+      modal.className = "qi-promo-success-modal";
+      modal.innerHTML = '<div class="qi-promo-success-backdrop"></div><section class="qi-promo-success-card" role="dialog" aria-modal="true" aria-labelledby="qiPromoSuccessTitle" tabindex="-1"><div class="qi-promo-confetti" aria-hidden="true"></div><div class="qi-promo-success-icon" aria-hidden="true">✓</div><div class="qi-promo-stars" aria-hidden="true"><span>✦</span><span>✧</span><span>✦</span></div><h2 id="qiPromoSuccessTitle">🎉 CONGRATULATIONS!</h2><p class="qi-promo-success-offer">YOU HAVE UNLOCKED<br><strong>100% OFF</strong><br>ON CONSULTANCY FEE!</p><p class="qi-promo-success-copy">Your promo code has been successfully applied.</p><button class="qi-promo-continue" type="button">CONTINUE</button></section>';
+      document.body.appendChild(modal);
+      document.body.classList.add("qi-promo-open");
+      const confetti = modal.querySelector(".qi-promo-confetti");
+      const colors = ["#d9b45b", "#f7e8b2", "#10284c", "#e7b54a", "#fffaf0"];
+      for (let index = 0; index < 36; index += 1) {
+        const piece = document.createElement("span");
+        piece.style.setProperty("--confetti-x", `${Math.random() * 100}%`);
+        piece.style.setProperty("--confetti-delay", `${Math.random() * 1.2}s`);
+        piece.style.setProperty("--confetti-color", colors[index % colors.length]);
+        piece.style.setProperty("--confetti-rotate", `${Math.random() * 360}deg`);
+        confetti.appendChild(piece);
+      }
+      modal.querySelector(".qi-promo-continue").addEventListener("click", () => {
+        modal.remove();
+        document.body.classList.remove("qi-promo-open");
+        promoCodeInput?.focus();
+      }, { once: true });
+      modal.querySelector(".qi-promo-success-card").focus();
+    };
     const syncQuickInquiryForm = () => {
       const agreed = !!paymentConsent?.checked;
-      const markedPaid = paymentStatusSelect?.value === "Paid";
+      const paymentValue = paymentStatusSelect?.value;
+      const paymentAccepted = appliedPromo ? paymentValue === promoWaivedPaymentStatus : paymentValue === "Paid";
+      const promoReady = !promoInterest || promoInterest.value === "No" || appliedPromo !== null;
       const submitting = quickForm.dataset.unifiedSubmitting === "true";
-      if (finalSubmitButton) finalSubmitButton.disabled = !agreed || !markedPaid || !quickForm.checkValidity() || submitting;
+      const valid = quickForm.checkValidity();
+      if (finalSubmitButton) finalSubmitButton.disabled = !agreed || !paymentAccepted || !promoReady || !valid || submitting;
       if (paymentStatus) {
         if (!agreed) paymentStatus.textContent = "Agree to the Terms & Conditions to enable submission.";
-        else if (!markedPaid) paymentStatus.textContent = "Select Paid after payment to enable submission.";
+        else if (!paymentAccepted) paymentStatus.textContent = appliedPromo ? "Your consultancy fee is waived by the valid promo code." : "Select Paid after completing payment to enable submission.";
+        else if (!promoReady) paymentStatus.textContent = "Verify your promo code before submitting.";
+        else if (!valid) paymentStatus.textContent = "Complete all required fields and verify any promo code to enable submission.";
+        else if (appliedPromo) paymentStatus.textContent = "100% consultancy fee discount applied. No consultancy fee payment is due.";
         else paymentStatus.textContent = "Payment marked as Paid; it is still subject to manual verification.";
       }
     };
+    const refreshPromoCode = () => {
+      if (!promoInterest || !promoCodeInput || !promoCodeField) { syncQuickInquiryForm(); return; }
+      const wantsPromo = promoInterest.value === "Yes";
+      promoCodeField.hidden = !wantsPromo;
+      promoCodeInput.required = wantsPromo;
+      if (!wantsPromo) {
+        promoCodeInput.value = "";
+        promoCodeInput.setCustomValidity("");
+        lastPromoInputValue = null;
+        validatedPromo = null;
+        appliedPromo = null;
+        promoValidationVersion += 1;
+        clearTimeout(promoValidationTimer);
+        promoValidationController?.abort();
+        showPromoMessage("");
+        updateQuickFeeDisplay();
+        syncQuickInquiryForm();
+        return;
+      }
+      promoCodeInput.value = promoCodeInput.value.toUpperCase();
+      const code = promoCodeInput.value.trim();
+      if (code === lastPromoInputValue) { syncQuickInquiryForm(); return; }
+      lastPromoInputValue = code;
+      promoValidationVersion += 1;
+      const requestVersion = promoValidationVersion;
+      clearTimeout(promoValidationTimer);
+      promoValidationController?.abort();
+      promoValidationController = null;
+      validatedPromo = null;
+      appliedPromo = null;
+      promoCodeInput.setCustomValidity("");
+      updateQuickFeeDisplay();
+      if (!code) { showPromoMessage(""); syncQuickInquiryForm(); return; }
+      if (!/^(MH|KM)\d{8}$/.test(code)) {
+        const message = "Please enter correct promo code.";
+        promoCodeInput.setCustomValidity(message);
+        showPromoMessage(message, "error");
+        syncQuickInquiryForm();
+        return;
+      }
+      promoCodeInput.setCustomValidity("Verifying promo code...");
+      showPromoMessage("Checking today's promo code…");
+      promoValidationTimer = window.setTimeout(async () => {
+        const controller = new AbortController();
+        promoValidationController = controller;
+        try {
+          const response = await fetch("/api/validate-promo", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify({ promoCode: code }),
+            signal: controller.signal
+          });
+          const result = await response.json().catch(() => ({}));
+          if (requestVersion !== promoValidationVersion || code !== promoCodeInput.value.trim().toUpperCase()) return;
+          if (!response.ok || result.success !== true || result.valid !== true) {
+            const message = response.status === 400 && result.valid === false ? "Please enter correct promo code." : "Promo code could not be verified. Please try again.";
+            promoCodeInput.setCustomValidity(message);
+            showPromoMessage(message, "error");
+            syncQuickInquiryForm();
+            return;
+          }
+          promoCodeInput.setCustomValidity("");
+          validatedPromo = result;
+          appliedPromo = result;
+          showPromoMessage(`Valid promo code! ${result.employee} — 100% consultancy fee discount applied.`, "success");
+          updateQuickFeeDisplay();
+          syncQuickInquiryForm();
+          showPromoCongratulations();
+        } catch (error) {
+          if (error.name === "AbortError") return;
+          const message = "Promo code could not be verified. Please try again.";
+          promoCodeInput.setCustomValidity(message);
+          showPromoMessage(message, "error");
+          syncQuickInquiryForm();
+        }
+      }, 350);
+      syncQuickInquiryForm();
+    };
+    promoInterest?.addEventListener("change", refreshPromoCode);
+    promoCodeInput?.addEventListener("input", () => {
+      promoCodeInput.value = promoCodeInput.value.toUpperCase();
+      refreshPromoCode();
+    });
+    paymentConsent?.addEventListener("change", syncQuickInquiryForm);
+    paymentStatusSelect?.addEventListener("change", syncQuickInquiryForm);
     quickForm.addEventListener("input", syncQuickInquiryForm);
     quickForm.addEventListener("change", syncQuickInquiryForm);
-    quickForm.addEventListener("reset", () => window.setTimeout(syncQuickInquiryForm, 0));
-    paymentConsent?.addEventListener("change", syncQuickInquiryForm);
+    quickForm.addEventListener("reset", () => window.setTimeout(() => {
+      appliedPromo = null; validatedPromo = null; lastPromoInputValue = null;
+      updateQuickFeeDisplay(); refreshPromoCode(); syncQuickInquiryForm();
+    }, 0));
     syncQuickInquiryForm();
   }
 
@@ -1129,9 +1300,13 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
       const paymentStatusSelect = form.elements.namedItem("paymentStatus");
-      if (paymentStatusSelect?.value !== "Paid") {
+      const promoChoice = String(form.elements.namedItem("promoCodeInterest")?.value || "No");
+      const expectedPaymentStatus = promoChoice === "Yes" ? "Waived by Promo Code" : "Paid";
+      if (paymentStatusSelect?.value !== expectedPaymentStatus) {
         const status = document.getElementById("qiPaymentStatus");
-        if (status) status.textContent = "Select Paid after payment to enable submission.";
+        if (status) status.textContent = promoChoice === "Yes"
+          ? "A valid promo code must be verified before submission."
+          : "Select Paid after completing payment to enable submission.";
         return;
       }
     }
@@ -1168,8 +1343,15 @@ document.addEventListener("DOMContentLoaded", () => {
         ["CIBIL Issue?", read("cibilIssue")],
         ["GST Registered?", read("gstRegistered")],
         ["Company / Firm Type", read("companyFirmType")],
+        ["Do You Have a Promo Code", read("promoCodeInterest") || "No"],
+        ["Promo Code", read("promoCode") || "Not provided"],
+        ["Promo Code Status", read("promoCodeInterest") === "Yes" ? "VALID" : "NOT APPLIED"],
+        ["Promo Code Employee", read("promoCodeInterest") === "Yes" ? (read("promoCode").startsWith("MH") ? "MUBARAK HUSSAIN" : "KAUSHAL MARATHE") : "Not applicable"],
+        ["Consultancy Fee Discount", read("promoCodeInterest") === "Yes" ? "100%" : "0%"],
+        ["Discount Amount", read("promoCodeInterest") === "Yes" ? "₹650" : "₹0"],
+        ["Final Consultancy Fee", read("promoCodeInterest") === "Yes" ? "₹0" : "₹650"],
         ["Payment Status", read("paymentStatus")],
-        ["Payment Verification Status", "Pending manual verification"],
+        ["Payment Verification Status", read("promoCodeInterest") === "Yes" ? "Not required - consultancy fee waived by promo code" : "Pending manual verification"],
         ["Consent", form.elements.namedItem("paymentTermsConsent")?.checked ? "agree" : "not agreed"]
       ];
       quickFields.forEach(([label, value]) => {
@@ -1215,13 +1397,20 @@ document.addEventListener("DOMContentLoaded", () => {
       `CIBIL Issue?: ${quickRead("cibilIssue")}`,
       `GST Registered?: ${quickRead("gstRegistered")}`,
       `Company / Firm Type: ${quickRead("companyFirmType")}`,
+      `Do You Have a Promo Code: ${quickRead("promoCodeInterest") || "No"}`,
+      `Promo Code: ${quickRead("promoCode") || "Not provided"}`,
+      `Promo Code Employee: ${quickRead("promoCodeInterest") === "Yes" ? (quickRead("promoCode").startsWith("MH") ? "MUBARAK HUSSAIN" : "KAUSHAL MARATHE") : "Not applicable"}`,
+      `Promo Code Status: ${quickRead("promoCodeInterest") === "Yes" ? "VALID" : "NOT APPLIED"}`,
+      `Consultancy Fee Discount: ${quickRead("promoCodeInterest") === "Yes" ? "100%" : "0%"}`,
+      `Discount Amount: ${quickRead("promoCodeInterest") === "Yes" ? "₹650" : "₹0"}`,
+      `Final Consultancy Fee: ${quickRead("promoCodeInterest") === "Yes" ? "₹0" : "₹650"}`,
       `Payment Status: ${quickRead("paymentStatus")}`,
-      "Payment Verification Status: Pending manual verification"
+      `Payment Verification Status: ${quickRead("promoCodeInterest") === "Yes" ? "Not required - consultancy fee waived by promo code" : "Pending manual verification"}`
     ];
     const message = form.id === "quickInquiryForm"
       ? `*HELLO FORTUNE LOAN SERVICES*\n ----Quick Loan Inquiry----\n\n${quickWhatsAppLines.join("\n")}`
       : `FORTUNE LOAN SERVICES — ${config.label}\nApplication ID: ${applicationId}\n\n${lines.join("\n")}`;
-    const payload = { _subject: `Fortune Loan Services | ${config.label} | ${applicationId}`, "Application ID": applicationId, "Form Type": config.label };
+    const payload = { _subject: `Fortune Loan Services | ${config.label} | ${applicationId}`, "Application ID": applicationId, "Form Type": form.id === "quickInquiryForm" ? "Quick Inquiry" : config.label };
     entries.forEach(item => {
       const key = item.label || item.fieldKey || "Field";
       payload[key] = item.value;
