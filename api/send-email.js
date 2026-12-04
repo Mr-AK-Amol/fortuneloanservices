@@ -2,7 +2,7 @@
 // Set RESEND_API_KEY in Vercel Project Settings > Environment Variables.
 // The recipient and sender are fixed server-side to prevent client-side redirection.
 const { createHash } = require("node:crypto");
-const { CONSULTANCY_FEE, validatePromoCode } = require("../lib/promo");
+const { BASE_CONSULTANCY_FEE, AAMIN_CONSULTANCY_FEE, getConsultancyFee, getAssignedEmployee, validatePromoCode } = require("../lib/promo");
 
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
@@ -31,51 +31,40 @@ module.exports = async function handler(req, res) {
     const isQuickInquiry = payload["Form Type"] === "Quick Inquiry"
       || payload["Do You Have a Promo Code"] !== undefined;
     if (isQuickInquiry) {
-      const mobile = String(payload["Mobile"] || "").replace(/\D/g, "");
-      const email = String(payload["Email ID"] || "").trim();
-      const pan = String(payload["PAN No."] || "").trim().toUpperCase();
-      const pin = String(payload["PIN Code"] || "").trim();
-      if (!/^[6-9]\d{9}$/.test(mobile)) {
-        return res.status(400).json({ success: false, message: "Enter a valid 10-digit Indian mobile number." });
-      }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        return res.status(400).json({ success: false, message: "Enter a valid email address." });
-      }
-      if (!/^[A-Z]{5}\d{4}[A-Z]$/.test(pan)) {
-        return res.status(400).json({ success: false, message: "Enter a valid 10-character PAN number." });
-      }
-      if (!/^\d{6}$/.test(pin)) {
-        return res.status(400).json({ success: false, message: "Enter a valid 6-digit PIN code." });
-      }
-      payload["PAN No."] = pan;
-      const promoChoice = String(payload["Do You Have a Promo Code"] || "No").trim().toLowerCase();
-      if (!["yes", "no"].includes(promoChoice)) {
-        return res.status(400).json({ success: false, message: "Select YES or NO for the promo code question." });
-      }
-      if (promoChoice === "yes") {
-        const promo = validatePromoCode(payload["Promo Code"]);
-        if (!promo.valid) return res.status(400).json({ success: false, message: "Please enter valid promo code" });
-        if (payload["Payment Status"] !== "Waived by Promo Code") {
-          return res.status(400).json({ success: false, message: "The valid promo code must waive the consultancy fee before submission." });
-        }
-        payload["Promo Code"] = promo.code;
-        payload["Promo Code Employee"] = promo.employee;
-        payload["Promo Code Status"] = "VALID";
-        payload["Consultancy Fee Discount"] = `${promo.discountPercent}%`;
-        payload["Discount Amount"] = `₹${promo.discountAmount}`;
-        payload["Final Consultancy Fee"] = `₹${promo.finalConsultancyFee}`;
-        payload["Payment Verification Status"] = "Not required - consultancy fee waived by promo code";
-      } else {
-        if (payload["Payment Status"] !== "Paid") {
-          return res.status(400).json({ success: false, message: "Payment must be marked Paid when no promo code is applied." });
-        }
-        payload["Promo Code"] = "Not provided";
-        payload["Promo Code Employee"] = "Not applicable";
-        payload["Promo Code Status"] = "NOT APPLIED";
-        payload["Consultancy Fee Discount"] = "0%";
-        payload["Discount Amount"] = "₹0";
-        payload["Final Consultancy Fee"] = `₹${CONSULTANCY_FEE}`;
-        payload["Payment Verification Status"] = "Pending manual verification";
+      const mobile=String(payload["Mobile"]||"").replace(/\D/g,"");
+      const email=String(payload["Email ID"]||"").trim();
+      const pan=String(payload["PAN No."]||"").trim().toUpperCase();
+      const pin=String(payload["PIN Code"]||"").trim();
+      if(!/^[6-9]\d{9}$/.test(mobile)) return res.status(400).json({success:false,message:"Enter a valid 10-digit Indian mobile number."});
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({success:false,message:"Enter a valid email address."});
+      if(!/^[A-Z]{5}\d{4}[A-Z]$/.test(pan)) return res.status(400).json({success:false,message:"Enter a valid 10-character PAN number."});
+      if(!/^\d{6}$/.test(pin)) return res.status(400).json({success:false,message:"Enter a valid 6-digit PIN code."});
+      payload["PAN No."]=pan;
+      const employeeSelection=String(payload["Employee Selection"]||"");
+      if(!["Yes","No","Other"].includes(employeeSelection)) return res.status(400).json({success:false,message:"Select YES, NO or OTHER for Employee Selection."});
+      const employeeName=employeeSelection==="Other"?String(payload["Selected Employee"]||"Aamin Khan"):"";
+      if(employeeSelection==="Other" && employeeName.toUpperCase()!=="AAMIN KHAN") return res.status(400).json({success:false,message:"The OTHER employee option must use Aamin Khan."});
+      const baseFee=getConsultancyFee(employeeSelection,employeeName);
+      const assigned=getAssignedEmployee(payload["State"]);
+      payload["Assigned Employee"]=assigned;
+      payload["Selected Employee"]=employeeSelection==="Other"?"AAMIN KHAN":assigned;
+      payload["Original Consultancy Fee"]=`₹${baseFee}`;
+      const promoChoice=String(payload["Do You Have a Promo Code"]||"No").trim().toLowerCase();
+      if(!["yes","no"].includes(promoChoice)) return res.status(400).json({success:false,message:"Select YES or NO for the promo code question."});
+      if(promoChoice==="yes"){
+        const promo=validatePromoCode(payload["Promo Code"],new Date(),baseFee);
+        if(!promo.valid) return res.status(400).json({success:false,message:"Please enter a valid promo code for today."});
+        const expectedStatus=promo.paymentWaived?"Waived by Promo Code":"Paid";
+        if(payload["Payment Status"]!==expectedStatus) return res.status(400).json({success:false,message:"Payment status does not match the verified promo amount."});
+        payload["Promo Code"]=promo.code;payload["Promo Code Employee"]=promo.employee;payload["Promo Code Status"]="VALID";
+        payload["Consultancy Fee Discount"]=`${promo.discountPercent}%`;payload["Discount Amount"]=`₹${promo.discountAmount}`;
+        payload["Final Consultancy Fee"]=`₹${promo.finalConsultancyFee}`;
+        payload["Payment Verification Status"]=promo.paymentWaived?"Not required - 100% promo waiver":"Pending manual verification";
+      }else{
+        if(payload["Payment Status"]!=="Paid") return res.status(400).json({success:false,message:"Payment must be marked Paid when no promo code is applied."});
+        payload["Promo Code"]="Not provided";payload["Promo Code Employee"]="Not applicable";payload["Promo Code Status"]="NOT APPLIED";
+        payload["Consultancy Fee Discount"]="0%";payload["Discount Amount"]="₹0";payload["Final Consultancy Fee"]=`₹${baseFee}`;
+        payload["Payment Verification Status"]="Pending manual verification";
       }
     }
 
@@ -121,6 +110,20 @@ module.exports = async function handler(req, res) {
       html: `<div style="font-family:Arial,sans-serif;color:#172033"><h2>Fortune Loan Services — Website Enquiry</h2><table style="border-collapse:collapse;width:100%;max-width:760px">${htmlRows}</table></div>`,
       text: textBody
     };
+    if (isQuickInquiry) {
+      const employeeEmails = {
+        "AMOL KINIKAR": process.env.AMOL_EMAIL,
+        "KAUSHAL MARATHE": process.env.KAUSHAL_EMAIL,
+        "MUBARAK HUSSAIN": process.env.MUBARAK_EMAIL,
+        "AAMIN KHAN": process.env.AAMIN_EMAIL
+      };
+      const notifyNames = [payload["Assigned Employee"], payload["Selected Employee"]]
+        .map(value => String(value || "").trim().toUpperCase())
+        .filter(name => employeeEmails[name]);
+      const cc = [...new Set(notifyNames.map(name => employeeEmails[name].trim()).filter(Boolean))]
+        .filter(address => address.toLowerCase() !== "loanservicesfortune@gmail.com");
+      if (cc.length) emailBody.cc = cc;
+    }
     const resendHeaders = {
       "Authorization": `Bearer ${apiKey}`,
       "Content-Type": "application/json"

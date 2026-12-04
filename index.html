@@ -131,9 +131,9 @@
         <div class="quick-inquiry-grid">
           <label>Full Name *<input name="fullName" autocomplete="name" required placeholder="Enter your full name"></label>
           <label>Primary Mobile Number *<input name="mobile" type="tel" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" required placeholder="10-digit mobile number"></label>
-          <label>State *<input name="state" required autocomplete="address-level1" placeholder="Enter your state"></label>
-          <label>City / District *<input name="city" required autocomplete="address-level2" placeholder="Enter your city or district"></label>
-          <label>Residential PIN Code *<input name="pincode" type="tel" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required autocomplete="postal-code" placeholder="6-digit residential PIN code"></label>
+          <label>Residential PIN Code *<input name="pincode" id="qiPincode" type="tel" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required autocomplete="postal-code" placeholder="6-digit residential PIN code" aria-describedby="qiPinStatus"><small id="qiPinStatus" aria-live="polite" role="status"></small></label>
+          <label>State *<input name="state" id="qiState" required autocomplete="address-level1" placeholder="Auto-filled from PIN code"></label>
+          <label>City / District *<input name="city" id="qiCity" required autocomplete="address-level2" placeholder="Auto-filled from PIN code"></label>
           <label class="qi-address-field">Residential Address *<textarea name="residentialAddress" rows="2" required autocomplete="street-address" placeholder="Enter your complete residential address"></textarea></label>
           <label for="loanType">Loan Type *<select name="loanType" id="loanType" required><option value="">Select loan type</option><option value="Home Loan">🏠 Home Loan</option><option value="Balance Transfer">🔄 Balance Transfer</option><option value="Top-Up Home Loan">⬆️ Top-Up Home Loan</option><option value="Mortgage Loan">🏘️ Mortgage Loan</option><option value="Salaried Personal Loan">👔 Salaried Personal Loan</option><option value="Business Loan">🏢 Business Loan</option><option value="Working Capital Loan">📈 Working Capital Loan</option><option value="MSME Loan">🏭 MSME Loan</option><option value="Vehicle & Car Loan">🚗 Vehicle & Car Loan</option><option value="Commercial Vehicle Loan">🚚 Commercial Vehicle Loan</option><option value="Project Finance">🏗️ Project Finance</option><option value="Industrial Property Loan">🏬 Industrial Property Loan</option><option value="Loan Against Property">🏘️ Loan Against Property</option><option value="Machinery Loan">⚙️ Machinery Loan</option><option value="Equipment Finance">🛠️ Equipment Finance</option><option value="Startup Loan">🚀 Startup Loan</option><option value="Agriculture Loan">🌾 Agriculture Loan</option><option value="Solar Loan">☀️ Solar Loan</option><option value="Doctor Loan">👨‍⚕️ Doctor Loan</option><option value="Professional Loan">💼 Professional Loan</option><option value="Construction Loan">🏗️ Construction Loan</option><option value="Equity Funding">🤝 Equity Funding</option><option value="CC / OD Loan">💼 CC / OD Loan</option><option value="Private Funding">💰 Private Funding</option></select></label>
           <label>Required Loan Amount (₹) *<input name="loanAmount" type="number" min="1" required placeholder="Enter amount"></label>
@@ -141,35 +141,37 @@
           <label>PAN No. *<input name="panNo" type="text" required minlength="10" maxlength="10" pattern="[A-Za-z]{5}[0-9]{4}[A-Za-z]" title="Enter a valid 10-character PAN number (e.g. ABCDE1234F)" autocomplete="off" placeholder="ABCDE1234F" style="text-transform:uppercase"></label>
           <label>Employment Type *<select name="employmentType" required><option value="">Select employment type</option><option>Salaried</option><option>Self-Employed</option><option>Business Owner</option><option>Other</option></select></label>
           <label>CIBIL Issue? *<select name="cibilIssue" required><option value="">Select Yes or No</option><option value="Yes">Yes</option><option value="No">No</option></select></label>
-          <label>GST Registered? *<select name="gstRegistered" required><option value="">Select Yes or No</option><option value="Yes">Yes</option><option value="No">No</option></select></label>
-          <label>Company / Firm Type *<select name="companyFirmType" required><option value="">Select company / firm type</option><option value="Partnership Firm">Partnership Firm</option><option value="Limited Liability Partnership (LLP)">Limited Liability Partnership (LLP)</option><option value="Private Limited Company (Pvt. Ltd.)">Private Limited Company (Pvt. Ltd.)</option><option value="Public Limited Company">Public Limited Company</option><option value="One Person Company (OPC)">One Person Company (OPC)</option><option value="Sole Proprietorship">Sole Proprietorship</option><option value="Limited Company (Ltd.)">Limited Company (Ltd.)</option></select></label>
+          <label class="qi-gst-field" hidden>GST Registered? *<select name="gstRegistered"><option value="">Select Yes or No</option><option value="Yes">Yes</option><option value="No">No</option></select></label>
+          <label class="qi-company-field">Company / Firm Type *<select name="companyFirmType"><option value="">Select company / firm type</option><option value="Partnership Firm">Partnership Firm</option><option value="Limited Liability Partnership (LLP)">Limited Liability Partnership (LLP)</option><option value="Private Limited Company (Pvt. Ltd.)">Private Limited Company (Pvt. Ltd.)</option><option value="Public Limited Company">Public Limited Company</option><option value="One Person Company (OPC)">One Person Company (OPC)</option><option value="Sole Proprietorship">Sole Proprietorship</option><option value="Limited Company (Ltd.)">Limited Company (Ltd.)</option></select></label>
+          <label>Employee Selection *<select name="employeeSelection" id="qiEmployeeSelection" required><option value="">Select</option><option value="Yes">YES</option><option value="No">NO</option><option value="Other">OTHER</option></select><small>YES / NO uses State-wise assignment. OTHER selects Aamin Khan.</small></label>
+          <label id="qiEmployeeNameWrap" hidden>Employee Name *<select name="employeeName" id="qiEmployeeName"><option value="Aamin Khan" selected>Aamin Khan</option></select></label>
           <label for="qiPromoInterest">Do You Have a Promo Code? *<select name="promoCodeInterest" id="qiPromoInterest" required><option value="No" selected>NO</option><option value="Yes">YES</option></select></label>
-          <label class="qi-promo-code-field" for="qiPromoCode" hidden>Enter Promo Code *<input name="promoCode" id="qiPromoCode" type="text" maxlength="10" autocomplete="off" aria-describedby="qiPromoStatus" placeholder="ENTER PROMO CODE"><small id="qiPromoStatus" aria-live="polite" role="status"></small></label>
+          <label class="qi-promo-code-field" for="qiPromoCode" hidden>Enter Promo Code *<input name="promoCode" id="qiPromoCode" type="text" maxlength="13" autocomplete="off" aria-describedby="qiPromoStatus" placeholder="MH3004122026"><small id="qiPromoStatus" aria-live="polite" role="status"></small></label>
         </div>
         <section class="qi-payment-terms" aria-labelledby="qiTermsTitle">
           <h3 id="qiTermsTitle">FORTUNE LOAN SERVICES</h3>
           <p><strong>TERMS &amp; CONDITIONS</strong></p>
           <ol>
-            <li><strong>Consultancy Fee:</strong> ₹650 (inclusive of GST) is charged for loan guidance and documentation assistance. Valid promotional codes may waive this fee.</li>
+            <li><strong>Consultancy Fee:</strong> ₹685 applies to State-wise assigned employees and ₹1,250 applies when Aamin Khan is selected. The applicable consultancy fee is charged for loan guidance and documentation assistance. Valid promotional codes may discount or waive this fee.</li>
             <li><strong>Bank Charges:</strong> Login, valuation and other lender-related charges, if applicable, shall be payable directly to the concerned financial institution.</li>
             <li><strong>Professional Fees:</strong> Fortune Loan Services may charge up to 3% of the sanctioned loan amount, subject to prior customer consent and disclosure of applicable GST and payment terms.</li>
             <li><strong>Loan Approval:</strong> Approval and disbursement are solely at the discretion of the concerned Bank/NBFC. No guarantee is provided.</li>
-            <li><strong>Payment Verification:</strong> Customers must share the ₹650 payment screenshot with Aamin Khan through the official WhatsApp contact. Payments are subject to verification.</li>
+            <li><strong>Payment Verification:</strong> Customers must share the applicable consultancy fee payment screenshot with Aamin Khan through the official WhatsApp contact. Payments are subject to verification.</li>
             <li><strong>Refund Policy:</strong> Refunds shall be considered based on services provided. Duplicate or excess payments shall be refunded after verification.</li>
             <li><strong>Privacy:</strong> Customer information and documents shall be handled confidentially and shared for legitimate loan-related purposes in accordance with applicable laws.</li>
             <li><strong>Grievances:</strong> Genuine complaints and lawful reviews are respected. Knowingly false or defamatory statements are discouraged. Customers retain their legal rights.</li>
             <li><strong>Acceptance:</strong> Availing services and making payment constitutes acceptance of these Terms &amp; Conditions.</li>
           </ol>
-          <label class="quick-inquiry-consent shared-consent-label"><input type="checkbox" id="qiPaymentConsent" name="paymentTermsConsent" value="Agreed"><span>I have read and agree to these Terms &amp; Conditions. A valid promotional code may waive only the ₹650 consultancy fee.</span></label>
+          <label class="quick-inquiry-consent shared-consent-label"><input type="checkbox" id="qiPaymentConsent" name="paymentTermsConsent" value="Agreed"><span>I have read and agree to these Terms &amp; Conditions. A valid promotional code may waive the applicable consultancy fee.</span></label>
         </section>
         <section class="qi-payment-inline" aria-labelledby="qiPaymentInlineTitle">
           <div class="qi-payment-inline-copy">
             <p class="section-kicker">PAYMENT</p>
-            <h3 id="qiPaymentInlineTitle">Pay ₹650 consultancy fee</h3>
-            <p id="qiPaymentInstructions">Use the official Fortune Loan Services payment QR code to pay exactly ₹650, including GST. Keep the transaction confirmation for verification.</p>
+            <h3 id="qiPaymentInlineTitle">Pay ₹685 consultancy fee</h3>
+            <p id="qiPaymentInstructions">Scan the dynamic UPI QR code and pay the exact amount shown. Keep the transaction confirmation for verification.</p>
             <p class="qi-payment-verification"></p>
           </div>
-          <div class="qi-qr-wrap" id="qiPaymentQrWrap" aria-label="Fortune Loan Services UPI payment QR code"><img src="assets/payment-qr.webp" alt="Scan this Fortune Loan Services QR code to pay the consultancy fee"><p>Scan to pay exactly ₹650, including GST.</p></div>
+          <div class="qi-qr-wrap" id="qiPaymentQrWrap" aria-label="Fortune Loan Services UPI payment QR code"><img id="qiDynamicQr" src="assets/payment-qr.webp" data-upi-id="9028346900@rapl" alt="Scan this Fortune Loan Services dynamic UPI QR code"><p id="qiQrAmountText">Scan to pay the exact consultancy fee shown above.</p></div>
         </section>
         <label class="qi-payment-status-field" for="qiPaymentStatusSelect">Payment Status *
           <select id="qiPaymentStatusSelect" name="paymentStatus" required>
@@ -1087,6 +1089,7 @@
 <a aria-label="LinkedIn" title="LinkedIn" href="https://www.linkedin.com/in/fortune-loan-services-461167452/" rel="noopener noreferrer" target="_blank" class="footer-social-icon linkedin"><svg viewBox="0 0 448 512" class="socialSvg linkdinSvg" aria-hidden="true"><path d="M100.28 448H7.4V148.9h92.88zM53.79 108.1C24.09 108.1 0 83.5 0 53.8a53.79 53.79 0 0 1 107.58 0c0 29.7-24.1 54.3-53.79 54.3zM447.9 448h-92.68V302.4c0-34.7-.7-79.2-48.29-79.2-48.29 0-55.69 37.7-55.69 76.7V448h-92.78V148.9h89.08v40.8h1.3c12.4-23.5 42.69-48.3 87.88-48.3 94 0 111.28 61.9 111.28 142.3V448z"/></svg></a>
 <a aria-label="X" title="X" href="https://x.com/fortuneloanser" rel="noopener noreferrer" target="_blank" class="footer-social-icon x"><svg viewBox="0 0 16 16" class="socialSvg twitterSvg" aria-hidden="true"><path d="M5.026 15c6.038 0 9.341-5.003 9.341-9.334 0-.14 0-.282-.006-.422A6.685 6.685 0 0 0 16 3.542a6.658 6.658 0 0 1-1.889.518 3.301 3.301 0 0 0 1.447-1.817 6.533 6.533 0 0 1-2.087.793A3.286 3.286 0 0 0 7.875 6.03a9.325 9.325 0 0 1-6.767-3.429 3.289 3.289 0 0 0 1.018 4.382A3.323 3.323 0 0 1 .64 6.575v.045a3.288 3.288 0 0 0 2.632 3.218 3.203 3.203 0 0 1-.865.115 3.23 3.23 0 0 1-.614-.057 3.283 3.283 0 0 0 3.067 2.277A6.588 6.588 0 0 1 .78 13.58a6.32 6.32 0 0 1-.78-.045A9.344 9.344 0 0 0 5.026 15z"/></svg></a></div>
 </div>
+<div class="container footer-apply-cta"><div><strong>Ready to explore your loan options?</strong><span>Share your requirements with Fortune Loan Services.</span></div><a href="/application">Apply Now <span aria-hidden="true">↗</span></a></div>
 <div class="container footer-addresses">
 <div class="footer-address-card">
 <div class="footer-address-heading"><span aria-hidden="true" class="footer-address-icon">⌖</span><div><span class="footer-eyebrow">HEAD / CORPORATE ADDRESS</span><h3>Mumbai, Maharashtra</h3></div></div>
@@ -1124,6 +1127,6 @@
 </div>
 <button aria-label="Back to top" class="back-top" id="backTop">↑</button>
 <script src="script.js"></script>
-<a aria-label="Open loan application form" class="floating-apply-now" href="/application" id="floatingApplyNow"><span aria-hidden="true" class="floating-apply-icon">↗</span><span>Apply Now</span></a>
+<div class="floating-contact" id="floatingContact"><div class="floating-contact-options" id="floatingContactOptions" aria-hidden="true"><a href="tel:+919028346900" class="floating-contact-option"><span aria-hidden="true">☎</span> Call Now</a><a href="https://wa.me/919028346900" target="_blank" rel="noopener noreferrer" class="floating-contact-option"><span aria-hidden="true">◉</span> WhatsApp</a></div><button type="button" class="floating-contact-toggle" id="floatingContactToggle" aria-label="Open contact options" aria-expanded="false"><span class="floating-contact-icon" aria-hidden="true">✆</span><span class="floating-contact-label">Contact</span></button></div>
 </body>
 </html>

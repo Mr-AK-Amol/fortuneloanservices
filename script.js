@@ -516,221 +516,92 @@ document.addEventListener("DOMContentLoaded", () => {
   if (quickForm) {
     const paymentConsent = document.getElementById("qiPaymentConsent");
     const panInput = quickForm.querySelector('input[name="panNo"]');
-    panInput?.addEventListener("input", () => {
-      const cursor = panInput.selectionStart;
-      panInput.value = panInput.value.toUpperCase();
-      if (cursor !== null) panInput.setSelectionRange(cursor, cursor);
-    });
-    const finalSubmitButton = document.getElementById("qiFinalSubmit");
-    const paymentStatus = document.getElementById("qiPaymentStatus");
-    const paymentStatusSelect = quickForm.elements.namedItem("paymentStatus");
-    const paymentStatusField = quickForm.querySelector(".qi-payment-status-field");
-    const promoInterest = quickForm.elements.namedItem("promoCodeInterest");
-    const promoCodeInput = quickForm.elements.namedItem("promoCode");
-    const promoCodeField = quickForm.querySelector(".qi-promo-code-field");
-    const promoCodeStatus = document.getElementById("qiPromoStatus");
-    const paymentCard = quickForm.querySelector(".qi-payment-inline");
-    const paymentQrWrap = document.getElementById("qiPaymentQrWrap");
-    const paymentTitle = document.getElementById("qiPaymentInlineTitle");
-    const paymentInstructions = document.getElementById("qiPaymentInstructions");
-    const paymentConsentCopy = quickForm.querySelector(".qi-payment-terms .quick-inquiry-consent span");
-    const promoWaivedPaymentStatus = "Waived by Promo Code";
-    let validatedPromo = null;
-    let appliedPromo = null;
-    let lastPromoInputValue = null;
-    let promoValidationVersion = 0;
-    let promoValidationTimer = null;
-    let promoValidationController = null;
-
-    const showPromoMessage = (message, kind = "") => {
-      if (!promoCodeStatus) return;
-      promoCodeStatus.textContent = message;
-      promoCodeStatus.classList.toggle("is-error", kind === "error");
-      promoCodeStatus.classList.toggle("is-success", kind === "success");
+    panInput?.addEventListener("input", () => { const pos=panInput.selectionStart; panInput.value=panInput.value.toUpperCase(); if(pos!==null) panInput.setSelectionRange(pos,pos); });
+    const finalSubmitButton=document.getElementById("qiFinalSubmit"), paymentStatus=document.getElementById("qiPaymentStatus");
+    const paymentStatusSelect=quickForm.elements.namedItem("paymentStatus"), paymentStatusField=quickForm.querySelector(".qi-payment-status-field");
+    const promoInterest=quickForm.elements.namedItem("promoCodeInterest"), promoCodeInput=quickForm.elements.namedItem("promoCode"), promoCodeField=quickForm.querySelector(".qi-promo-code-field"), promoCodeStatus=document.getElementById("qiPromoStatus");
+    const paymentCard=quickForm.querySelector(".qi-payment-inline"), paymentQrWrap=document.getElementById("qiPaymentQrWrap"), paymentTitle=document.getElementById("qiPaymentInlineTitle"), paymentInstructions=document.getElementById("qiPaymentInstructions"), paymentConsentCopy=quickForm.querySelector(".qi-payment-terms .quick-inquiry-consent span");
+    const employeeChoice=quickForm.elements.namedItem("employeeSelection"), employeeNameWrap=document.getElementById("qiEmployeeNameWrap"), employeeName=quickForm.elements.namedItem("employeeName");
+    const gstField=quickForm.querySelector(".qi-gst-field"), companyField=quickForm.querySelector(".qi-company-field"), employmentType=quickForm.elements.namedItem("employmentType");
+    const pinInput=quickForm.elements.namedItem("pincode"), stateInput=quickForm.elements.namedItem("state"), cityInput=quickForm.elements.namedItem("city"), pinStatus=document.getElementById("qiPinStatus");
+    const qrImage=document.getElementById("qiDynamicQr"), qrAmountText=document.getElementById("qiQrAmountText");
+    const feeForSelection=()=>employeeChoice?.value==="Other"?1250:685;
+    let validatedPromo=null, appliedPromo=null, lastPromoInputValue=null, promoVersion=0, promoTimer=null, promoController=null, pinTimer=null, pinController=null;
+    const showPromoMessage=(message,kind="")=>{if(!promoCodeStatus)return;promoCodeStatus.textContent=message;promoCodeStatus.classList.toggle("is-error",kind==="error");promoCodeStatus.classList.toggle("is-success",kind==="success");};
+    const getAmount=()=>appliedPromo?Number(appliedPromo.finalConsultancyFee):feeForSelection();
+    const updateQr=amount=>{
+      if(!qrImage||!paymentQrWrap)return;
+      if(amount<=0){paymentQrWrap.hidden=true;return;}
+      const upi=qrImage.dataset.upiId||"9028346900@rapl";
+      const uri=`upi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent("Fortune Loan Services")}&am=${amount.toFixed(2)}&cu=INR&tn=${encodeURIComponent("Consultancy Fee")}`;
+      qrImage.src=`https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=8&data=${encodeURIComponent(uri)}`;
+      paymentQrWrap.hidden=false;
+      if(qrAmountText)qrAmountText.textContent=`Scan to pay ₹${amount.toLocaleString("en-IN")} exactly.`;
     };
-    const currentIndiaDateCode = () => {
-      const parts = new Intl.DateTimeFormat("en-GB", {
-        timeZone: "Asia/Kolkata",
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric"
-      }).formatToParts(new Date());
-      const date = Object.fromEntries(parts.map(part => [part.type, part.value]));
-      return `${date.day}${date.month}${date.year}`;
+    const syncPaymentUI=()=>{
+      const fee=feeForSelection(), payable=getAmount(), percent=appliedPromo?.discountPercent||0;
+      quickForm.dataset.baseConsultancyFee=String(fee);quickForm.dataset.finalConsultancyFee=String(payable);quickForm.dataset.discountPercent=String(percent);quickForm.dataset.discountAmount=String(appliedPromo?.discountAmount||0);quickForm.dataset.appliedPromoCode=appliedPromo?.code||"";quickForm.dataset.promoEmployee=appliedPromo?.employee||"";
+      if(paymentCard)paymentCard.hidden=false;
+      if(paymentTitle)paymentTitle.innerHTML=appliedPromo?`<s class="qi-original-fee">₹${fee.toLocaleString("en-IN")}</s> <span class="qi-final-fee">${percent}% OFF · Pay ₹${payable.toLocaleString("en-IN")}</span>`:`Pay ₹${fee.toLocaleString("en-IN")} consultancy fee`;
+      if(paymentInstructions)paymentInstructions.textContent=payable===0?"Your 100% promotional discount covers the full consultancy fee. No payment is due.":appliedPromo?`${percent}% discount applied. Pay the remaining ₹${payable.toLocaleString("en-IN")} using the QR code below.`:`Use the dynamic UPI QR code to pay exactly ₹${payable.toLocaleString("en-IN")}. Keep the transaction confirmation for verification.`;
+      updateQr(payable);
+      const waived=payable===0;
+      if(paymentStatusField)paymentStatusField.hidden=waived;
+      if(paymentStatusSelect){paymentStatusSelect.required=!waived;if(waived)paymentStatusSelect.value="Waived by Promo Code";else if(paymentStatusSelect.value==="Waived by Promo Code")paymentStatusSelect.value="";}
+      if(paymentConsentCopy)paymentConsentCopy.textContent=`I have read and agree to these Terms & Conditions. Any valid promotional discount applies to the consultancy fee of ₹${fee.toLocaleString("en-IN")}.`;
     };
-    const updateQuickFeeDisplay = () => {
-      if (appliedPromo) {
-        if (paymentTitle) paymentTitle.innerHTML = '<s class="qi-original-fee">₹650</s> <span class="qi-final-fee">Consultancy fee: ₹0</span>';
-        if (paymentInstructions) paymentInstructions.textContent = "Your valid promo code covers the full consultancy fee. No consultancy fee payment is due.";
-        if (paymentCard) paymentCard.hidden = false;
-        if (paymentQrWrap) paymentQrWrap.hidden = true;
-        if (paymentStatusField) paymentStatusField.hidden = true;
-        if (paymentStatusSelect) {
-          paymentStatusSelect.required = false;
-          paymentStatusSelect.value = promoWaivedPaymentStatus;
-        }
-        if (paymentConsentCopy) paymentConsentCopy.textContent = "I have read and agree to these Terms & Conditions. My valid promotional code waives only the ₹650 consultancy fee.";
-      } else {
-        if (paymentTitle) paymentTitle.textContent = "Pay ₹650 consultancy fee";
-        if (paymentInstructions) paymentInstructions.textContent = "Use the official Fortune Loan Services payment QR code to pay exactly ₹650, including GST. Keep the transaction confirmation for verification.";
-        if (paymentCard) paymentCard.hidden = false;
-        if (paymentQrWrap) paymentQrWrap.hidden = false;
-        if (paymentStatusField) paymentStatusField.hidden = false;
-        if (paymentStatusSelect) {
-          if (paymentStatusSelect.value === promoWaivedPaymentStatus) paymentStatusSelect.value = "";
-          paymentStatusSelect.required = true;
-        }
-        if (paymentConsentCopy) paymentConsentCopy.textContent = "I have read and agree to these Terms & Conditions.";
-      }
+    const refreshConditionalFields=()=>{
+      const salaried=employmentType?.value==="Salaried";
+      const quickTitle=document.getElementById("quickInquiryTitle");
+      if(quickTitle)quickTitle.textContent=salaried?"Salaried Person Details":"Tell us what you need.";
+      if(gstField){gstField.hidden=salaried;const control=gstField.querySelector("select");if(control){control.required=!salaried;if(salaried)control.value="";}}
+      if(companyField){companyField.hidden=false;const control=companyField.querySelector("select");if(control)control.required=true;}
+      const other=employeeChoice?.value==="Other";
+      if(employeeNameWrap){employeeNameWrap.hidden=!other;if(employeeName)employeeName.required=other;}
+      syncPaymentUI();
     };
-    const showPromoCongratulations = () => {
-      const modal = document.createElement("div");
-      modal.className = "qi-promo-success-modal";
-      modal.innerHTML = '<div class="qi-promo-success-backdrop"></div><section class="qi-promo-success-card" role="dialog" aria-modal="true" aria-labelledby="qiPromoSuccessTitle" tabindex="-1"><div class="qi-promo-confetti" aria-hidden="true"></div><div class="qi-promo-success-icon" aria-hidden="true">✓</div><div class="qi-promo-stars" aria-hidden="true"><span>✦</span><span>✧</span><span>✦</span></div><h2 id="qiPromoSuccessTitle">🎉 CONGRATULATIONS!</h2><p class="qi-promo-success-offer">YOU HAVE UNLOCKED<br><strong>100% OFF</strong><br>ON CONSULTANCY FEE!</p><p class="qi-promo-success-copy">Your promo code has been successfully applied.</p><button class="qi-promo-continue" type="button">CONTINUE</button></section>';
-      document.body.appendChild(modal);
-      document.body.classList.add("qi-promo-open");
-      const confetti = modal.querySelector(".qi-promo-confetti");
-      const colors = ["#d9b45b", "#f7e8b2", "#10284c", "#e7b54a", "#fffaf0"];
-      for (let index = 0; index < 36; index += 1) {
-        const piece = document.createElement("span");
-        piece.style.setProperty("--confetti-x", `${Math.random() * 100}%`);
-        piece.style.setProperty("--confetti-delay", `${Math.random() * 1.2}s`);
-        piece.style.setProperty("--confetti-color", colors[index % colors.length]);
-        piece.style.setProperty("--confetti-rotate", `${Math.random() * 360}deg`);
-        confetti.appendChild(piece);
-      }
-      modal.querySelector(".qi-promo-continue").addEventListener("click", () => {
-        appliedPromo = validatedPromo;
-        updateQuickFeeDisplay();
-        syncQuickInquiryForm();
-        modal.remove();
-        document.body.classList.remove("qi-promo-open");
-        promoCodeInput?.focus();
-      }, { once: true });
-      modal.querySelector(".qi-promo-success-card").focus();
-    };
-    const syncQuickInquiryForm = () => {
-      const agreed = !!paymentConsent?.checked;
-      const paymentValue = paymentStatusSelect?.value;
-      const paymentAccepted = appliedPromo ? paymentValue === promoWaivedPaymentStatus : paymentValue === "Paid";
-      const promoReady = !promoInterest || promoInterest.value === "No" || appliedPromo !== null;
-      const submitting = quickForm.dataset.unifiedSubmitting === "true";
-      const valid = quickForm.checkValidity();
-      if (finalSubmitButton) finalSubmitButton.disabled = !agreed || !paymentAccepted || !promoReady || !valid || submitting;
-      if (paymentStatus) {
-        if (!agreed) paymentStatus.textContent = "Agree to the Terms & Conditions to enable submission.";
-        else if (!paymentAccepted) paymentStatus.textContent = appliedPromo ? "Your consultancy fee is waived by the valid promo code." : "Select Paid after completing payment to enable submission.";
-        else if (!promoReady) paymentStatus.textContent = "Verify your promo code before submitting.";
-        else if (!valid) paymentStatus.textContent = "Complete all required fields and verify any promo code to enable submission.";
-        else if (appliedPromo) paymentStatus.textContent = "100% consultancy fee discount applied. No consultancy fee payment is due.";
-        else paymentStatus.textContent = "Payment marked as Paid; it is still subject to manual verification.";
-      }
-    };
-    const refreshPromoCode = () => {
-      if (!promoInterest || !promoCodeInput || !promoCodeField) { syncQuickInquiryForm(); return; }
-      const wantsPromo = promoInterest.value === "Yes";
-      promoCodeField.hidden = !wantsPromo;
-      promoCodeInput.required = wantsPromo;
-      if (!wantsPromo) {
-        promoCodeInput.value = "";
-        promoCodeInput.setCustomValidity("");
-        lastPromoInputValue = null;
-        validatedPromo = null;
-        appliedPromo = null;
-        promoValidationVersion += 1;
-        clearTimeout(promoValidationTimer);
-        promoValidationController?.abort();
-        showPromoMessage("");
-        updateQuickFeeDisplay();
-        syncQuickInquiryForm();
-        return;
-      }
-      promoCodeInput.value = promoCodeInput.value.toUpperCase();
-      const code = promoCodeInput.value.trim();
-      if (code === lastPromoInputValue) { syncQuickInquiryForm(); return; }
-      lastPromoInputValue = code;
-      promoValidationVersion += 1;
-      const requestVersion = promoValidationVersion;
-      clearTimeout(promoValidationTimer);
-      promoValidationController?.abort();
-      promoValidationController = null;
-      validatedPromo = null;
-      appliedPromo = null;
-      promoCodeInput.setCustomValidity("");
-      updateQuickFeeDisplay();
-      if (!code) { showPromoMessage(""); syncQuickInquiryForm(); return; }
-      if (!/^(MH|KM)\d{8}$/.test(code)) {
-        const message = "Please enter valid promo code";
-        promoCodeInput.setCustomValidity(message);
-        showPromoMessage(message, "error");
-        syncQuickInquiryForm();
-        return;
-      }
-      promoCodeInput.setCustomValidity("Verifying promo code...");
-      showPromoMessage("Checking today's promo code…");
-      promoValidationTimer = window.setTimeout(async () => {
-        const controller = new AbortController();
-        promoValidationController = controller;
-        try {
-          const response = await fetch("/api/validate-promo", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "Accept": "application/json" },
-            body: JSON.stringify({ promoCode: code }),
-            signal: controller.signal
-          });
-          let result = await response.json().catch(() => ({}));
-          if (requestVersion !== promoValidationVersion || code !== promoCodeInput.value.trim().toUpperCase()) return;
-          if (response.status === 404) {
-            // The submission endpoint independently verifies this date-derived code.
-            const prefix = code.slice(0, 2);
-            const valid = (prefix === "KM" || prefix === "MH") && code === `${prefix}${currentIndiaDateCode()}`;
-            result = valid
-              ? {
-                  success: true,
-                  valid: true,
-                  employee: prefix === "MH" ? "MUBARAK HUSSAIN" : "KAUSHAL MARATHE",
-                  discountPercent: 100,
-                  discountAmount: 650,
-                  finalConsultancyFee: 0
-                }
-              : { success: false, valid: false };
-          }
-          if ((!response.ok && response.status !== 404) || result.success !== true || result.valid !== true) {
-            const message = result.valid === false ? "Please enter valid promo code" : "Promo code could not be verified. Please try again.";
-            promoCodeInput.setCustomValidity(message);
-            showPromoMessage(message, "error");
-            syncQuickInquiryForm();
-            return;
-          }
-          promoCodeInput.setCustomValidity("");
-          validatedPromo = result;
-          showPromoMessage(`Valid promo code! ${result.employee} — 100% consultancy fee discount applied.`, "success");
-          syncQuickInquiryForm();
-          showPromoCongratulations();
-        } catch (error) {
-          if (error.name === "AbortError") return;
-          const message = "Promo code could not be verified. Please try again.";
-          promoCodeInput.setCustomValidity(message);
-          showPromoMessage(message, "error");
-          syncQuickInquiryForm();
-        }
-      }, 350);
+    employmentType?.addEventListener("change",refreshConditionalFields);
+    stateInput?.addEventListener("input",refreshConditionalFields);
+    stateInput?.addEventListener("change",refreshConditionalFields);
+    employeeChoice?.addEventListener("change",()=>{appliedPromo=null;validatedPromo=null;lastPromoInputValue=null;refreshConditionalFields();if(promoCodeInput?.value)refreshPromoCode();});
+    employeeName?.addEventListener("change",()=>{appliedPromo=null;validatedPromo=null;refreshConditionalFields();if(promoCodeInput?.value)refreshPromoCode();});
+    const refreshPromoCode=()=>{
+      if(!promoInterest||!promoCodeInput||!promoCodeField)return;
+      const wants=promoInterest.value==="Yes";promoCodeField.hidden=!wants;promoCodeInput.required=wants;
+      if(!wants){promoCodeInput.value="";promoCodeInput.setCustomValidity("");validatedPromo=appliedPromo=null;lastPromoInputValue=null;promoVersion++;clearTimeout(promoTimer);promoController?.abort();showPromoMessage("");syncPaymentUI();syncQuickInquiryForm();return;}
+      promoCodeInput.value=promoCodeInput.value.toUpperCase();const code=promoCodeInput.value.trim();if(code===lastPromoInputValue){syncQuickInquiryForm();return;}lastPromoInputValue=code;promoVersion++;const version=promoVersion;clearTimeout(promoTimer);promoController?.abort();validatedPromo=appliedPromo=null;promoCodeInput.setCustomValidity("");syncPaymentUI();
+      if(!code){showPromoMessage("");syncQuickInquiryForm();return;}
+      if(!/^(AM|MH|KM|AK|DK|SB)(30|50|70|100)\d{8}$/.test(code)){const msg="Enter a valid employee promo code (30, 50, 70 or 100) for today's date.";promoCodeInput.setCustomValidity(msg);showPromoMessage(msg,"error");syncQuickInquiryForm();return;}
+      promoCodeInput.setCustomValidity("Verifying promo code...");showPromoMessage("Verifying today's promo code…");
+      promoTimer=window.setTimeout(async()=>{const controller=new AbortController();promoController=controller;try{
+        const response=await fetch("/api/validate-promo",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({promoCode:code,baseFee:feeForSelection()}),signal:controller.signal});
+        const result=await response.json().catch(()=>({}));if(version!==promoVersion||code!==promoCodeInput.value.trim().toUpperCase())return;
+        if(!response.ok||result.success!==true||result.valid!==true){const msg=result.message||"Please enter a valid promo code.";promoCodeInput.setCustomValidity(msg);showPromoMessage(msg,"error");syncQuickInquiryForm();return;}
+        promoCodeInput.setCustomValidity("");validatedPromo=result;appliedPromo=result;showPromoMessage(`${result.discountPercent}% OFF applied by ${result.employee}. Pay ₹${Number(result.finalConsultancyFee).toLocaleString("en-IN")}.`,"success");syncPaymentUI();syncQuickInquiryForm();
+        const modal=document.createElement("div");modal.className="qi-promo-success-modal";modal.innerHTML=`<div class="qi-promo-success-backdrop"></div><section class="qi-promo-success-card" role="dialog" aria-modal="true"><div class="qi-promo-success-icon">✓</div><h2>🎉 PROMO CODE APPLIED!</h2><p class="qi-promo-success-offer"><strong>${result.discountPercent}% OFF</strong></p><p class="qi-promo-success-copy">Original fee: ₹${feeForSelection().toLocaleString("en-IN")}<br>Discount: ₹${Number(result.discountAmount).toLocaleString("en-IN")}<br><strong>Remaining amount: ₹${Number(result.finalConsultancyFee).toLocaleString("en-IN")}</strong>${Number(result.finalConsultancyFee)>0?"<br>Pay the remaining amount using the QR code.":"<br>QR payment is not required."}</p><button class="qi-promo-continue" type="button">CONTINUE</button></section>`;document.body.appendChild(modal);document.body.classList.add("qi-promo-open");modal.querySelector(".qi-promo-continue").addEventListener("click",()=>{modal.remove();document.body.classList.remove("qi-promo-open");promoCodeInput.focus();},{once:true});
+      }catch(error){if(error.name==="AbortError")return;const msg="Promo code could not be verified. Please try again.";promoCodeInput.setCustomValidity(msg);showPromoMessage(msg,"error");syncQuickInquiryForm();}},350);
       syncQuickInquiryForm();
     };
-    promoInterest?.addEventListener("change", refreshPromoCode);
-    promoCodeInput?.addEventListener("input", () => {
-      promoCodeInput.value = promoCodeInput.value.toUpperCase();
-      refreshPromoCode();
+    function syncQuickInquiryForm(){
+      const agreed=!!paymentConsent?.checked, waived=!!appliedPromo&&Number(appliedPromo.finalConsultancyFee)===0;
+      const paymentOk=waived?paymentStatusSelect?.value==="Waived by Promo Code":paymentStatusSelect?.value==="Paid";
+      const promoReady=promoInterest?.value!=="Yes"||!!appliedPromo;
+      const valid=quickForm.checkValidity(), submitting=quickForm.dataset.unifiedSubmitting==="true";
+      if(finalSubmitButton)finalSubmitButton.disabled=!agreed||!paymentOk||!promoReady||!valid||submitting;
+      if(paymentStatus){paymentStatus.textContent=!agreed?"Agree to the Terms & Conditions to enable submission.":!paymentOk?(waived?"Your full fee is waived.":"Select Paid after completing payment to enable submission."):!promoReady?"Verify your promo code before submitting.":!valid?"Complete all required fields and verify any promo code.":waived?"100% discount applied. No payment is due.":"Payment marked as Paid; it remains subject to manual verification.";}
+    }
+    promoInterest?.addEventListener("change",refreshPromoCode);promoCodeInput?.addEventListener("input",()=>{promoCodeInput.value=promoCodeInput.value.toUpperCase();refreshPromoCode();});
+    paymentConsent?.addEventListener("change",syncQuickInquiryForm);paymentStatusSelect?.addEventListener("change",syncQuickInquiryForm);
+    quickForm.addEventListener("input",syncQuickInquiryForm);quickForm.addEventListener("change",syncQuickInquiryForm);
+    quickForm.addEventListener("reset",()=>window.setTimeout(()=>{validatedPromo=appliedPromo=null;lastPromoInputValue=null;showPromoMessage("");refreshConditionalFields();refreshPromoCode();syncQuickInquiryForm();},0));
+    let lastPin="";
+    pinInput?.addEventListener("input",()=>{
+      pinInput.value=pinInput.value.replace(/\D/g,"").slice(0,6);const pin=pinInput.value;
+      if(pin!==lastPin){lastPin=pin;pinController?.abort();clearTimeout(pinTimer);if(pin.length<6){if(pinStatus){pinStatus.textContent=pin.length?"Enter all 6 digits…":"";pinStatus.className="";}return;}
+        pinTimer=window.setTimeout(async()=>{const controller=new AbortController();pinController=controller;if(pinStatus){pinStatus.textContent="Looking up PIN code…";pinStatus.className="";}try{const res=await fetch(`https://api.postalpincode.in/pincode/${encodeURIComponent(pin)}`,{signal:controller.signal});const data=await res.json();const post=data?.[0]?.PostOffice?.[0];if(!post)throw new Error("No post office found for this PIN code.");if(pinInput.value!==pin)return;stateInput.value=post.State||"";cityInput.value=post.District||post.Block||"";stateInput.dispatchEvent(new Event("change",{bubbles:true}));cityInput.dispatchEvent(new Event("change",{bubbles:true}));if(pinStatus){pinStatus.textContent=`Found: ${post.District}, ${post.State}`;pinStatus.className="is-success";}refreshConditionalFields();}catch(error){if(error.name==="AbortError")return;if(pinStatus){pinStatus.textContent=error.message||"PIN lookup failed. Please enter State and District manually.";pinStatus.className="is-error";}}},300);
+      }
     });
-    paymentConsent?.addEventListener("change", syncQuickInquiryForm);
-    paymentStatusSelect?.addEventListener("change", syncQuickInquiryForm);
-    quickForm.addEventListener("input", syncQuickInquiryForm);
-    quickForm.addEventListener("change", syncQuickInquiryForm);
-    quickForm.addEventListener("reset", () => window.setTimeout(() => {
-      appliedPromo = null; validatedPromo = null; lastPromoInputValue = null;
-      updateQuickFeeDisplay(); refreshPromoCode(); syncQuickInquiryForm();
-    }, 0));
-    syncQuickInquiryForm();
+    refreshConditionalFields();syncQuickInquiryForm();
   }
 
   // Full loan application form behavior for the standalone application page.
@@ -992,16 +863,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return raw !== undefined && raw !== "" ? "₹" + Number(raw).toLocaleString("en-IN") : "Not provided";
     };
     const stateEmployeeMap = {
-      // AMOL KINIKAR
-      "Madhya Pradesh": "AMOL KINIKAR", "Rajasthan": "AMOL KINIKAR", "Gujarat": "AMOL KINIKAR", "Bihar": "AMOL KINIKAR", "Andhra Pradesh": "AMOL KINIKAR",
-      // KAUSHAL MARATHE
-      "Maharashtra": "KAUSHAL MARATHE", "Uttar Pradesh": "KAUSHAL MARATHE", "Tamil Nadu": "KAUSHAL MARATHE", "West Bengal": "KAUSHAL MARATHE", "Karnataka": "KAUSHAL MARATHE",
-      // DILIP KHANDAGALE
-      "Telangana": "DILIP KHANDAGALE", "Odisha": "DILIP KHANDAGALE", "Punjab": "DILIP KHANDAGALE", "Haryana": "DILIP KHANDAGALE", "Kerala": "DILIP KHANDAGALE",
-      // MUBARAK HUSSAIN
-      "Jharkhand": "MUBARAK HUSSAIN", "Assam": "MUBARAK HUSSAIN", "Delhi": "MUBARAK HUSSAIN", "Chhattisgarh": "MUBARAK HUSSAIN", "Uttarakhand": "MUBARAK HUSSAIN",
-      // SAKSHI BHOKARE
-      "Himachal Pradesh": "SAKSHI BHOKARE", "Goa": "SAKSHI BHOKARE", "Chandigarh": "SAKSHI BHOKARE", "Arunachal Pradesh": "SAKSHI BHOKARE", "Dadra and Nagar Haveli and Daman and Diu": "SAKSHI BHOKARE"
+      "Andhra Pradesh":"AMOL KINIKAR", "Arunachal Pradesh":"MUBARAK HUSSAIN", "Assam":"KAUSHAL MARATHE", "Bihar":"KAUSHAL MARATHE", "Chhattisgarh":"KAUSHAL MARATHE", "Goa":"KAUSHAL MARATHE", "Gujarat":"AMOL KINIKAR", "Haryana":"AMOL KINIKAR", "Himachal Pradesh":"MUBARAK HUSSAIN", "Jharkhand":"KAUSHAL MARATHE", "Karnataka":"AMOL KINIKAR", "Kerala":"AMOL KINIKAR", "Madhya Pradesh":"KAUSHAL MARATHE", "Maharashtra":"AMOL KINIKAR", "Manipur":"MUBARAK HUSSAIN", "Meghalaya":"MUBARAK HUSSAIN", "Mizoram":"MUBARAK HUSSAIN", "Nagaland":"MUBARAK HUSSAIN", "Odisha":"KAUSHAL MARATHE", "Punjab":"KAUSHAL MARATHE", "Rajasthan":"KAUSHAL MARATHE", "Sikkim":"MUBARAK HUSSAIN", "Tamil Nadu":"AMOL KINIKAR", "Telangana":"AMOL KINIKAR", "Tripura":"MUBARAK HUSSAIN", "Uttar Pradesh":"AMOL KINIKAR", "Uttarakhand":"KAUSHAL MARATHE", "West Bengal":"AMOL KINIKAR", "Andaman and Nicobar Islands":"MUBARAK HUSSAIN", "Chandigarh":"AMOL KINIKAR", "Dadra and Nagar Haveli and Daman and Diu":"KAUSHAL MARATHE", "Delhi":"AMOL KINIKAR", "Delhi (National Capital Territory)":"AMOL KINIKAR", "Jammu and Kashmir":"MUBARAK HUSSAIN", "Ladakh":"MUBARAK HUSSAIN", "Lakshadweep":"MUBARAK HUSSAIN", "Puducherry":"KAUSHAL MARATHE"
     };
     const assignedEmployee = stateEmployeeMap[value("inqState")] || "Not assigned – state mapping required";
     const lines = [
@@ -1020,7 +882,7 @@ document.addEventListener("DOMContentLoaded", () => {
       `Reference 2 Name: ${value("inqRef2Name")}`,
       `Reference 2 Contact Number: ${value("inqRef2Contact")}`,
       `Reference 2 Relationship: ${value("inqRef2Relation")}`,
-      `Assigned Loan Expert (State-wise): ${assignedEmployee}`,
+      // Employee routing is included in the email export only, never in the WhatsApp message.
       // Never place full Aadhaar/PAN identifiers in a WhatsApp URL. The applicant can share these securely later if required.
       "Aadhaar Number: Provided securely with application",
       "PAN Number: Provided securely with application",
@@ -1243,6 +1105,15 @@ document.addEventListener("DOMContentLoaded", () => {
 [ ["inqIncomeMin","inqIncomeMax","incomeMinLabel","incomeMaxLabel"], ["cfIncomeMin","cfIncomeMax","cfIncomeMinLabel","cfIncomeMaxLabel"] ].forEach(([minId,maxId,minLabel,maxLabel])=>{const min=document.getElementById(minId),max=document.getElementById(maxId),ml=document.getElementById(minLabel),xl=document.getElementById(maxLabel);if(!min||!max||!ml||!xl)return;const fmt=n=>Number(n).toLocaleString("en-IN");const update=(changed)=>{if(Number(min.value)>Number(max.value)){if(changed===min)max.value=min.value;else min.value=max.value;}ml.textContent=fmt(min.value);xl.textContent=fmt(max.value);};min.addEventListener("input",()=>update(min));max.addEventListener("input",()=>update(max));update();});
 
 
+  // Floating contact control: compact expandable Call / WhatsApp actions.
+  const floatingContact=document.getElementById("floatingContact"), floatingContactToggle=document.getElementById("floatingContactToggle"), floatingContactOptions=document.getElementById("floatingContactOptions");
+  if(floatingContact&&floatingContactToggle){
+    const closeFloatingContact=()=>{floatingContact.classList.remove("is-open");floatingContactToggle.setAttribute("aria-expanded","false");floatingContactOptions?.setAttribute("aria-hidden","true");};
+    floatingContactToggle.addEventListener("click",()=>{const open=!floatingContact.classList.contains("is-open");floatingContact.classList.toggle("is-open",open);floatingContactToggle.setAttribute("aria-expanded",String(open));floatingContactOptions?.setAttribute("aria-hidden",String(!open));});
+    document.addEventListener("click",event=>{if(!floatingContact.contains(event.target))closeFloatingContact();});
+    document.addEventListener("keydown",event=>{if(event.key==="Escape")closeFloatingContact();});
+  }
+
   // Expert contact popup: the phone CTA opens the device dialer.
   const expertModal = document.getElementById("expertModal");
   if (expertModal) {
@@ -1327,7 +1198,8 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       const paymentStatusSelect = form.elements.namedItem("paymentStatus");
       const promoChoice = String(form.elements.namedItem("promoCodeInterest")?.value || "No");
-      const expectedPaymentStatus = promoChoice === "Yes" ? "Waived by Promo Code" : "Paid";
+      const payable = Number(form.dataset.finalConsultancyFee || "-1");
+      const expectedPaymentStatus = payable === 0 ? "Waived by Promo Code" : "Paid";
       if (paymentStatusSelect?.value !== expectedPaymentStatus) {
         const status = document.getElementById("qiPaymentStatus");
         if (status) status.textContent = promoChoice === "Yes"
@@ -1355,32 +1227,33 @@ document.addEventListener("DOMContentLoaded", () => {
     if (form.id === "quickInquiryForm") {
       // Explicit field map for Quick Loan Inquiry: never export dropdown option lists as labels.
       const read = name => String(form.elements.namedItem(name)?.value || "").trim();
+      const isSalaried = read("employmentType") === "Salaried";
+      const assignedEmployee = read("state") ? ({
+        "Andhra Pradesh":"AMOL KINIKAR","Arunachal Pradesh":"MUBARAK HUSSAIN","Assam":"KAUSHAL MARATHE","Bihar":"KAUSHAL MARATHE","Chhattisgarh":"KAUSHAL MARATHE","Goa":"KAUSHAL MARATHE","Gujarat":"AMOL KINIKAR","Haryana":"AMOL KINIKAR","Himachal Pradesh":"MUBARAK HUSSAIN","Jharkhand":"KAUSHAL MARATHE","Karnataka":"AMOL KINIKAR","Kerala":"AMOL KINIKAR","Madhya Pradesh":"KAUSHAL MARATHE","Maharashtra":"AMOL KINIKAR","Manipur":"MUBARAK HUSSAIN","Meghalaya":"MUBARAK HUSSAIN","Mizoram":"MUBARAK HUSSAIN","Nagaland":"MUBARAK HUSSAIN","Odisha":"KAUSHAL MARATHE","Punjab":"KAUSHAL MARATHE","Rajasthan":"KAUSHAL MARATHE","Sikkim":"MUBARAK HUSSAIN","Tamil Nadu":"AMOL KINIKAR","Telangana":"AMOL KINIKAR","Tripura":"MUBARAK HUSSAIN","Uttar Pradesh":"AMOL KINIKAR","Uttarakhand":"KAUSHAL MARATHE","West Bengal":"AMOL KINIKAR","Andaman and Nicobar Islands":"MUBARAK HUSSAIN","Chandigarh":"AMOL KINIKAR","Dadra and Nagar Haveli and Daman and Diu":"KAUSHAL MARATHE","Delhi":"AMOL KINIKAR","Delhi (National Capital Territory)":"AMOL KINIKAR","Jammu and Kashmir":"MUBARAK HUSSAIN","Ladakh":"MUBARAK HUSSAIN","Lakshadweep":"MUBARAK HUSSAIN","Puducherry":"KAUSHAL MARATHE"
+      })[read("state")] || "Not assigned" : "Not assigned";
+      const baseFee = Number(form.dataset.baseConsultancyFee || (read("employeeSelection")==="Other"?1250:685));
+      const discountPercent = Number(form.dataset.discountPercent || 0);
+      const discountAmount = Number(form.dataset.discountAmount || 0);
+      const finalFee = Number(form.dataset.finalConsultancyFee || baseFee);
       const quickFields = [
-        ["Name", read("fullName")],
-        ["Mobile", read("mobile")],
-        ["State", read("state")],
-        ["City / District", read("city")],
-        ["PIN Code", read("pincode")],
-        ["Loan Type", read("loanType")],
-        ["Required Loan Amount", formatRequiredLoanAmount(read("loanAmount"))],
-        ["Email ID", read("email")],
-        ["PAN No.", read("panNo").toUpperCase()],
-        ["Employment Type", read("employmentType")],
-        ["CIBIL Issue?", read("cibilIssue")],
-        ["GST Registered?", read("gstRegistered")],
+        ["Name", read("fullName")], ["Mobile", read("mobile")], ["PIN Code", read("pincode")],
+        ["State", read("state")], ["City / District", read("city")], ["Residential Address", read("residentialAddress")],
+        ["Loan Type", read("loanType")], ["Required Loan Amount", formatRequiredLoanAmount(read("loanAmount"))],
+        ["Email ID", read("email")], ["PAN No.", read("panNo").toUpperCase()], ["Employment Type", read("employmentType")],
+        ["CIBIL Issue?", read("cibilIssue")], ["GST Registered?", isSalaried ? "Not applicable - Salaried" : read("gstRegistered")],
         ["Company / Firm Type", read("companyFirmType")],
-        ["Do You Have a Promo Code", read("promoCodeInterest") || "No"],
-        ["Promo Code", read("promoCode") || "Not provided"],
-        ["Promo Code Status", read("promoCodeInterest") === "Yes" ? "VALID" : "NOT APPLIED"],
-        ["Promo Code Employee", read("promoCodeInterest") === "Yes" ? (read("promoCode").startsWith("MH") ? "MUBARAK HUSSAIN" : "KAUSHAL MARATHE") : "Not applicable"],
-        ["Consultancy Fee Discount", read("promoCodeInterest") === "Yes" ? "100%" : "0%"],
-        ["Discount Amount", read("promoCodeInterest") === "Yes" ? "₹650" : "₹0"],
-        ["Final Consultancy Fee", read("promoCodeInterest") === "Yes" ? "₹0" : "₹650"],
+        ["Employee Selection", read("employeeSelection")], ["Selected Employee", read("employeeSelection")==="Other"?read("employeeName"):assignedEmployee],
+        ["Assigned Employee", assignedEmployee], ["Do You Have a Promo Code", read("promoCodeInterest") || "No"],
+        ["Promo Code", read("promoCode") || "Not provided"], ["Promo Code Employee", form.dataset.promoEmployee || "Not applicable"],
+        ["Promo Code Status", read("promoCodeInterest")==="Yes" ? "VALID" : "NOT APPLIED"],
+        ["Original Consultancy Fee", `₹${baseFee}`], ["Consultancy Fee Discount", `${discountPercent}%`],
+        ["Discount Amount", `₹${discountAmount}`], ["Final Consultancy Fee", `₹${finalFee}`],
         ["Payment Status", read("paymentStatus")],
-        ["Payment Verification Status", read("promoCodeInterest") === "Yes" ? "Not required - consultancy fee waived by promo code" : "Pending manual verification"],
-        ["Consent", form.elements.namedItem("paymentTermsConsent")?.checked ? "agree" : "not agreed"]
+        ["Payment Verification Status", finalFee===0?"Not required - 100% promo waiver":"Pending manual verification"],
+        ["Consent", form.elements.namedItem("paymentTermsConsent")?.checked ? "Agreed" : "Not agreed"]
       ];
       quickFields.forEach(([label, value]) => {
+        if (isSalaried && label === "GST Registered?") return;
         if (value) entries.push({ label, value, fieldKey: label });
       });
     } else {
@@ -1407,31 +1280,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const lines = entries
       .filter(item => form.id !== "quickInquiryForm" || item.label !== "Consent")
       .map(item => `${item.label}: ${item.value}`);
-    const quickRead = name => String(form.elements.namedItem(name)?.value || "").trim();
     const quickWhatsAppLines = [
       `Application ID: ${applicationId}`,
-      `Full Name: ${quickRead("fullName")}`,
-      `Primary Mobile Number: ${quickRead("mobile")}`,
-      `State: ${quickRead("state")}`,
-      `City / District: ${quickRead("city")}`,
-      `PIN Code: ${quickRead("pincode")}`,
-      `Loan Type: ${quickRead("loanType")}`,
-      `Required Loan Amount: ${formatRequiredLoanAmount(quickRead("loanAmount"))}`,
-      `Email ID: ${quickRead("email")}`,
-      `PAN No.: ${quickRead("panNo").toUpperCase()}`,
-      `Employment Type: ${quickRead("employmentType")}`,
-      `CIBIL Issue?: ${quickRead("cibilIssue")}`,
-      `GST Registered?: ${quickRead("gstRegistered")}`,
-      `Company / Firm Type: ${quickRead("companyFirmType")}`,
-      `Do You Have a Promo Code: ${quickRead("promoCodeInterest") || "No"}`,
-      `Promo Code: ${quickRead("promoCode") || "Not provided"}`,
-      `Promo Code Employee: ${quickRead("promoCodeInterest") === "Yes" ? (quickRead("promoCode").startsWith("MH") ? "MUBARAK HUSSAIN" : "KAUSHAL MARATHE") : "Not applicable"}`,
-      `Promo Code Status: ${quickRead("promoCodeInterest") === "Yes" ? "VALID" : "NOT APPLIED"}`,
-      `Consultancy Fee Discount: ${quickRead("promoCodeInterest") === "Yes" ? "100%" : "0%"}`,
-      `Discount Amount: ${quickRead("promoCodeInterest") === "Yes" ? "₹650" : "₹0"}`,
-      `Final Consultancy Fee: ${quickRead("promoCodeInterest") === "Yes" ? "₹0" : "₹650"}`,
-      `Payment Status: ${quickRead("paymentStatus")}`,
-      `Payment Verification Status: ${quickRead("promoCodeInterest") === "Yes" ? "Not required - consultancy fee waived by promo code" : "Pending manual verification"}`
+      ...entries.filter(item => !["Consent","Assigned Employee","Selected Employee","Employee Selection","Promo Code Employee"].includes(item.label))
+        .map(item => `${item.label}: ${item.value}`)
     ];
     const message = form.id === "quickInquiryForm"
       ? `*HELLO FORTUNE LOAN SERVICES*\n ----Quick Loan Inquiry----\n\n${quickWhatsAppLines.join("\n")}`
@@ -1463,7 +1315,8 @@ document.addEventListener("DOMContentLoaded", () => {
       };
       ok.focus();
     } catch (error) {
-      if (waWindow && !waWindow.closed) waWindow.close();
+      if (waWindow && !waWindow.closed) waWindow.location.href = `https://wa.me/919028346900?text=${encodeURIComponent(message)}`;
+      else window.open(`https://wa.me/919028346900?text=${encodeURIComponent(message)}`,"_blank");
       console.error(`${config.label} submission failed:`, error);
       const status = form.querySelector('[role="status"]');
       if (status) status.textContent = `Submission could not be confirmed. ${error.message || "Please try again."}`;

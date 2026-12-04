@@ -4059,3 +4059,22 @@ MIT License, Copyright (c) vinodjangid07, vinodjangid07 (Vinod Jangid), PapaUiis
 @keyframes qiPromoConfettiFall{0%{opacity:0;transform:translate3d(0,-5vh,0) rotate(var(--confetti-rotate))}12%{opacity:1}100%{opacity:0;transform:translate3d(20px,115vh,0) rotate(calc(var(--confetti-rotate) + 620deg))}}
 @media(max-width:600px){.qi-promo-success-card{border-radius:22px;padding-top:38px;padding-bottom:26px}.qi-promo-success-icon{width:62px;height:62px;font-size:33px}}
 @media(prefers-reduced-motion:reduce){.qi-promo-success-backdrop,.qi-promo-success-card,.qi-promo-success-icon,.qi-promo-success-offer strong,.qi-promo-stars span,.qi-promo-confetti span{animation:none!important}.qi-promo-continue{transition:none}}
+
+
+/* Targeted Quick Inquiry update: conditional fields, footer CTA and animated contact control */
+.quick-inquiry-grid label[hidden],.qi-payment-status-field[hidden],.qi-qr-wrap[hidden]{display:none!important}
+#qiPinStatus{display:block;min-height:14px;font-size:11px;font-weight:500;color:#64748b}
+#qiPinStatus.is-error{color:#b91c1c}#qiPinStatus.is-success{color:#15803d}
+#qiPromoStatus.is-error{color:#b91c1c}#qiPromoStatus.is-success{color:#15803d}
+.qi-payment-inline .qi-final-fee{color:#12804a;font-weight:900}
+.qi-payment-inline .qi-original-fee{color:#7b8798;margin-right:8px}
+.footer-apply-cta{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 24px;margin:0 auto 28px;border:1px solid rgba(201,169,104,.35);border-radius:16px;background:linear-gradient(110deg,rgba(9,44,88,.96),rgba(16,40,76,.92));color:#fff}
+.footer-apply-cta div{display:grid;gap:4px}.footer-apply-cta strong{font-size:16px}.footer-apply-cta span{font-size:12px;color:#e5eaf2}
+.footer-apply-cta>a{flex:0 0 auto;padding:11px 18px;border-radius:9px;background:#d8b66b;color:#10284c;font-weight:900;text-decoration:none}
+.floating-contact{position:fixed;right:22px;bottom:22px;z-index:9998;display:grid;justify-items:end;gap:10px}
+.floating-contact-toggle{display:flex;align-items:center;gap:10px;border:0;border-radius:999px;padding:13px 18px;background:#092c58;color:#fff;font-family:inherit;font-size:14px;font-weight:800;box-shadow:0 12px 30px rgba(5,24,50,.28);cursor:pointer;animation:fortuneContactPulse 2.2s infinite}
+.floating-contact-icon{font-size:20px}.floating-contact-options{display:none;gap:8px;min-width:150px;padding:9px;border:1px solid #e4eaf2;border-radius:14px;background:#fff;box-shadow:0 12px 34px rgba(5,24,50,.18)}
+.floating-contact.is-open .floating-contact-options{display:grid}.floating-contact-option{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:9px;color:#10284c;text-decoration:none;font-size:13px;font-weight:800;background:#f5f7fb}.floating-contact-option:hover{background:#e9eff8}
+@keyframes fortuneContactPulse{0%,100%{box-shadow:0 0 0 0 rgba(9,44,88,.24),0 12px 30px rgba(5,24,50,.22);transform:translateY(0)}50%{box-shadow:0 0 0 9px rgba(9,44,88,0),0 15px 34px rgba(5,24,50,.28);transform:translateY(-2px)}}
+@media(max-width:600px){.footer-apply-cta{align-items:flex-start;flex-direction:column;padding:17px}.footer-apply-cta>a{width:100%;text-align:center}.floating-contact{right:14px;bottom:14px}.floating-contact-toggle{padding:12px 15px}}
+@media(prefers-reduced-motion:reduce){.floating-contact-toggle{animation:none}}
