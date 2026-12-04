@@ -54,7 +54,7 @@ module.exports = async function handler(req, res) {
       }
       if (promoChoice === "yes") {
         const promo = validatePromoCode(payload["Promo Code"]);
-        if (!promo.valid) return res.status(400).json({ success: false, message: "Please enter a valid current-day promo code." });
+        if (!promo.valid) return res.status(400).json({ success: false, message: "Please enter valid promo code" });
         if (payload["Payment Status"] !== "Waived by Promo Code") {
           return res.status(400).json({ success: false, message: "The valid promo code must waive the consultancy fee before submission." });
         }

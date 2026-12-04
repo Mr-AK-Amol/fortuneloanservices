@@ -1,4 +1,10 @@
 [[redirects]]
+  from = "/api/validate-promo"
+  to = "/.netlify/functions/validate-promo"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/api/send-email"
   to = "/.netlify/functions/send-email"
   status = 200

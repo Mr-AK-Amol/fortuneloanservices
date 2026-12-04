@@ -548,18 +548,28 @@ document.addEventListener("DOMContentLoaded", () => {
       promoCodeStatus.classList.toggle("is-error", kind === "error");
       promoCodeStatus.classList.toggle("is-success", kind === "success");
     };
+    const currentIndiaDateCode = () => {
+      const parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Kolkata",
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric"
+      }).formatToParts(new Date());
+      const date = Object.fromEntries(parts.map(part => [part.type, part.value]));
+      return `${date.day}${date.month}${date.year}`;
+    };
     const updateQuickFeeDisplay = () => {
       if (appliedPromo) {
         if (paymentTitle) paymentTitle.innerHTML = '<s class="qi-original-fee">₹650</s> <span class="qi-final-fee">Consultancy fee: ₹0</span>';
         if (paymentInstructions) paymentInstructions.textContent = "Your valid promo code covers the full consultancy fee. No consultancy fee payment is due.";
-        if (paymentCard) paymentCard.hidden = true;
+        if (paymentCard) paymentCard.hidden = false;
         if (paymentQrWrap) paymentQrWrap.hidden = true;
         if (paymentStatusField) paymentStatusField.hidden = true;
         if (paymentStatusSelect) {
           paymentStatusSelect.required = false;
           paymentStatusSelect.value = promoWaivedPaymentStatus;
         }
-        if (paymentConsentCopy) paymentConsentCopy.textContent = "I have read and agree to the Terms & Conditions. My valid promo code waives only the ₹650 consultancy fee inclusive of GST; applicable bank, lender and other third-party charges remain separate.";
+        if (paymentConsentCopy) paymentConsentCopy.textContent = "I have read and agree to these Terms & Conditions. My valid promotional code waives only the ₹650 consultancy fee.";
       } else {
         if (paymentTitle) paymentTitle.textContent = "Pay ₹650 consultancy fee";
         if (paymentInstructions) paymentInstructions.textContent = "Use the official Fortune Loan Services payment QR code to pay exactly ₹650, including GST. Keep the transaction confirmation for verification.";
@@ -570,7 +580,7 @@ document.addEventListener("DOMContentLoaded", () => {
           if (paymentStatusSelect.value === promoWaivedPaymentStatus) paymentStatusSelect.value = "";
           paymentStatusSelect.required = true;
         }
-        if (paymentConsentCopy) paymentConsentCopy.textContent = "I have read and agree to the Terms & Conditions, including the applicable consultancy fee and professional and bank service fees.";
+        if (paymentConsentCopy) paymentConsentCopy.textContent = "I have read and agree to these Terms & Conditions.";
       }
     };
     const showPromoCongratulations = () => {
@@ -590,6 +600,9 @@ document.addEventListener("DOMContentLoaded", () => {
         confetti.appendChild(piece);
       }
       modal.querySelector(".qi-promo-continue").addEventListener("click", () => {
+        appliedPromo = validatedPromo;
+        updateQuickFeeDisplay();
+        syncQuickInquiryForm();
         modal.remove();
         document.body.classList.remove("qi-promo-open");
         promoCodeInput?.focus();
@@ -647,7 +660,7 @@ document.addEventListener("DOMContentLoaded", () => {
       updateQuickFeeDisplay();
       if (!code) { showPromoMessage(""); syncQuickInquiryForm(); return; }
       if (!/^(MH|KM)\d{8}$/.test(code)) {
-        const message = "Please enter correct promo code.";
+        const message = "Please enter valid promo code";
         promoCodeInput.setCustomValidity(message);
         showPromoMessage(message, "error");
         syncQuickInquiryForm();
@@ -665,10 +678,25 @@ document.addEventListener("DOMContentLoaded", () => {
             body: JSON.stringify({ promoCode: code }),
             signal: controller.signal
           });
-          const result = await response.json().catch(() => ({}));
+          let result = await response.json().catch(() => ({}));
           if (requestVersion !== promoValidationVersion || code !== promoCodeInput.value.trim().toUpperCase()) return;
-          if (!response.ok || result.success !== true || result.valid !== true) {
-            const message = response.status === 400 && result.valid === false ? "Please enter correct promo code." : "Promo code could not be verified. Please try again.";
+          if (response.status === 404) {
+            // The submission endpoint independently verifies this date-derived code.
+            const prefix = code.slice(0, 2);
+            const valid = (prefix === "KM" || prefix === "MH") && code === `${prefix}${currentIndiaDateCode()}`;
+            result = valid
+              ? {
+                  success: true,
+                  valid: true,
+                  employee: prefix === "MH" ? "MUBARAK HUSSAIN" : "KAUSHAL MARATHE",
+                  discountPercent: 100,
+                  discountAmount: 650,
+                  finalConsultancyFee: 0
+                }
+              : { success: false, valid: false };
+          }
+          if ((!response.ok && response.status !== 404) || result.success !== true || result.valid !== true) {
+            const message = result.valid === false ? "Please enter valid promo code" : "Promo code could not be verified. Please try again.";
             promoCodeInput.setCustomValidity(message);
             showPromoMessage(message, "error");
             syncQuickInquiryForm();
@@ -676,9 +704,7 @@ document.addEventListener("DOMContentLoaded", () => {
           }
           promoCodeInput.setCustomValidity("");
           validatedPromo = result;
-          appliedPromo = result;
           showPromoMessage(`Valid promo code! ${result.employee} — 100% consultancy fee discount applied.`, "success");
-          updateQuickFeeDisplay();
           syncQuickInquiryForm();
           showPromoCongratulations();
         } catch (error) {

@@ -1,4 +1,5 @@
 const { createHash } = require("node:crypto");
+const { CONSULTANCY_FEE, validatePromoCode } = require("../../lib/promo");
 
 const jsonResponse = (statusCode, body, extraHeaders = {}) => ({
   statusCode,
@@ -36,6 +37,42 @@ exports.handler = async event => {
 
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
     return jsonResponse(400, { success: false, message: "Invalid email payload." });
+  }
+
+  const isQuickInquiry = payload["Form Type"] === "Quick Inquiry"
+    || payload["Do You Have a Promo Code"] !== undefined;
+  if (isQuickInquiry) {
+    const promoChoice = String(payload["Do You Have a Promo Code"] || "No").trim().toLowerCase();
+    if (!["yes", "no"].includes(promoChoice)) {
+      return jsonResponse(400, { success: false, message: "Select YES or NO for the promo code question." });
+    }
+    if (promoChoice === "yes") {
+      const promo = validatePromoCode(payload["Promo Code"]);
+      if (!promo.valid) {
+        return jsonResponse(400, { success: false, message: "Please enter valid promo code" });
+      }
+      if (payload["Payment Status"] !== "Waived by Promo Code") {
+        return jsonResponse(400, { success: false, message: "The valid promo code must waive the consultancy fee before submission." });
+      }
+      payload["Promo Code"] = promo.code;
+      payload["Promo Code Employee"] = promo.employee;
+      payload["Promo Code Status"] = "VALID";
+      payload["Consultancy Fee Discount"] = `${promo.discountPercent}%`;
+      payload["Discount Amount"] = `₹${promo.discountAmount}`;
+      payload["Final Consultancy Fee"] = `₹${promo.finalConsultancyFee}`;
+      payload["Payment Verification Status"] = "Not required - consultancy fee waived by promo code";
+    } else {
+      if (payload["Payment Status"] !== "Paid") {
+        return jsonResponse(400, { success: false, message: "Payment must be marked Paid when no promo code is applied." });
+      }
+      payload["Promo Code"] = "Not provided";
+      payload["Promo Code Employee"] = "Not applicable";
+      payload["Promo Code Status"] = "NOT APPLIED";
+      payload["Consultancy Fee Discount"] = "0%";
+      payload["Discount Amount"] = "₹0";
+      payload["Final Consultancy Fee"] = `₹${CONSULTANCY_FEE}`;
+      payload["Payment Verification Status"] = "Pending manual verification";
+    }
   }
 
   const subject = String(payload._subject || "New Fortune Loan Services Website Enquiry")
