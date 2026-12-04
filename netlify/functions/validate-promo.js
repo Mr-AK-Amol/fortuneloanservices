@@ -5,6 +5,6 @@ exports.handler=async event=>{
   let payload; try{payload=JSON.parse(event.body||"{}")}catch{return jsonResponse(400,{success:false,valid:false,message:"Invalid request."})}
   if(!payload||typeof payload!=="object"||Array.isArray(payload)) return jsonResponse(400,{success:false,valid:false,message:"Invalid request."});
   const promo=validatePromoCode(payload.promoCode,new Date(),payload.baseFee);
-  if(!promo.valid) return jsonResponse(400,{success:false,...promo,message:"Please enter a valid promo code for today."});
+  if(!promo.valid) return jsonResponse(400,{success:false,...promo,message:"Invalid promo code."});
   return jsonResponse(200,{success:true,...promo});
 };

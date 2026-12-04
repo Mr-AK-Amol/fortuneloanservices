@@ -567,16 +567,16 @@ document.addEventListener("DOMContentLoaded", () => {
     employeeName?.addEventListener("change",()=>{appliedPromo=null;validatedPromo=null;refreshConditionalFields();if(promoCodeInput?.value)refreshPromoCode();});
     const refreshPromoCode=()=>{
       if(!promoInterest||!promoCodeInput||!promoCodeField)return;
-      const wants=promoInterest.value==="Yes";promoCodeField.hidden=!wants;promoCodeInput.required=wants;
+      const wants=["Yes","Other"].includes(promoInterest.value);promoCodeField.hidden=!wants;promoCodeInput.required=wants;
       if(!wants){promoCodeInput.value="";promoCodeInput.setCustomValidity("");validatedPromo=appliedPromo=null;lastPromoInputValue=null;promoVersion++;clearTimeout(promoTimer);promoController?.abort();showPromoMessage("");syncPaymentUI();syncQuickInquiryForm();return;}
       promoCodeInput.value=promoCodeInput.value.toUpperCase();const code=promoCodeInput.value.trim();if(code===lastPromoInputValue){syncQuickInquiryForm();return;}lastPromoInputValue=code;promoVersion++;const version=promoVersion;clearTimeout(promoTimer);promoController?.abort();validatedPromo=appliedPromo=null;promoCodeInput.setCustomValidity("");syncPaymentUI();
       if(!code){showPromoMessage("");syncQuickInquiryForm();return;}
-      if(!/^(AM|MH|KM|AK|DK|SB)(30|50|70|100)\d{8}$/.test(code)){const msg="Enter a valid employee promo code (30, 50, 70 or 100) for today's date.";promoCodeInput.setCustomValidity(msg);showPromoMessage(msg,"error");syncQuickInquiryForm();return;}
+      if(!/^(AM|MH|KM|AK|DK|SB)(30|50|70|100)\d{8}$/.test(code)){const msg="Invalid promo code.";promoCodeInput.setCustomValidity(msg);showPromoMessage(msg,"error");syncQuickInquiryForm();return;}
       promoCodeInput.setCustomValidity("Verifying promo code...");showPromoMessage("Verifying today's promo code…");
       promoTimer=window.setTimeout(async()=>{const controller=new AbortController();promoController=controller;try{
         const response=await fetch("/api/validate-promo",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({promoCode:code,baseFee:feeForSelection()}),signal:controller.signal});
         const result=await response.json().catch(()=>({}));if(version!==promoVersion||code!==promoCodeInput.value.trim().toUpperCase())return;
-        if(!response.ok||result.success!==true||result.valid!==true){const msg=result.message||"Please enter a valid promo code.";promoCodeInput.setCustomValidity(msg);showPromoMessage(msg,"error");syncQuickInquiryForm();return;}
+        if(!response.ok||result.success!==true||result.valid!==true){const msg=result.valid===false?"Invalid promo code.":result.message||"Promo code could not be verified. Please try again.";promoCodeInput.setCustomValidity(msg);showPromoMessage(msg,"error");syncQuickInquiryForm();return;}
         promoCodeInput.setCustomValidity("");validatedPromo=result;appliedPromo=result;showPromoMessage(`${result.discountPercent}% OFF applied by ${result.employee}. Pay ₹${Number(result.finalConsultancyFee).toLocaleString("en-IN")}.`,"success");syncPaymentUI();syncQuickInquiryForm();
         const modal=document.createElement("div");modal.className="qi-promo-success-modal";modal.innerHTML=`<div class="qi-promo-success-backdrop"></div><section class="qi-promo-success-card" role="dialog" aria-modal="true"><div class="qi-promo-success-icon">✓</div><h2>🎉 PROMO CODE APPLIED!</h2><p class="qi-promo-success-offer"><strong>${result.discountPercent}% OFF</strong></p><p class="qi-promo-success-copy">Original fee: ₹${feeForSelection().toLocaleString("en-IN")}<br>Discount: ₹${Number(result.discountAmount).toLocaleString("en-IN")}<br><strong>Remaining amount: ₹${Number(result.finalConsultancyFee).toLocaleString("en-IN")}</strong>${Number(result.finalConsultancyFee)>0?"<br>Pay the remaining amount using the QR code.":"<br>QR payment is not required."}</p><button class="qi-promo-continue" type="button">CONTINUE</button></section>`;document.body.appendChild(modal);document.body.classList.add("qi-promo-open");modal.querySelector(".qi-promo-continue").addEventListener("click",()=>{modal.remove();document.body.classList.remove("qi-promo-open");promoCodeInput.focus();},{once:true});
       }catch(error){if(error.name==="AbortError")return;const msg="Promo code could not be verified. Please try again.";promoCodeInput.setCustomValidity(msg);showPromoMessage(msg,"error");syncQuickInquiryForm();}},350);
@@ -585,7 +585,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function syncQuickInquiryForm(){
       const agreed=!!paymentConsent?.checked, waived=!!appliedPromo&&Number(appliedPromo.finalConsultancyFee)===0;
       const paymentOk=waived?paymentStatusSelect?.value==="Waived by Promo Code":paymentStatusSelect?.value==="Paid";
-      const promoReady=promoInterest?.value!=="Yes"||!!appliedPromo;
+      const promoReady=!["Yes","Other"].includes(promoInterest?.value)||!!appliedPromo;
       const valid=quickForm.checkValidity(), submitting=quickForm.dataset.unifiedSubmitting==="true";
       if(finalSubmitButton)finalSubmitButton.disabled=!agreed||!paymentOk||!promoReady||!valid||submitting;
       if(paymentStatus){paymentStatus.textContent=!agreed?"Agree to the Terms & Conditions to enable submission.":!paymentOk?(waived?"Your full fee is waived.":"Select Paid after completing payment to enable submission."):!promoReady?"Verify your promo code before submitting.":!valid?"Complete all required fields and verify any promo code.":waived?"100% discount applied. No payment is due.":"Payment marked as Paid; it remains subject to manual verification.";}
@@ -1202,7 +1202,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const expectedPaymentStatus = payable === 0 ? "Waived by Promo Code" : "Paid";
       if (paymentStatusSelect?.value !== expectedPaymentStatus) {
         const status = document.getElementById("qiPaymentStatus");
-        if (status) status.textContent = promoChoice === "Yes"
+        if (status) status.textContent = ["Yes", "Other"].includes(promoChoice)
           ? "A valid promo code must be verified before submission."
           : "Select Paid after completing payment to enable submission.";
         return;
@@ -1245,7 +1245,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ["Employee Selection", read("employeeSelection")], ["Selected Employee", read("employeeSelection")==="Other"?read("employeeName"):assignedEmployee],
         ["Assigned Employee", assignedEmployee], ["Do You Have a Promo Code", read("promoCodeInterest") || "No"],
         ["Promo Code", read("promoCode") || "Not provided"], ["Promo Code Employee", form.dataset.promoEmployee || "Not applicable"],
-        ["Promo Code Status", read("promoCodeInterest")==="Yes" ? "VALID" : "NOT APPLIED"],
+        ["Promo Code Status", ["Yes", "Other"].includes(read("promoCodeInterest")) ? "VALID" : "NOT APPLIED"],
         ["Original Consultancy Fee", `₹${baseFee}`], ["Consultancy Fee Discount", `${discountPercent}%`],
         ["Discount Amount", `₹${discountAmount}`], ["Final Consultancy Fee", `₹${finalFee}`],
         ["Payment Status", read("paymentStatus")],

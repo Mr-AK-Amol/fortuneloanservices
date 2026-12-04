@@ -50,10 +50,10 @@ module.exports = async function handler(req, res) {
       payload["Selected Employee"]=employeeSelection==="Other"?"AAMIN KHAN":assigned;
       payload["Original Consultancy Fee"]=`₹${baseFee}`;
       const promoChoice=String(payload["Do You Have a Promo Code"]||"No").trim().toLowerCase();
-      if(!["yes","no"].includes(promoChoice)) return res.status(400).json({success:false,message:"Select YES or NO for the promo code question."});
-      if(promoChoice==="yes"){
+      if(!["yes","no","other"].includes(promoChoice)) return res.status(400).json({success:false,message:"Select YES, NO, or OTHER for the promo code question."});
+      if(promoChoice==="yes"||promoChoice==="other"){
         const promo=validatePromoCode(payload["Promo Code"],new Date(),baseFee);
-        if(!promo.valid) return res.status(400).json({success:false,message:"Please enter a valid promo code for today."});
+        if(!promo.valid) return res.status(400).json({success:false,message:"Invalid promo code."});
         const expectedStatus=promo.paymentWaived?"Waived by Promo Code":"Paid";
         if(payload["Payment Status"]!==expectedStatus) return res.status(400).json({success:false,message:"Payment status does not match the verified promo amount."});
         payload["Promo Code"]=promo.code;payload["Promo Code Employee"]=promo.employee;payload["Promo Code Status"]="VALID";

@@ -6,6 +6,6 @@ module.exports = function handler(req, res) {
   if(typeof payload==="string"){try{payload=JSON.parse(payload)}catch{return res.status(400).json({success:false,valid:false,message:"Invalid request."})}}
   if(!payload||typeof payload!=="object"||Array.isArray(payload)) return res.status(400).json({success:false,valid:false,message:"Invalid request."});
   const promo=validatePromoCode(payload.promoCode, new Date(), payload.baseFee);
-  if(!promo.valid) return res.status(400).json({success:false,...promo,message:"Please enter a valid promo code for today."});
+  if(!promo.valid) return res.status(400).json({success:false,...promo,message:"Invalid promo code."});
   return res.status(200).json({success:true,...promo});
 };
