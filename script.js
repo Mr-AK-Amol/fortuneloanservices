@@ -521,11 +521,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const paymentStatusSelect=quickForm.elements.namedItem("paymentStatus"), paymentStatusField=quickForm.querySelector(".qi-payment-status-field");
     const promoInterest=quickForm.elements.namedItem("promoCodeInterest"), promoCodeInput=quickForm.elements.namedItem("promoCode"), promoCodeField=quickForm.querySelector(".qi-promo-code-field"), promoCodeStatus=document.getElementById("qiPromoStatus");
     const paymentCard=quickForm.querySelector(".qi-payment-inline"), paymentQrWrap=document.getElementById("qiPaymentQrWrap"), paymentTitle=document.getElementById("qiPaymentInlineTitle"), paymentInstructions=document.getElementById("qiPaymentInstructions"), paymentConsentCopy=quickForm.querySelector(".qi-payment-terms .quick-inquiry-consent span");
-    const employeeChoice=quickForm.elements.namedItem("employeeSelection"), employeeNameWrap=document.getElementById("qiEmployeeNameWrap"), employeeName=quickForm.elements.namedItem("employeeName");
     const gstField=quickForm.querySelector(".qi-gst-field"), companyField=quickForm.querySelector(".qi-company-field"), employmentType=quickForm.elements.namedItem("employmentType");
     const pinInput=quickForm.elements.namedItem("pincode"), stateInput=quickForm.elements.namedItem("state"), cityInput=quickForm.elements.namedItem("city"), pinStatus=document.getElementById("qiPinStatus");
     const qrImage=document.getElementById("qiDynamicQr"), qrAmountText=document.getElementById("qiQrAmountText");
-    const feeForSelection=()=>employeeChoice?.value==="Other"?1250:685;
+    const feeForSelection=()=>promoInterest?.value==="Aamin Khan"?1250:650;
     let validatedPromo=null, appliedPromo=null, lastPromoInputValue=null, promoVersion=0, promoTimer=null, promoController=null, pinTimer=null, pinController=null;
     const showPromoMessage=(message,kind="")=>{if(!promoCodeStatus)return;promoCodeStatus.textContent=message;promoCodeStatus.classList.toggle("is-error",kind==="error");promoCodeStatus.classList.toggle("is-success",kind==="success");};
     const getAmount=()=>appliedPromo?Number(appliedPromo.finalConsultancyFee):feeForSelection();
@@ -556,15 +555,11 @@ document.addEventListener("DOMContentLoaded", () => {
       if(quickTitle)quickTitle.textContent=salaried?"Salaried Person Details":"Tell us what you need.";
       if(gstField){gstField.hidden=salaried;const control=gstField.querySelector("select");if(control){control.required=!salaried;if(salaried)control.value="";}}
       if(companyField){companyField.hidden=false;const control=companyField.querySelector("select");if(control)control.required=true;}
-      const other=employeeChoice?.value==="Other";
-      if(employeeNameWrap){employeeNameWrap.hidden=!other;if(employeeName)employeeName.required=other;}
       syncPaymentUI();
     };
     employmentType?.addEventListener("change",refreshConditionalFields);
     stateInput?.addEventListener("input",refreshConditionalFields);
     stateInput?.addEventListener("change",refreshConditionalFields);
-    employeeChoice?.addEventListener("change",()=>{appliedPromo=null;validatedPromo=null;lastPromoInputValue=null;refreshConditionalFields();if(promoCodeInput?.value)refreshPromoCode();});
-    employeeName?.addEventListener("change",()=>{appliedPromo=null;validatedPromo=null;refreshConditionalFields();if(promoCodeInput?.value)refreshPromoCode();});
     const refreshPromoCode=()=>{
       if(!promoInterest||!promoCodeInput||!promoCodeField)return;
       const wants=["Yes","Other"].includes(promoInterest.value);promoCodeField.hidden=!wants;promoCodeInput.required=wants;
@@ -1228,10 +1223,12 @@ document.addEventListener("DOMContentLoaded", () => {
       // Explicit field map for Quick Loan Inquiry: never export dropdown option lists as labels.
       const read = name => String(form.elements.namedItem(name)?.value || "").trim();
       const isSalaried = read("employmentType") === "Salaried";
-      const assignedEmployee = read("state") ? ({
+      const promoChoice = read("promoCodeInterest") || "No";
+      const stateAssignedEmployee = read("state") ? ({
         "Andhra Pradesh":"AMOL KINIKAR","Arunachal Pradesh":"MUBARAK HUSSAIN","Assam":"KAUSHAL MARATHE","Bihar":"KAUSHAL MARATHE","Chhattisgarh":"KAUSHAL MARATHE","Goa":"KAUSHAL MARATHE","Gujarat":"AMOL KINIKAR","Haryana":"AMOL KINIKAR","Himachal Pradesh":"MUBARAK HUSSAIN","Jharkhand":"KAUSHAL MARATHE","Karnataka":"AMOL KINIKAR","Kerala":"AMOL KINIKAR","Madhya Pradesh":"KAUSHAL MARATHE","Maharashtra":"AMOL KINIKAR","Manipur":"MUBARAK HUSSAIN","Meghalaya":"MUBARAK HUSSAIN","Mizoram":"MUBARAK HUSSAIN","Nagaland":"MUBARAK HUSSAIN","Odisha":"KAUSHAL MARATHE","Punjab":"KAUSHAL MARATHE","Rajasthan":"KAUSHAL MARATHE","Sikkim":"MUBARAK HUSSAIN","Tamil Nadu":"AMOL KINIKAR","Telangana":"AMOL KINIKAR","Tripura":"MUBARAK HUSSAIN","Uttar Pradesh":"AMOL KINIKAR","Uttarakhand":"KAUSHAL MARATHE","West Bengal":"AMOL KINIKAR","Andaman and Nicobar Islands":"MUBARAK HUSSAIN","Chandigarh":"AMOL KINIKAR","Dadra and Nagar Haveli and Daman and Diu":"KAUSHAL MARATHE","Delhi":"AMOL KINIKAR","Delhi (National Capital Territory)":"AMOL KINIKAR","Jammu and Kashmir":"MUBARAK HUSSAIN","Ladakh":"MUBARAK HUSSAIN","Lakshadweep":"MUBARAK HUSSAIN","Puducherry":"KAUSHAL MARATHE"
       })[read("state")] || "Not assigned" : "Not assigned";
-      const baseFee = Number(form.dataset.baseConsultancyFee || (read("employeeSelection")==="Other"?1250:685));
+      const assignedEmployee = promoChoice === "Aamin Khan" ? "AAMIN KHAN" : stateAssignedEmployee;
+      const baseFee = Number(form.dataset.baseConsultancyFee || (promoChoice === "Aamin Khan" ? 1250 : 650));
       const discountPercent = Number(form.dataset.discountPercent || 0);
       const discountAmount = Number(form.dataset.discountAmount || 0);
       const finalFee = Number(form.dataset.finalConsultancyFee || baseFee);
@@ -1242,10 +1239,10 @@ document.addEventListener("DOMContentLoaded", () => {
         ["Email ID", read("email")], ["PAN No.", read("panNo").toUpperCase()], ["Employment Type", read("employmentType")],
         ["CIBIL Issue?", read("cibilIssue")], ["GST Registered?", isSalaried ? "Not applicable - Salaried" : read("gstRegistered")],
         ["Company / Firm Type", read("companyFirmType")],
-        ["Employee Selection", read("employeeSelection")], ["Selected Employee", read("employeeSelection")==="Other"?read("employeeName"):assignedEmployee],
-        ["Assigned Employee", assignedEmployee], ["Do You Have a Promo Code", read("promoCodeInterest") || "No"],
+        ["Selected Employee", assignedEmployee], ["Assigned Employee", assignedEmployee],
+        ["Do You Have a Promo Code", promoChoice],
         ["Promo Code", read("promoCode") || "Not provided"], ["Promo Code Employee", form.dataset.promoEmployee || "Not applicable"],
-        ["Promo Code Status", ["Yes", "Other"].includes(read("promoCodeInterest")) ? "VALID" : "NOT APPLIED"],
+        ["Promo Code Status", ["Yes", "Other"].includes(promoChoice) ? "VALID" : "NOT APPLIED"],
         ["Original Consultancy Fee", `₹${baseFee}`], ["Consultancy Fee Discount", `${discountPercent}%`],
         ["Discount Amount", `₹${discountAmount}`], ["Final Consultancy Fee", `₹${finalFee}`],
         ["Payment Status", read("paymentStatus")],
@@ -1282,7 +1279,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map(item => `${item.label}: ${item.value}`);
     const quickWhatsAppLines = [
       `Application ID: ${applicationId}`,
-      ...entries.filter(item => !["Consent","Assigned Employee","Selected Employee","Employee Selection","Promo Code Employee"].includes(item.label))
+      ...entries.filter(item => !["Consent","Assigned Employee","Selected Employee","Promo Code Employee"].includes(item.label))
         .map(item => `${item.label}: ${item.value}`)
     ];
     const message = form.id === "quickInquiryForm"

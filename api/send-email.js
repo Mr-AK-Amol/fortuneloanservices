@@ -2,7 +2,7 @@
 // Set RESEND_API_KEY in Vercel Project Settings > Environment Variables.
 // The recipient and sender are fixed server-side to prevent client-side redirection.
 const { createHash } = require("node:crypto");
-const { BASE_CONSULTANCY_FEE, AAMIN_CONSULTANCY_FEE, getConsultancyFee, getAssignedEmployee, validatePromoCode } = require("../lib/promo");
+const { getConsultancyFee, getAssignedEmployee, validatePromoCode } = require("../lib/promo");
 
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
@@ -40,17 +40,13 @@ module.exports = async function handler(req, res) {
       if(!/^[A-Z]{5}\d{4}[A-Z]$/.test(pan)) return res.status(400).json({success:false,message:"Enter a valid 10-character PAN number."});
       if(!/^\d{6}$/.test(pin)) return res.status(400).json({success:false,message:"Enter a valid 6-digit PIN code."});
       payload["PAN No."]=pan;
-      const employeeSelection=String(payload["Employee Selection"]||"");
-      if(!["Yes","No","Other"].includes(employeeSelection)) return res.status(400).json({success:false,message:"Select YES, NO or OTHER for Employee Selection."});
-      const employeeName=employeeSelection==="Other"?String(payload["Selected Employee"]||"Aamin Khan"):"";
-      if(employeeSelection==="Other" && employeeName.toUpperCase()!=="AAMIN KHAN") return res.status(400).json({success:false,message:"The OTHER employee option must use Aamin Khan."});
-      const baseFee=getConsultancyFee(employeeSelection,employeeName);
-      const assigned=getAssignedEmployee(payload["State"]);
-      payload["Assigned Employee"]=assigned;
-      payload["Selected Employee"]=employeeSelection==="Other"?"AAMIN KHAN":assigned;
-      payload["Original Consultancy Fee"]=`₹${baseFee}`;
       const promoChoice=String(payload["Do You Have a Promo Code"]||"No").trim().toLowerCase();
-      if(!["yes","no","other"].includes(promoChoice)) return res.status(400).json({success:false,message:"Select YES, NO, or OTHER for the promo code question."});
+      if(!["yes","no","other","aamin khan"].includes(promoChoice)) return res.status(400).json({success:false,message:"Select YES, NO, OTHER, or AAMIN KHAN for the promo option."});
+      const baseFee=getConsultancyFee(promoChoice);
+      const selectedEmployee=promoChoice==="aamin khan"?"AAMIN KHAN":getAssignedEmployee(payload["State"]);
+      payload["Assigned Employee"]=selectedEmployee;
+      payload["Selected Employee"]=selectedEmployee;
+      payload["Original Consultancy Fee"]=`₹${baseFee}`;
       if(promoChoice==="yes"||promoChoice==="other"){
         const promo=validatePromoCode(payload["Promo Code"],new Date(),baseFee);
         if(!promo.valid) return res.status(400).json({success:false,message:"Invalid promo code."});
