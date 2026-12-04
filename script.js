@@ -542,7 +542,7 @@ document.addEventListener("DOMContentLoaded", () => {
       quickForm.dataset.baseConsultancyFee=String(fee);quickForm.dataset.finalConsultancyFee=String(payable);quickForm.dataset.discountPercent=String(percent);quickForm.dataset.discountAmount=String(appliedPromo?.discountAmount||0);quickForm.dataset.appliedPromoCode=appliedPromo?.code||"";quickForm.dataset.promoEmployee=appliedPromo?.employee||"";
       if(paymentCard)paymentCard.hidden=false;
       if(paymentTitle)paymentTitle.innerHTML=appliedPromo?`<s class="qi-original-fee">₹${fee.toLocaleString("en-IN")}</s> <span class="qi-final-fee">${percent}% OFF · Pay ₹${payable.toLocaleString("en-IN")}</span>`:`Pay ₹${fee.toLocaleString("en-IN")} consultancy fee`;
-      if(paymentInstructions)paymentInstructions.textContent=payable===0?"Your 100% promotional discount covers the full consultancy fee. No payment is due.":appliedPromo?`${percent}% discount applied. Pay the remaining ₹${payable.toLocaleString("en-IN")} using the QR code below.`:`Use the dynamic UPI QR code to pay exactly ₹${payable.toLocaleString("en-IN")}. Keep the transaction confirmation for verification.`;
+      if(paymentInstructions)paymentInstructions.textContent=payable===0?"Your valid promo code discounts the consultancy fee only, which is fully waived. No consultancy fee payment is due.":`${appliedPromo?`${percent}% discount applied to the consultancy fee only. `:""}Use the official Fortune Loan Services payment QR code to pay exactly ₹${payable.toLocaleString("en-IN")}, including GST. Keep the transaction confirmation for verification.`;
       updateQr(payable);
       const waived=payable===0;
       if(paymentStatusField)paymentStatusField.hidden=waived;
