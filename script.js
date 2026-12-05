@@ -524,7 +524,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const gstField=quickForm.querySelector(".qi-gst-field"), companyField=quickForm.querySelector(".qi-company-field"), employmentType=quickForm.elements.namedItem("employmentType");
     const pinInput=quickForm.elements.namedItem("pincode"), stateInput=quickForm.elements.namedItem("state"), cityInput=quickForm.elements.namedItem("city"), pinStatus=document.getElementById("qiPinStatus");
     const qrImage=document.getElementById("qiDynamicQr"), qrAmountText=document.getElementById("qiQrAmountText");
-    const feeForSelection=()=>promoInterest?.value==="Aamin Khan"?1250:650;
+    const feeForSelection=()=>promoInterest?.value==="Yes"?650:1250;
     let validatedPromo=null, appliedPromo=null, lastPromoInputValue=null, promoVersion=0, promoTimer=null, promoController=null, pinTimer=null, pinController=null;
     const showPromoMessage=(message,kind="")=>{if(!promoCodeStatus)return;promoCodeStatus.textContent=message;promoCodeStatus.classList.toggle("is-error",kind==="error");promoCodeStatus.classList.toggle("is-success",kind==="success");};
     const getAmount=()=>appliedPromo?Number(appliedPromo.finalConsultancyFee):feeForSelection();
@@ -560,7 +560,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const quickTitle=document.getElementById("quickInquiryTitle");
       if(quickTitle)quickTitle.textContent=salaried?"Salaried Person Details":"Tell us what you need.";
       if(gstField){gstField.hidden=salaried;const control=gstField.querySelector("select");if(control){control.required=!salaried;if(salaried)control.value="";}}
-      if(companyField){companyField.hidden=salaried;const control=companyField.querySelector("select");if(control){control.required=!salaried;if(salaried)control.value="";}}
+      if(companyField){const control=companyField.querySelector("select");if(control)control.required=true;}
       syncPaymentUI();
     };
     employmentType?.addEventListener("change",refreshConditionalFields);
@@ -1231,7 +1231,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const read = name => String(form.elements.namedItem(name)?.value || "").trim();
       const isSalaried = read("employmentType") === "Salaried";
       const promoChoice = read("promoCodeInterest") || "No";
-      const baseFee = Number(form.dataset.baseConsultancyFee || (promoChoice === "Aamin Khan" ? 1250 : 650));
+      const baseFee = Number(form.dataset.baseConsultancyFee || (promoChoice === "Yes" ? 650 : 1250));
       const discountPercent = Number(form.dataset.discountPercent || 0);
       const discountAmount = Number(form.dataset.discountAmount || 0);
       const finalFee = Number(form.dataset.finalConsultancyFee || baseFee);
