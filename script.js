@@ -555,7 +555,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const pinReady=/^\d{6}$/.test(pinInput?.value||"")&&!!stateInput?.value.trim();
       const promoMode=mode==="Yes"||mode==="Aamin Khan";
       const waitingForPromo=promoMode&&!appliedPromo;
-      const paymentReady=pinReady&&!!mode&&!waitingForPromo;
+      const paymentReady=!!mode&&!waitingForPromo&&(mode==="No"||pinReady);
       const qrVisible=paymentReady&&payable>0;
       quickForm.dataset.baseConsultancyFee=String(fee);quickForm.dataset.finalConsultancyFee=String(payable);quickForm.dataset.discountPercent=String(percent);quickForm.dataset.discountAmount=String(appliedPromo?.discountAmount||0);quickForm.dataset.appliedPromoCode=appliedPromo?.code||"";
       if(paymentCard)paymentCard.hidden=!paymentReady;
