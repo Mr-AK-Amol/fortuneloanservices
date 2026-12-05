@@ -1,3 +1,15 @@
+document.addEventListener("contextmenu", event => event.preventDefault());
+
+document.addEventListener("keydown", event => {
+  const key = event.key.toLowerCase();
+  const blockedShortcut =
+    event.key === "F12" ||
+    (event.ctrlKey && event.shiftKey && ["i", "j", "c", "k"].includes(key)) ||
+    (event.ctrlKey && ["u", "s"].includes(key));
+
+  if (blockedShortcut) event.preventDefault();
+});
+
 document.addEventListener("DOMContentLoaded", () => {
   const preloader = document.getElementById("preloader");
   const header = document.getElementById("header");
