@@ -5,9 +5,9 @@ exports.handler=async event=>{
   let payload; try{payload=JSON.parse(event.body||"{}")}catch{return jsonResponse(400,{success:false,valid:false,message:"Invalid request."})}
   if(!payload||typeof payload!=="object"||Array.isArray(payload)) return jsonResponse(400,{success:false,valid:false,message:"Invalid request."});
   const mode=String(payload.promoChoice||"Yes").trim().toLowerCase();
-  if(!["yes","aamin khan"].includes(mode)) return jsonResponse(400,{success:false,valid:false,message:"Choose YES for a state-assigned employee promo or AAMIN KHAN for the special promo."});
+  if(!["yes","aamin khan"].includes(mode)) return jsonResponse(400,{success:false,valid:false,message:"Choose YES or AAMIN KHAN for promo verification."});
   const baseFee=getConsultancyFee(mode);
-  const promo=validatePromoCode(payload.promoCode,new Date(),baseFee);
+  const promo=validatePromoCode(payload.promoCode,new Date(),baseFee,mode);
   if(!promo.valid) return jsonResponse(400,{success:false,...promo,message:"This promo code is invalid or expired."});
   // Return only customer-facing discount values. Employee identity and prefix stay server-side.
   const { valid, code, discountPercent, baseConsultancyFee, discountAmount, finalConsultancyFee, paymentWaived } = promo;

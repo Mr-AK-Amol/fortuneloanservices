@@ -63,7 +63,7 @@ exports.handler = async event => {
       const promoApplied=promoChoice==="yes"||promoChoice==="aamin khan";
       let promo=null;
       if(promoApplied){
-        promo=validatePromoCode(code,new Date(),baseFee);
+        promo=validatePromoCode(code,new Date(),baseFee,promoChoice);
         if(!promo.valid) return jsonResponse(400,{success:false,message:"The promo code is invalid, expired, or does not match the selected promo option and state."});
       }
       const finalFee=promo?promo.finalConsultancyFee:baseFee;

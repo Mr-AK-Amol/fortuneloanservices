@@ -560,7 +560,7 @@ document.addEventListener("DOMContentLoaded", () => {
       quickForm.dataset.baseConsultancyFee=String(fee);quickForm.dataset.finalConsultancyFee=String(payable);quickForm.dataset.discountPercent=String(percent);quickForm.dataset.discountAmount=String(appliedPromo?.discountAmount||0);quickForm.dataset.appliedPromoCode=appliedPromo?.code||"";
       if(paymentCard)paymentCard.hidden=!paymentReady;
       if(paymentTitle)paymentTitle.innerHTML=waitingForPromo?"Verify promo code to reveal payment details":appliedPromo?`<s class="qi-original-fee">₹${fee.toLocaleString("en-IN")}</s> <span class="qi-final-fee">${percent}% OFF · Pay ₹${payable.toLocaleString("en-IN")}</span>`:`Pay ₹${fee.toLocaleString("en-IN")} consultancy fee`;
-      if(paymentInstructions)paymentInstructions.textContent=waitingForPromo?(mode==="Yes"?"Enter and verify any active promo code issued by Amol, Kaushal or Mubarak.":"Enter and verify a promo code. The discount will be calculated on the ₹1,250 Aamin Khan fee."):payable===0?"Your valid promo code gives a 100% discount. No consultancy fee payment is due.":`${appliedPromo?`${percent}% discount applied to the consultancy fee only. `:"No promo code selected. Standard fee applies. "}Use the official Fortune Loan Services payment QR code to pay exactly ₹${payable.toLocaleString("en-IN")}. Keep the transaction confirmation for verification.`;
+      if(paymentInstructions)paymentInstructions.textContent=waitingForPromo?(mode==="Yes"?"Enter a KM or MH promo code. The discount will be calculated on the ₹650 consultancy fee.":"Enter an AM promo code. The discount will be calculated on the ₹1,250 Aamin Khan fee."):payable===0?"Your valid promo code gives a 100% discount. No consultancy fee payment is due.":`${appliedPromo?`${percent}% discount applied to the consultancy fee only. `:"No promo code selected. Standard fee applies. "}Use the official Fortune Loan Services payment QR code to pay exactly ₹${payable.toLocaleString("en-IN")}. Keep the transaction confirmation for verification.`;
       updateQr(payable,qrVisible);
       const waived=paymentReady&&payable===0&&!!appliedPromo;
       if(paymentStatusField)paymentStatusField.hidden=!paymentReady||waived;
@@ -590,7 +590,8 @@ document.addEventListener("DOMContentLoaded", () => {
       promoCodeInput.value=code;
       if(code===lastPromoInputValue){syncQuickInquiryForm();return;}
       lastPromoInputValue=code;if(paymentStatusSelect)paymentStatusSelect.value="";promoVersion++;const version=promoVersion;clearTimeout(promoTimer);promoController?.abort();validatedPromo=appliedPromo=null;promoCodeInput.setCustomValidity("");syncPaymentUI();
-      if(!/^(AM|KM|MH)(100|70|50|30|0)\d{8}$/.test(code)){const msg="Invalid promo code.";promoCodeInput.setCustomValidity(msg);showPromoMessage(msg,"error");syncQuickInquiryForm();return;}
+      const allowedModeFormat=mode==="Yes"?/^KM(100|70|50|30|0)\d{8}$|^MH(100|70|50|30|0)\d{8}$/:/^AM(100|70|50|30|0)\d{8}$/;
+      if(!allowedModeFormat.test(code)){const msg="Invalid promo code for this selection.";promoCodeInput.setCustomValidity(msg);showPromoMessage(msg,"error");syncQuickInquiryForm();return;}
       promoCodeInput.setCustomValidity("Verifying promo code...");showPromoMessage("Verifying today's promo code…");
       promoTimer=window.setTimeout(async()=>{const controller=new AbortController();promoController=controller;try{
         const response=await fetch("/api/validate-promo",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({promoCode:code,promoChoice:mode}),signal:controller.signal});
@@ -1216,8 +1217,8 @@ document.addEventListener("DOMContentLoaded", () => {
       const expectedPaymentStatus = payable === 0 ? "Waived by Promo Code" : "Paid";
       if (paymentStatusSelect?.value !== expectedPaymentStatus) {
         const status = document.getElementById("qiPaymentStatus");
-        if (status) status.textContent = promoChoice === "Yes" && !form.dataset.appliedPromoCode
-          ? "A valid state-assigned promo code must be verified before submission."
+        if (status) status.textContent = (promoChoice === "Yes" || promoChoice === "Aamin Khan") && !form.dataset.appliedPromoCode
+          ? "A valid KM/MH promo code must be verified for YES. Use an AM promo code for AAMIN KHAN."
           : "Select Paid after completing payment to enable submission.";
         return;
       }
