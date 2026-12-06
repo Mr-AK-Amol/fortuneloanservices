@@ -499,6 +499,7 @@ document.addEventListener("DOMContentLoaded", () => {
     };
     quickModal.querySelector(".quick-inquiry-close")?.addEventListener("click", closeQuickInquiry);
     quickModal.querySelector("[data-close-quick]")?.addEventListener("click", closeQuickInquiry);
+    quickModal.querySelector(".quick-inquiry-visit")?.addEventListener("click", closeQuickInquiry);
     document.addEventListener("keydown", event => {
       if (!quickModal.classList.contains("is-open")) return;
       if (event.key === "Escape") {
