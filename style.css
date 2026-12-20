@@ -6169,6 +6169,7 @@ MIT License, Copyright (c) vinodjangid07, vinodjangid07 (Vinod Jangid), PapaUiis
   }
 }
 @keyframes flsAppointmentShimmer{0%,72%,100%{transform:translateX(-120%)}88%{transform:translateX(120%)}}
+.apt-page .apt-client-location-wrap[hidden]{display:none}
 .qi-daily-promo-card{padding:20px clamp(20px,5vw,46px) 30px;text-align:left}
 .qi-daily-promo-header{display:flex;align-items:center;gap:12px;min-height:62px;margin:0 0 24px;padding:0 0 14px;border-bottom:1px solid rgba(184,138,47,.2)}
 .qi-daily-promo-brand{display:grid;place-items:center;flex:0 0 76px;width:76px;height:58px;border-radius:10px;background:#fff;overflow:hidden}
