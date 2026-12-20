@@ -9,6 +9,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const slotContainer = document.getElementById("aptTimeSlots");
   const slotInput = document.getElementById("aptTimeSlot");
   const modeCards = document.querySelectorAll('input[name="consultationMode"]');
+  const clientLocationInput = document.getElementById("aptClientLocation");
+  const clientLocationWrap = document.getElementById("aptClientLocationWrap");
   const languageSelect = document.getElementById("aptPreferredLanguage");
   const nameInput = document.getElementById("aptName");
   const mobileInput = document.getElementById("aptMobile");
@@ -240,6 +242,14 @@ document.addEventListener("DOMContentLoaded", () => {
       setFieldState(el, "valid");
       return true;
     }
+    if (el === clientLocationInput) {
+      if (val.length < 8) {
+        setFieldState(el, "invalid", "Please enter the complete meeting address.");
+        return false;
+      }
+      setFieldState(el, "valid");
+      return true;
+    }
     if (el === loanTypeInput) {
       if (!val) { setFieldState(el, "invalid", "Please choose the loan type you need."); return false; }
       setFieldState(el, "valid");
@@ -338,6 +348,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const updateModeUI = () => {
     const mode = getSelectedMode();
+    const needsClientLocation = mode === "Client Location";
+    if (clientLocationWrap) clientLocationWrap.hidden = !needsClientLocation;
+    if (clientLocationInput) {
+      clientLocationInput.required = needsClientLocation;
+      if (!needsClientLocation) {
+        clientLocationInput.value = "";
+        setFieldState(clientLocationInput, "none", "");
+      }
+    }
     updateSummary();
   };
 
@@ -388,7 +407,8 @@ document.addEventListener("DOMContentLoaded", () => {
       `Booking ID: ${data.bookingId}`,
       `Consultation Mode: ${data.mode}`,
       `Preferred Language: ${data.language}`,
-      data.office ? `Office: ${data.office}` : "",
+      data.mode === "Client Location" ? `Meeting Address: ${data.clientLocation}` : "",
+      data.mode === "Office Visit" && data.office ? `Office: ${data.office}` : "",
       `Loan Type: ${data.loanType}`,
       `Required Amount: ${data.loanAmount}`,
       `Advisor Contact: +91 90283 46900 | business@fortuneloan.services`
@@ -399,7 +419,7 @@ document.addEventListener("DOMContentLoaded", () => {
       dates: `${startDateCompact}T${startHH}${startMM}00/${startDateCompact}T${endHH}${endMM}00`,
       ctz: "Asia/Kolkata",
       details,
-      location: data.mode === "Office Visit" ? data.office : data.mode
+      location: data.mode === "Client Location" ? data.clientLocation : data.mode === "Office Visit" ? (data.office || "Fortune Loan Services office") : data.mode
     });
     return `https://calendar.google.com/calendar/render?${params.toString()}`;
   };
@@ -421,7 +441,8 @@ document.addEventListener("DOMContentLoaded", () => {
       `• *Date:* ${data.readableDate}`,
       `• *Time Slot:* ${data.timeSlot} (IST)`,
       `• *Mode:* ${data.mode}`,
-      ...(data.office ? [`• *Office Location:* ${data.office}`] : []),
+      ...(data.mode === "Client Location" ? [`• *Preferred Meeting Address:* ${data.clientLocation}`] : []),
+      ...(data.mode === "Office Visit" && data.office ? [`• *Office Location:* ${data.office}`] : []),
       `• *Preferred Language:* ${data.language}`,
       "",
       "*LOAN REQUIREMENT*",
@@ -489,6 +510,13 @@ document.addEventListener("DOMContentLoaded", () => {
       updateProgressBar();
     });
   });
+  clientLocationInput?.addEventListener("input", () => {
+    clearError();
+    if (clientLocationInput.value.trim()) validateSingleField(clientLocationInput);
+  });
+  clientLocationInput?.addEventListener("blur", () => {
+    if (clientLocationInput.value.trim()) validateSingleField(clientLocationInput);
+  });
 
   mobileInput?.addEventListener("input", () => {
     mobileInput.value = mobileInput.value.replace(/\D/g, "").slice(0, 10);
@@ -529,6 +557,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const requiredFields = [nameInput, mobileInput, emailInput, stateInput, cityInput, pinCodeInput, loanTypeInput];
+    if (getSelectedMode() === "Client Location") requiredFields.push(clientLocationInput);
     let firstBad = null;
     requiredFields.forEach(el => {
       const ok = validateSingleField(el);
@@ -563,6 +592,7 @@ document.addEventListener("DOMContentLoaded", () => {
       readableDate: formatReadableDate(dateInput.value),
       timeSlot: slotInput.value,
       mode,
+      clientLocation: clientLocationInput?.value.trim() || "",
       language,
       loanType: loanTypeInput.value,
       loanAmount: formatINR(numericAmount),
@@ -590,6 +620,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ["Time Slot", `${data.timeSlot} (IST)`],
         ["Preferred Language", data.language],
         ["Consultation Mode", data.office ? `${data.mode} — ${data.office}` : data.mode],
+        ...(data.mode === "Client Location" ? [["Meeting Address", data.clientLocation]] : []),
         ["Loan Type", data.loanType],
         ["Required Amount", data.loanAmount]
       ];
