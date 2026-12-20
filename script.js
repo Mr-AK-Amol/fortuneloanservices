@@ -537,7 +537,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const gstField=quickForm.querySelector(".qi-gst-field"), companyField=quickForm.querySelector(".qi-company-field"), employmentType=quickForm.elements.namedItem("employmentType");
     const pinInput=quickForm.elements.namedItem("pincode"), stateInput=quickForm.elements.namedItem("state"), cityInput=quickForm.elements.namedItem("city"), pinStatus=document.getElementById("qiPinStatus");
     const qrImage=document.getElementById("qiDynamicQr"), qrAmountText=document.getElementById("qiQrAmountText");
-    const feeForSelection=()=>1250;
+    const feeForSelection=()=>2500;
     const formatINR=value=>Number(value||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
     let validatedPromo=null, appliedPromo=null, lastPromoInputValue=null, promoVersion=0, promoTimer=null, promoController=null, pinTimer=null, pinController=null;
     const showPromoMessage=(message,kind="")=>{if(!promoCodeStatus)return;promoCodeStatus.textContent=message;promoCodeStatus.classList.toggle("is-error",kind==="error");promoCodeStatus.classList.toggle("is-success",kind==="success");};
@@ -567,8 +567,8 @@ document.addEventListener("DOMContentLoaded", () => {
       const waived=paymentReady&&payable===0&&!!appliedPromo;
       if(paymentStatusField)paymentStatusField.hidden=!paymentReady||waived;
       if(paymentStatusSelect){paymentStatusSelect.required=paymentReady&&!waived;if(waived)paymentStatusSelect.value="Waived by Promo Code";else if(!paymentReady||paymentStatusSelect.value==="Waived by Promo Code")paymentStatusSelect.value="";}
-      if(paymentConsentCopy)paymentConsentCopy.textContent="I have read and agree to these Terms & Conditions. The consultancy fee is ₹1,250 (inclusive of GST).";
-      const termsFinalAmount=document.getElementById("qiTermsFinalAmount");if(termsFinalAmount)termsFinalAmount.textContent="1,250";
+      if(paymentConsentCopy)paymentConsentCopy.textContent="I have read and agree to these Terms & Conditions. The standard consultancy fee is ₹2,500 (inclusive of GST).";
+      const termsFinalAmount=document.getElementById("qiTermsFinalAmount");if(termsFinalAmount)termsFinalAmount.textContent="2,500";
     };
     const refreshConditionalFields=()=>{
       const salaried=employmentType?.value==="Salaried";
@@ -610,7 +610,7 @@ document.addEventListener("DOMContentLoaded", () => {
           const dateValues=Object.fromEntries(dateParts.map(part=>[part.type,part.value]));
           const expectedCode=`FLS${dateValues.day}${dateValues.month}${dateValues.year}35`;
           verificationOk=code===expectedCode;
-          result=verificationOk?{success:true,valid:true,code,discountPercent:35,baseConsultancyFee:1250,discountAmount:437.50,finalConsultancyFee:812.50,paymentWaived:false}:{success:false,valid:false,message:"This promo code is invalid or expired. Please call our Founder & Director for today's code."};
+          result=verificationOk?{success:true,valid:true,code,discountPercent:35,baseConsultancyFee:2500,discountAmount:875,finalConsultancyFee:1625,paymentWaived:false}:{success:false,valid:false,message:"This promo code is invalid or expired. Please call our Founder & Director for today's code."};
         }else{
           const response=await fetch("/api/validate-promo",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({promoCode:code,promoChoice:mode}),signal:controller.signal});
           result=await response.json().catch(()=>({}));
@@ -619,7 +619,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if(version!==promoVersion||code!==promoCodeInput.value.trim().toUpperCase())return;
         if(!verificationOk){const msg=result.message||"Invalid promo code.";promoCodeInput.setCustomValidity(msg);showPromoMessage(msg,"error");syncPaymentUI();syncQuickInquiryForm();return;}
         promoCodeInput.setCustomValidity("");validatedPromo=result;appliedPromo=result;showPromoMessage(`${result.discountPercent}% OFF applied. Remaining amount: ₹${formatINR(result.finalConsultancyFee)}.`,"success");syncPaymentUI();syncQuickInquiryForm();
-        const modal=document.createElement("div");modal.className="qi-promo-success-modal";modal.innerHTML=`<div class="qi-promo-success-backdrop"></div><section class="qi-promo-success-card" role="dialog" aria-modal="true"><div class="qi-promo-success-icon">✓</div><h2>🎉 PROMO CODE APPLIED!</h2><p class="qi-promo-success-offer"><strong>${result.discountPercent}% OFF</strong></p><p class="qi-promo-success-copy">${"REGULAR FEE – ₹1,250"}<br>Base amount: ₹${feeForSelection().toLocaleString("en-IN")}<br>Discount: ${result.discountPercent}% (₹${formatINR(result.discountAmount)})<br><strong>Final payable amount: ₹${formatINR(result.finalConsultancyFee)}</strong>${Number(result.finalConsultancyFee)>0?"<br>Pay the remaining amount using the QR code.":"<br>QR payment is not required."}</p><button class="qi-promo-continue" type="button">CONTINUE</button></section>`;document.body.appendChild(modal);document.body.classList.add("qi-promo-open");modal.querySelector(".qi-promo-continue").addEventListener("click",()=>{modal.remove();document.body.classList.remove("qi-promo-open");promoCodeInput.focus();},{once:true});
+        const modal=document.createElement("div");modal.className="qi-promo-success-modal";modal.innerHTML=`<div class="qi-promo-success-backdrop"></div><section class="qi-promo-success-card" role="dialog" aria-modal="true"><div class="qi-promo-success-icon">✓</div><h2>🎉 PROMO CODE APPLIED!</h2><p class="qi-promo-success-offer"><strong>${result.discountPercent}% OFF</strong></p><p class="qi-promo-success-copy">${"REGULAR FEE – ₹2,500"}<br>Base amount: ₹${feeForSelection().toLocaleString("en-IN")}<br>Discount: ${result.discountPercent}% (₹${formatINR(result.discountAmount)})<br><strong>Final payable amount: ₹${formatINR(result.finalConsultancyFee)}</strong>${Number(result.finalConsultancyFee)>0?"<br>Pay the remaining amount using the QR code.":"<br>QR payment is not required."}</p><button class="qi-promo-continue" type="button">CONTINUE</button></section>`;document.body.appendChild(modal);document.body.classList.add("qi-promo-open");modal.querySelector(".qi-promo-continue").addEventListener("click",()=>{modal.remove();document.body.classList.remove("qi-promo-open");promoCodeInput.focus();},{once:true});
       }catch(error){if(error.name==="AbortError")return;const msg="Promo code could not be verified. Please try again.";promoCodeInput.setCustomValidity(msg);showPromoMessage(msg,"error");syncPaymentUI();syncQuickInquiryForm();}},350);
     };
     function syncQuickInquiryForm(){
@@ -1190,7 +1190,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Unified successful-submission flow for the four customer forms.
   // Capture phase prevents the legacy per-form handlers from submitting twice.
   const unifiedForms = {
-    quickInquiryForm: { code: "QI", label: "Quick Loan Inquiry", button: "Submit Loan Inquiry ↗" },
+    quickInquiryForm: { code: "QI", label: "Submit Your Loan Application", button: "Submit Loan Application ↗" },
     partnerForm: { code: "PR", label: "Partner Registration", button: "Register as Loan Partner ↗" },
     referForm: { code: "RE", label: "Refer and Earn", button: "Send Referral on WhatsApp ↗" },
     inquiryForm: { code: "LA", label: "Loan Application", button: "Submit Inquiry ↗" }
@@ -1291,13 +1291,13 @@ document.addEventListener("DOMContentLoaded", () => {
       const read = name => String(form.elements.namedItem(name)?.value || "").trim();
       const isSalaried = read("employmentType") === "Salaried";
       const promoChoice = read("promoCodeInterest") || "No";
-      const baseFee = Number(form.dataset.baseConsultancyFee || 1250);
+      const baseFee = Number(form.dataset.baseConsultancyFee || 2500);
       const discountPercent = Number(form.dataset.discountPercent || 0);
       const discountAmount = Number(form.dataset.discountAmount || 0);
       const finalFee = Number(form.dataset.finalConsultancyFee || baseFee);
       const quickFields = [
         ["Name", read("fullName")], ["Mobile", read("mobile")], ["PIN Code", read("pincode")],
-        ["State", read("state")], ["City / District", read("city")], ["Residential Address", read("residentialAddress")],
+        ["State", read("state")], ["City / District", read("city")], ["Current Residential Address", read("residentialAddress")],
         ["Loan Type", read("loanType")], ["Required Loan Amount", formatRequiredLoanAmount(read("loanAmount"))],
         ["Email ID", read("email")], ["PAN No.", read("panNo").toUpperCase()], ["Employment Type", read("employmentType")],
         ["CIBIL Issue?", read("cibilIssue")], ["GST Registered?", isSalaried ? "Not applicable - Salaried" : read("gstRegistered")],

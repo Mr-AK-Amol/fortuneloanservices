@@ -43,7 +43,7 @@ module.exports = async function handler(req, res) {
       payload["PAN No."]=pan;
       const promoChoice=String(payload["Do You Have a Promo Code"]||"No").trim().toLowerCase();
       if(!["yes","no"].includes(promoChoice)) return res.status(400).json({success:false,message:"Select YES or NO for the promo option."});
-      const baseFee=1250;
+      const baseFee=2500;
       const stateEmployee=getAssignedEmployee(payload["State"]);
       if(!stateEmployee||stateEmployee==="Not assigned") return res.status(400).json({success:false,message:"No employee is mapped to the submitted state. Verify the PIN code and state."});
       const rawCode=String(payload["Promo Code"]||"").trim().toUpperCase();

@@ -13,6 +13,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const nameInput = document.getElementById("aptName");
   const mobileInput = document.getElementById("aptMobile");
   const emailInput = document.getElementById("aptEmail");
+  const stateInput = document.getElementById("aptState");
+  const cityInput = document.getElementById("aptCity");
+  const pinCodeInput = document.getElementById("aptPinCode");
   const loanTypeInput = document.getElementById("aptLoanType");
   const amountInput = document.getElementById("aptAmount");
   const employmentInput = document.getElementById("aptEmployment");
@@ -48,37 +51,26 @@ document.addEventListener("DOMContentLoaded", () => {
   const confCalendarBtn = document.getElementById("confCalendarBtn");
   const confNewBtn = document.getElementById("confNewBooking");
 
+  const padTime = minutes => {
+    const hh = Math.floor(minutes / 60);
+    const mm = minutes % 60;
+    const hour12 = hh % 12 || 12;
+    return `${String(hour12).padStart(2, "0")}:${String(mm).padStart(2, "0")} ${hh >= 12 ? "PM" : "AM"}`;
+  };
+  const TIME_SLOTS = [];
+  for (let minutes = 10 * 60; minutes < 22 * 60; minutes += 30) {
+    const start = padTime(minutes);
+    const end = padTime(minutes + 30);
+    TIME_SLOTS.push({
+      value: `${start} - ${end}`,
+      display: `${start.replace(/^0/, "")} – ${end.replace(/^0/, "")}`,
+      start24: `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`
+    });
+  }
   const TIME_GROUPS = [
-    {
-      label: "Morning",
-      icon: "☀️",
-      slots: [
-        { value: "10:00 AM - 10:30 AM", display: "10:00 – 10:30 AM", start24: "10:00" },
-        { value: "10:30 AM - 11:00 AM", display: "10:30 – 11:00 AM", start24: "10:30" },
-        { value: "11:00 AM - 11:30 AM", display: "11:00 – 11:30 AM", start24: "11:00" },
-        { value: "11:30 AM - 12:00 PM", display: "11:30 – 12:00 PM", start24: "11:30" }
-      ]
-    },
-    {
-      label: "Afternoon",
-      icon: "🌤️",
-      slots: [
-        { value: "12:00 PM - 12:30 PM", display: "12:00 – 12:30 PM", start24: "12:00" },
-        { value: "02:00 PM - 02:30 PM", display: "02:00 – 02:30 PM", start24: "14:00" },
-        { value: "02:30 PM - 03:00 PM", display: "02:30 – 03:00 PM", start24: "14:30" },
-        { value: "03:30 PM - 04:00 PM", display: "03:30 – 04:00 PM", start24: "15:30" }
-      ]
-    },
-    {
-      label: "Evening",
-      icon: "🌆",
-      slots: [
-        { value: "04:00 PM - 04:30 PM", display: "04:00 – 04:30 PM", start24: "16:00" },
-        { value: "05:00 PM - 05:30 PM", display: "05:00 – 05:30 PM", start24: "17:00" },
-        { value: "05:30 PM - 06:00 PM", display: "05:30 – 06:00 PM", start24: "17:30" },
-        { value: "06:30 PM - 07:00 PM", display: "06:30 – 07:00 PM", start24: "18:30" }
-      ]
-    }
+    { label: "Morning", icon: "☀️", slots: TIME_SLOTS.filter(s => Number(s.start24.slice(0, 2)) < 12) },
+    { label: "Afternoon", icon: "🌤️", slots: TIME_SLOTS.filter(s => { const h = Number(s.start24.slice(0, 2)); return h >= 12 && h < 17; }) },
+    { label: "Evening", icon: "🌆", slots: TIME_SLOTS.filter(s => Number(s.start24.slice(0, 2)) >= 17) }
   ];
 
   const ALL_SLOTS = TIME_GROUPS.flatMap(g => g.slots);
@@ -125,11 +117,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   };
 
-  const isSunday = isoDate => {
-    if (!isoDate) return false;
-    const [y, m, d] = isoDate.split("-").map(Number);
-    return new Date(Date.UTC(y, m - 1, d)).getUTCDay() === 0;
-  };
+  const isSunday = () => false;
 
   const formatINR = value => {
     const num = Number(value);
@@ -139,7 +127,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const pickDefaultDate = () => {
     let defaultDate = todayIST;
-    if (getCurrentMinutesIST() >= 18 * 60 || isSunday(defaultDate)) {
+    if (getCurrentMinutesIST() >= 22 * 60) {
       defaultDate = addDays(defaultDate, 1);
     }
     if (isSunday(defaultDate)) defaultDate = addDays(defaultDate, 1);
@@ -236,6 +224,22 @@ document.addEventListener("DOMContentLoaded", () => {
       setFieldState(el, "valid");
       return true;
     }
+    if (el === stateInput || el === cityInput) {
+      if (val.length < 2) {
+        setFieldState(el, "invalid", "Please enter a valid state or city.");
+        return false;
+      }
+      setFieldState(el, "valid");
+      return true;
+    }
+    if (el === pinCodeInput) {
+      if (!/^[0-9]{6}$/.test(val)) {
+        setFieldState(el, "invalid", "Please enter a valid 6-digit PIN code.");
+        return false;
+      }
+      setFieldState(el, "valid");
+      return true;
+    }
     if (el === loanTypeInput) {
       if (!val) { setFieldState(el, "invalid", "Please choose the loan type you need."); return false; }
       setFieldState(el, "valid");
@@ -267,6 +271,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const contactDone = !!nameInput?.value.trim()
       && /^[6-9]\d{9}$/.test((mobileInput?.value || "").replace(/\D/g, ""))
       && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((emailInput?.value || "").trim())
+      && (stateInput?.value || "").trim().length >= 2
+      && (cityInput?.value || "").trim().length >= 2
+      && /^[0-9]{6}$/.test(pinCodeInput?.value || "")
 ;
     const loanDone = !!loanTypeInput?.value && Number(amountInput?.value || 0) >= MIN_LOAN_AMOUNT;
 
@@ -298,14 +305,6 @@ document.addEventListener("DOMContentLoaded", () => {
     select.setAttribute("aria-label", "Choose a 30-minute appointment time slot");
     select.required = true;
     select.innerHTML = '<option value="">Select an available time slot</option>';
-
-    if (isSunday(selectedDate)) {
-      select.disabled = true;
-      select.options[0].textContent = "Sunday is closed — choose another date";
-      slotContainer.appendChild(select);
-      updateProgressBar();
-      return;
-    }
 
     ALL_SLOTS.forEach(slot => {
       const [hh, mm] = slot.start24.split(":").map(Number);
@@ -414,6 +413,9 @@ document.addEventListener("DOMContentLoaded", () => {
       `*Client Name:* ${data.name}`,
       `*Mobile:* +91 ${data.mobile}`,
       `*Email:* ${data.email}`,
+      `*State:* ${data.state}`,
+      `*City:* ${data.city}`,
+      `*PIN Code:* ${data.pinCode}`,
       "",
       "*APPOINTMENT DETAILS*",
       `• *Date:* ${data.readableDate}`,
@@ -437,11 +439,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Event bindings
   dateInput?.addEventListener("change", () => {
-    if (isSunday(dateInput.value)) {
-      showError("Appointments are available Monday to Saturday. Please choose another date.");
-    } else {
-      clearError();
-    }
+    clearError();
     renderTimeSlots();
     updateSummary();
   });
@@ -477,7 +475,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (charCount) charCount.textContent = `${notesInput.value.length} / 400`;
   });
 
-  [nameInput, emailInput, loanTypeInput].forEach(el => {
+  [nameInput, emailInput, loanTypeInput, stateInput, cityInput, pinCodeInput].forEach(el => {
     el?.addEventListener("blur", () => validateSingleField(el));
     el?.addEventListener("input", () => {
       clearError();
@@ -509,8 +507,8 @@ document.addEventListener("DOMContentLoaded", () => {
     event.preventDefault();
     clearError();
 
-    if (!dateInput?.value || isSunday(dateInput.value)) {
-      showError("Please choose a valid appointment date (Monday to Saturday).");
+    if (!dateInput?.value) {
+      showError("Please choose a valid appointment date (Monday to Sunday).");
       dateInput?.focus();
       return;
     }
@@ -530,7 +528,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const requiredFields = [nameInput, mobileInput, emailInput, loanTypeInput];
+    const requiredFields = [nameInput, mobileInput, emailInput, stateInput, cityInput, pinCodeInput, loanTypeInput];
     let firstBad = null;
     requiredFields.forEach(el => {
       const ok = validateSingleField(el);
@@ -558,6 +556,9 @@ document.addEventListener("DOMContentLoaded", () => {
       name: nameInput.value.trim(),
       mobile: mobileDigits,
       email: emailInput.value.trim(),
+      state: stateInput?.value.trim() || "",
+      city: cityInput?.value.trim() || "",
+      pinCode: pinCodeInput?.value.trim() || "",
       rawDate: dateInput.value,
       readableDate: formatReadableDate(dateInput.value),
       timeSlot: slotInput.value,
@@ -582,6 +583,9 @@ document.addEventListener("DOMContentLoaded", () => {
         ["Client Name", data.name],
         ["Mobile", `+91 ${data.mobile}`],
         ["Email", data.email],
+        ["State", data.state],
+        ["City", data.city],
+        ["PIN Code", data.pinCode],
         ["Date", data.readableDate],
         ["Time Slot", `${data.timeSlot} (IST)`],
         ["Preferred Language", data.language],

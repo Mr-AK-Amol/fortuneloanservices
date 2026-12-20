@@ -59,14 +59,14 @@
       <div class="apt-hero-orb apt-orb-gold" aria-hidden="true"></div>
       <div class="apt-hero-orb apt-orb-blue" aria-hidden="true"></div>
       <div class="container apt-hero-inner">
-        <div class="apt-hero-badge"><span class="pulse-dot"></span> FREE 30-MINUTE CONSULTATION · MIN ₹50 LAKH</div>
-        <h1>Book Your Personal <span>Loan Appointment</span></h1>
-        <p>Select a convenient date, time slot, and meeting mode. Speak directly with Fortune Loan Services for high-value loan requirements of ₹50 Lakh &amp; above.</p>
+        <div class="apt-hero-badge"><span class="pulse-dot"></span> FREE 30-MINUTE CONSULTATION · MINIMUM ₹50 LAKH</div>
+        <h1>Book Your <span>Financial Loan Appointment</span></h1>
+        <p>Select a convenient date, time slot, and meeting mode. Speak directly with a Fortune Loan Services expert for high-value loan requirements of ₹50 lakh and above.</p>
         <div class="apt-trust-pills">
           <span><strong>✓</strong> Free Booking (₹0)</span>
           <span><strong>₹</strong> Min. Loan: ₹50 Lakh</span>
           <span><strong>💬</strong> Sent Directly on WhatsApp</span>
-          <span><strong>🗓</strong> Mon–Sat · 10 AM – 7 PM IST</span>
+          <span><strong>🗓</strong> Monday to Sunday · 10 AM – 10 PM IST</span>
         </div>
       </div>
     </section>
@@ -85,7 +85,7 @@
                 </div>
                 <span class="apt-duration-chip">₹ Min. Loan: ₹50 Lakh</span>
               </div>
-              <p>Choose a convenient consultation, select your preferred time, and share a few details. Our team will help you with the next steps. <strong>Eligibility:</strong> Appointments are for loan requirements of <strong>₹50,00,000 (₹50 Lakh) and above</strong>.</p>
+              <p>Choose a convenient consultation, select your preferred time, and share a few details. Our expert will help you. <strong>Meeting eligibility:</strong> Appointments are for loan requirements of <strong>₹50,00,000 (₹50 lakh) and above</strong>.</p>
 
               <ol class="apt-progress-bar" aria-label="Booking progress steps">
                 <li class="is-active" data-progress-step="1">
@@ -189,6 +189,7 @@
                         <option value="" selected disabled>Select Language</option>
                         <option value="English">English</option>
                         <option value="Hindi">Hindi (हिंदी)</option>
+                        <option value="Marathi">Marathi (मराठी)</option>
                       </select>
                     </div>
                   </div>
@@ -255,6 +256,30 @@
                     <small class="apt-field-msg" data-msg-for="aptEmail" aria-live="polite"></small>
                   </div>
 
+                  <div class="apt-field">
+                    <label for="aptState"><span>State</span><span class="apt-badge-req">Required</span></label>
+                    <div class="apt-input-shell">
+                      <input type="text" id="aptState" name="state" required autocomplete="address-level1" placeholder="Enter state"/>
+                    </div>
+                    <small class="apt-field-msg" data-msg-for="aptState" aria-live="polite"></small>
+                  </div>
+
+                  <div class="apt-field">
+                    <label for="aptCity"><span>City</span><span class="apt-badge-req">Required</span></label>
+                    <div class="apt-input-shell">
+                      <input type="text" id="aptCity" name="city" required autocomplete="address-level2" placeholder="Enter city"/>
+                    </div>
+                    <small class="apt-field-msg" data-msg-for="aptCity" aria-live="polite"></small>
+                  </div>
+
+                  <div class="apt-field apt-span-2">
+                    <label for="aptPinCode"><span>PIN Code</span><span class="apt-badge-req">Required</span></label>
+                    <div class="apt-input-shell">
+                      <input type="tel" id="aptPinCode" name="pinCode" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required autocomplete="postal-code" placeholder="6-digit PIN code"/>
+                    </div>
+                    <small class="apt-field-msg" data-msg-for="aptPinCode" aria-live="polite"></small>
+                  </div>
+
                 </div>
               </section>
 
@@ -280,21 +305,30 @@
                       </span>
                       <select id="aptLoanType" name="loanType" required>
                         <option value="">Select loan type</option>
-                        <option value="Home Loan">Home Loan</option>
-                        <option value="Balance Transfer">Balance Transfer</option>
-                        <option value="Top-Up Home Loan">Top-Up Home Loan</option>
-                        <option value="Loan Against Property">Loan Against Property</option>
-                        <option value="Mortgage Loan">Mortgage Loan</option>
-                        <option value="Personal Loan (Salaried)">Personal Loan (Salaried)</option>
-                        <option value="Business Loan">Business Loan</option>
-                        <option value="Working Capital / CC / OD">Working Capital / CC / OD</option>
-                        <option value="MSME Loan">MSME Loan</option>
-                        <option value="Machinery / Equipment Loan">Machinery / Equipment Loan</option>
-                        <option value="Vehicle / Commercial Vehicle Loan">Vehicle / Commercial Vehicle Loan</option>
-                        <option value="Project Finance / Construction Loan">Project Finance / Construction Loan</option>
-                        <option value="Doctor / Professional Loan">Doctor / Professional Loan</option>
-                        <option value="Poor CIBIL / EMI Restructuring">Poor CIBIL / EMI Restructuring</option>
-                        <option value="General Loan Consultation">General Loan Consultation</option>
+                        <option value="Home Loan">🏠 Home Loan</option>
+                        <option value="Balance Transfer">🔄 Balance Transfer</option>
+                        <option value="Top-Up Home Loan">⬆️ Top-Up Home Loan</option>
+                        <option value="Mortgage Loan">🏘️ Mortgage Loan</option>
+                        <option value="Salaried Personal Loan">👔 Salaried Personal Loan</option>
+                        <option value="Business Loan">🏢 Business Loan</option>
+                        <option value="Working Capital Loan">📈 Working Capital Loan</option>
+                        <option value="MSME Loan">🏭 MSME Loan</option>
+                        <option value="Vehicle &amp; Car Loan">🚗 Vehicle &amp; Car Loan</option>
+                        <option value="Commercial Vehicle Loan">🚚 Commercial Vehicle Loan</option>
+                        <option value="Project Finance">🏗️ Project Finance</option>
+                        <option value="Industrial Property Loan">🏬 Industrial Property Loan</option>
+                        <option value="Loan Against Property">🏘️ Loan Against Property</option>
+                        <option value="Machinery Loan">⚙️ Machinery Loan</option>
+                        <option value="Equipment Finance">🛠️ Equipment Finance</option>
+                        <option value="Startup Loan">🚀 Startup Loan</option>
+                        <option value="Agriculture Loan">🌾 Agriculture Loan</option>
+                        <option value="Solar Loan">☀️ Solar Loan</option>
+                        <option value="Doctor Loan">👨‍⚕️ Doctor Loan</option>
+                        <option value="Professional Loan">💼 Professional Loan</option>
+                        <option value="Construction Loan">🏗️ Construction Loan</option>
+                        <option value="Equity Funding">🤝 Equity Funding</option>
+                        <option value="CC / OD Loan">💼 CC / OD Loan</option>
+                        <option value="Private Funding">💰 Private Funding</option>
                       </select>
                     </div>
                     <small class="apt-field-msg" data-msg-for="aptLoanType" aria-live="polite"></small>
@@ -312,7 +346,7 @@
                       <select id="aptEmployment" name="employmentType">
                         <option value="Salaried">Salaried</option>
                         <option value="Business Owner">Business Owner</option>
-                        <option value="Self-Employed Professional">Self-Employed Professional</option>
+                        <option value="Self-Employed">Self-Employed</option>
                         <option value="Other">Other</option>
                       </select>
                     </div>
@@ -333,7 +367,7 @@
                       <button type="button" class="apt-amt-chip" data-amount="7500000">₹75 Lakh</button>
                       <button type="button" class="apt-amt-chip" data-amount="10000000">₹1 Crore</button>
                       <button type="button" class="apt-amt-chip" data-amount="20000000">₹2 Crore</button>
-                      <button type="button" class="apt-amt-chip" data-amount="50000000">₹5 Crore</button>
+                      <button type="button" class="apt-amt-chip" data-amount="50000000">₹5 Crore Plus</button>
                     </div>
                   </div>
 
