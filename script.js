@@ -605,6 +605,34 @@ document.addEventListener("DOMContentLoaded", () => {
         const modal=document.createElement("div");modal.className="qi-promo-success-modal";modal.innerHTML=`<div class="qi-promo-success-backdrop"></div><section class="qi-promo-success-card" role="dialog" aria-modal="true"><div class="qi-promo-success-icon">✓</div><h2>🎉 PROMO CODE APPLIED!</h2><p class="qi-promo-success-offer"><strong>${result.discountPercent}% OFF</strong></p><p class="qi-promo-success-copy">${mode==="Yes"?"YES – ₹650 BASE":"AAMIN KHAN – ₹1,250 BASE"}<br>Base amount: ₹${feeForSelection().toLocaleString("en-IN")}<br>Discount: ${result.discountPercent}% (₹${Number(result.discountAmount).toLocaleString("en-IN")})<br><strong>Final payable amount: ₹${Number(result.finalConsultancyFee).toLocaleString("en-IN")}</strong>${Number(result.finalConsultancyFee)>0?"<br>Pay the remaining amount using the QR code.":"<br>QR payment is not required."}</p><button class="qi-promo-continue" type="button">CONTINUE</button></section>`;document.body.appendChild(modal);document.body.classList.add("qi-promo-open");modal.querySelector(".qi-promo-continue").addEventListener("click",()=>{modal.remove();document.body.classList.remove("qi-promo-open");promoCodeInput.focus();},{once:true});
       }catch(error){if(error.name==="AbortError")return;const msg="Promo code could not be verified. Please try again.";promoCodeInput.setCustomValidity(msg);showPromoMessage(msg,"error");syncPaymentUI();syncQuickInquiryForm();}},350);
     };
+    const openDailyPromoModal=()=>{
+      if(document.querySelector(".qi-daily-promo-modal"))return;
+      const modal=document.createElement("div");
+      modal.className="qi-promo-success-modal qi-daily-promo-modal";
+      modal.innerHTML=`
+        <div class="qi-promo-success-backdrop"></div>
+        <section class="qi-promo-success-card qi-daily-promo-card" role="dialog" aria-modal="true" aria-labelledby="qiDailyPromoTitle">
+          <button type="button" class="qi-daily-promo-exit" id="qiDailyPromoClose" aria-label="Close promo information">EXIT <span aria-hidden="true">×</span></button>
+          <div class="qi-daily-promo-mark"><img src="assets/fortune-logo.svg" alt=""/></div>
+          <p class="qi-daily-promo-kicker">FORTUNE LOAN SERVICES</p>
+          <h2 id="qiDailyPromoTitle">Get Your Promo Code</h2>
+          <p class="qi-daily-promo-tag"><span aria-hidden="true">✦</span> A PERSONAL OFFER, SHARED DIRECTLY</p>
+          <p class="qi-daily-promo-message">To receive your exclusive promo code, please call the number below. <strong>Aamin Khan, Founder &amp; Director</strong>, will personally speak with you and share today's code.</p>
+          <div class="qi-daily-promo-contact"><span>Speak directly with</span><strong>Aamin Khan</strong><small>Founder &amp; Director · Fortune Loan Services</small></div>
+          <ol class="qi-daily-promo-steps" aria-label="How to get your promo code">
+            <li><span>01</span><strong>Call our team</strong></li>
+            <li><span>02</span><strong>Get your code</strong></li>
+            <li><span>03</span><strong>Apply it here</strong></li>
+          </ol>
+          <a class="qi-promo-continue qi-daily-promo-call" href="tel:9028346900"><span aria-hidden="true">☎</span> CALL NOW <b>9028346900</b></a>
+          <p class="qi-daily-promo-footnote">After speaking with our Founder &amp; Director, enter the code in the Promo Code field in the form.</p>
+        </section>`;
+      document.body.appendChild(modal);
+      document.body.classList.add("qi-promo-open");
+      const close=()=>{modal.remove();document.body.classList.remove("qi-promo-open");};
+      modal.querySelector("#qiDailyPromoClose").addEventListener("click",close);
+      modal.querySelector(".qi-promo-success-backdrop").addEventListener("click",close);
+    };
     function syncQuickInquiryForm(){
       const agreed=!!paymentConsent?.checked, waived=!!appliedPromo&&Number(appliedPromo.finalConsultancyFee)===0;
       const paymentOk=waived?paymentStatusSelect?.value==="Waived by Promo Code":paymentStatusSelect?.value==="Paid";
@@ -614,7 +642,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if(finalSubmitButton)finalSubmitButton.disabled=!agreed||!paymentOk||!promoReady||!valid||submitting;
       if(paymentStatus){paymentStatus.textContent=!agreed?"Agree to the Terms & Conditions to enable submission.":!paymentOk?(waived?"Your full fee is waived.":"Select Paid after completing payment to enable submission."):!promoReady?"Verify your promo code before submitting.":!valid?"Complete all required fields and verify any promo code.":waived?"100% discount applied. No payment is due.":"Payment marked as Paid; it remains subject to manual verification.";}
     }
-    promoInterest?.addEventListener("change",()=>{promoCodeInput.value="";if(paymentStatusSelect)paymentStatusSelect.value="";promoCodeInput.setCustomValidity("");lastPromoInputValue=null;refreshPromoCode();});promoCodeInput?.addEventListener("input",()=>{promoCodeInput.value=promoCodeInput.value.toUpperCase();refreshPromoCode();});
+    promoInterest?.addEventListener("change",()=>{promoCodeInput.value="";if(paymentStatusSelect)paymentStatusSelect.value="";promoCodeInput.setCustomValidity("");lastPromoInputValue=null;refreshPromoCode();if(promoInterest.value==="Yes")openDailyPromoModal();});promoCodeInput?.addEventListener("input",()=>{promoCodeInput.value=promoCodeInput.value.toUpperCase();refreshPromoCode();});
     paymentConsent?.addEventListener("change",syncQuickInquiryForm);paymentStatusSelect?.addEventListener("change",syncQuickInquiryForm);
     quickForm.addEventListener("input",syncQuickInquiryForm);quickForm.addEventListener("change",syncQuickInquiryForm);
     quickForm.addEventListener("reset",()=>window.setTimeout(()=>{validatedPromo=appliedPromo=null;lastPromoInputValue=null;showPromoMessage("");refreshConditionalFields();refreshPromoCode();syncQuickInquiryForm();},0));

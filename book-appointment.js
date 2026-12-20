@@ -1,0 +1,659 @@
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.getElementById("appointmentForm");
+  if (!form) return;
+
+  const whatsappNumber = "919028346900";
+  const MIN_LOAN_AMOUNT = 5000000; // ₹50 Lakh minimum
+
+  const dateInput = document.getElementById("aptDate");
+  const slotContainer = document.getElementById("aptTimeSlots");
+  const slotInput = document.getElementById("aptTimeSlot");
+  const modeCards = document.querySelectorAll('input[name="consultationMode"]');
+  const languageSelect = document.getElementById("aptPreferredLanguage");
+  const nameInput = document.getElementById("aptName");
+  const mobileInput = document.getElementById("aptMobile");
+  const emailInput = document.getElementById("aptEmail");
+  const loanTypeInput = document.getElementById("aptLoanType");
+  const amountInput = document.getElementById("aptAmount");
+  const employmentInput = document.getElementById("aptEmployment");
+  const notesInput = document.getElementById("aptNotes");
+  const charCount = document.getElementById("aptCharCount");
+  const consentInput = document.getElementById("aptConsent");
+  const formError = document.getElementById("aptFormError");
+  const formCard = document.getElementById("aptFormCard");
+  const confirmationCard = document.getElementById("aptConfirmationCard");
+  const amountChips = document.querySelectorAll(".apt-amt-chip");
+  const progressItems = document.querySelectorAll("[data-progress-step]");
+
+  // Minimum loan popup modal elements
+  const minLoanModal = document.getElementById("aptMinLoanModal");
+  const minLoanCopy = document.getElementById("aptMinModalCopy");
+  const minSet50Btn = document.getElementById("aptMinSet50Btn");
+  const minCloseTriggers = document.querySelectorAll("[data-close-min-modal]");
+
+  // Live summary panel elements
+  const sumMode = document.getElementById("sumMode");
+  const sumDate = document.getElementById("sumDate");
+  const sumTime = document.getElementById("sumTime");
+  const sumLanguage = document.getElementById("sumLanguage");
+  const sumLoan = document.getElementById("sumLoan");
+  const sumAmount = document.getElementById("sumAmount");
+
+  // Confirmation elements
+  const confId = document.getElementById("confBookingId");
+  const confGrid = document.getElementById("confDetailsGrid");
+  const confWhatsappBtn = document.getElementById("confWhatsappBtn");
+  const confWhatsappNote = document.getElementById("confWhatsappNote");
+  const confCopyBtn = document.getElementById("confCopyBtn");
+  const confCalendarBtn = document.getElementById("confCalendarBtn");
+  const confNewBtn = document.getElementById("confNewBooking");
+
+  const TIME_GROUPS = [
+    {
+      label: "Morning",
+      icon: "☀️",
+      slots: [
+        { value: "10:00 AM - 10:30 AM", display: "10:00 – 10:30 AM", start24: "10:00" },
+        { value: "10:30 AM - 11:00 AM", display: "10:30 – 11:00 AM", start24: "10:30" },
+        { value: "11:00 AM - 11:30 AM", display: "11:00 – 11:30 AM", start24: "11:00" },
+        { value: "11:30 AM - 12:00 PM", display: "11:30 – 12:00 PM", start24: "11:30" }
+      ]
+    },
+    {
+      label: "Afternoon",
+      icon: "🌤️",
+      slots: [
+        { value: "12:00 PM - 12:30 PM", display: "12:00 – 12:30 PM", start24: "12:00" },
+        { value: "02:00 PM - 02:30 PM", display: "02:00 – 02:30 PM", start24: "14:00" },
+        { value: "02:30 PM - 03:00 PM", display: "02:30 – 03:00 PM", start24: "14:30" },
+        { value: "03:30 PM - 04:00 PM", display: "03:30 – 04:00 PM", start24: "15:30" }
+      ]
+    },
+    {
+      label: "Evening",
+      icon: "🌆",
+      slots: [
+        { value: "04:00 PM - 04:30 PM", display: "04:00 – 04:30 PM", start24: "16:00" },
+        { value: "05:00 PM - 05:30 PM", display: "05:00 – 05:30 PM", start24: "17:00" },
+        { value: "05:30 PM - 06:00 PM", display: "05:30 – 06:00 PM", start24: "17:30" },
+        { value: "06:30 PM - 07:00 PM", display: "06:30 – 07:00 PM", start24: "18:30" }
+      ]
+    }
+  ];
+
+  const ALL_SLOTS = TIME_GROUPS.flatMap(g => g.slots);
+
+  // Format date in IST (YYYY-MM-DD)
+  const getTodayIST = () => {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Kolkata",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).formatToParts(new Date());
+    const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
+    return `${map.year}-${map.month}-${map.day}`;
+  };
+
+  const getCurrentMinutesIST = () => {
+    const parts = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Kolkata",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false
+    }).formatToParts(new Date());
+    const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
+    return Number(map.hour) * 60 + Number(map.minute);
+  };
+
+  const addDays = (isoDate, days) => {
+    const [y, m, d] = isoDate.split("-").map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d + days));
+    return dt.toISOString().slice(0, 10);
+  };
+
+  const formatReadableDate = isoDate => {
+    if (!isoDate) return "Select a date";
+    const [y, m, d] = isoDate.split("-").map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    return dt.toLocaleDateString("en-IN", {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC"
+    });
+  };
+
+  const isSunday = isoDate => {
+    if (!isoDate) return false;
+    const [y, m, d] = isoDate.split("-").map(Number);
+    return new Date(Date.UTC(y, m - 1, d)).getUTCDay() === 0;
+  };
+
+  const formatINR = value => {
+    const num = Number(value);
+    if (!value || Number.isNaN(num) || num <= 0) return "Min ₹50 Lakh";
+    return "₹" + num.toLocaleString("en-IN");
+  };
+
+  const pickDefaultDate = () => {
+    let defaultDate = todayIST;
+    if (getCurrentMinutesIST() >= 18 * 60 || isSunday(defaultDate)) {
+      defaultDate = addDays(defaultDate, 1);
+    }
+    if (isSunday(defaultDate)) defaultDate = addDays(defaultDate, 1);
+    return defaultDate;
+  };
+
+  const todayIST = getTodayIST();
+  const maxDateIST = addDays(todayIST, 60);
+  if (dateInput) {
+    dateInput.min = todayIST;
+    dateInput.max = maxDateIST;
+    dateInput.value = pickDefaultDate();
+  }
+
+  // Minimum loan popup modal controls
+  const openMinLoanModal = enteredValue => {
+    if (!minLoanModal) return;
+    if (minLoanCopy) {
+      if (enteredValue && Number(enteredValue) > 0) {
+        minLoanCopy.innerHTML = `You entered <strong>${formatINR(enteredValue)}</strong>. Appointments can only be booked for loan requirements of <strong>₹50,00,000 (₹50 Lakh) or above</strong>.`;
+      } else {
+        minLoanCopy.innerHTML = `Please enter a required loan amount of <strong>₹50,00,000 (₹50 Lakh) or above</strong> to book an appointment.`;
+      }
+    }
+    minLoanModal.hidden = false;
+    document.body.classList.add("modal-open");
+    minSet50Btn?.focus();
+  };
+
+  const closeMinLoanModal = (focusAmount = true) => {
+    if (!minLoanModal) return;
+    minLoanModal.hidden = true;
+    document.body.classList.remove("modal-open");
+    if (focusAmount) {
+      amountInput?.focus();
+      amountInput?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  };
+
+  minCloseTriggers.forEach(el => el.addEventListener("click", () => closeMinLoanModal(true)));
+  minSet50Btn?.addEventListener("click", () => {
+    if (amountInput) {
+      amountInput.value = String(MIN_LOAN_AMOUNT);
+      validateSingleField(amountInput);
+      clearError();
+      updateSummary();
+    }
+    closeMinLoanModal(false);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && minLoanModal && !minLoanModal.hidden) {
+      closeMinLoanModal(true);
+    }
+  });
+
+  // Inline field validation helpers
+  const setFieldState = (el, state, message = "") => {
+    if (!el) return;
+    const shell = el.closest(".apt-input-shell");
+    const msgEl = document.querySelector(`[data-msg-for="${el.id}"]`);
+    if (shell) {
+      shell.classList.toggle("is-valid", state === "valid");
+      shell.classList.toggle("is-invalid", state === "invalid");
+    }
+    if (msgEl) {
+      msgEl.textContent = message;
+      msgEl.className = "apt-field-msg" + (state === "invalid" ? " is-error" : state === "valid" ? " is-success" : "");
+    }
+  };
+
+  const validateSingleField = el => {
+    if (!el) return true;
+    const val = el.value.trim();
+    if (el === nameInput) {
+      if (!val) { setFieldState(el, "invalid", "Please enter your full name."); return false; }
+      if (val.length < 2) { setFieldState(el, "invalid", "Name must be at least 2 characters."); return false; }
+      setFieldState(el, "valid");
+      return true;
+    }
+    if (el === mobileInput) {
+      const digits = val.replace(/\D/g, "");
+      if (!/^[6-9]\d{9}$/.test(digits)) {
+        setFieldState(el, "invalid", "Enter a valid 10-digit Indian mobile number starting with 6–9.");
+        return false;
+      }
+      setFieldState(el, "valid", "Looks good ✓");
+      return true;
+    }
+    if (el === emailInput) {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+        setFieldState(el, "invalid", "Please enter a valid email address.");
+        return false;
+      }
+      setFieldState(el, "valid");
+      return true;
+    }
+    if (el === loanTypeInput) {
+      if (!val) { setFieldState(el, "invalid", "Please choose the loan type you need."); return false; }
+      setFieldState(el, "valid");
+      return true;
+    }
+    if (el === amountInput) {
+      const num = Number(val);
+      if (!val || Number.isNaN(num) || num < MIN_LOAN_AMOUNT) {
+        setFieldState(el, "invalid", "Minimum loan amount is ₹50,00,000 (₹50 Lakh). Below this, appointment cannot be booked.");
+        return false;
+      }
+      setFieldState(el, "valid", `Eligible amount: ${formatINR(num)} ✓`);
+      return true;
+    }
+    return true;
+  };
+
+  const getSelectedMode = () => {
+    const checked = document.querySelector('input[name="consultationMode"]:checked');
+    return checked ? checked.value : "Phone Call";
+  };
+
+  const getSelectedLanguage = () => languageSelect?.value || "English";
+
+  // Update visual 4-step progress header based on completed sections
+  const updateProgressBar = () => {
+    const modeDone = !!getSelectedMode();
+    const dateTimeDone = !!dateInput?.value && !isSunday(dateInput.value) && !!slotInput?.value && !!getSelectedLanguage();
+    const contactDone = !!nameInput?.value.trim()
+      && /^[6-9]\d{9}$/.test((mobileInput?.value || "").replace(/\D/g, ""))
+      && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((emailInput?.value || "").trim())
+;
+    const loanDone = !!loanTypeInput?.value && Number(amountInput?.value || 0) >= MIN_LOAN_AMOUNT;
+
+    const states = [modeDone, dateTimeDone, contactDone, loanDone];
+    const firstPending = states.findIndex(done => !done);
+
+    progressItems.forEach((item, idx) => {
+      item.classList.toggle("is-done", states[idx]);
+      item.classList.toggle("is-active", idx === firstPending || (firstPending === -1 && idx === 3));
+      const numEl = item.querySelector(".apt-prog-num");
+      if (numEl) numEl.textContent = states[idx] ? "✓" : String(idx + 1);
+    });
+  };
+
+
+  // Render all available 30-minute slots in one accessible dropdown.
+  const renderTimeSlots = () => {
+    if (!slotContainer || !slotInput) return;
+    const selectedDate = dateInput?.value || "";
+    const nowMins = getCurrentMinutesIST();
+    const isToday = selectedDate === todayIST;
+    const previousValue = slotInput.value;
+
+    slotContainer.replaceChildren();
+    slotInput.value = "";
+
+    const select = document.createElement("select");
+    select.id = "aptTimeSlotSelect";
+    select.setAttribute("aria-label", "Choose a 30-minute appointment time slot");
+    select.required = true;
+    select.innerHTML = '<option value="">Select an available time slot</option>';
+
+    if (isSunday(selectedDate)) {
+      select.disabled = true;
+      select.options[0].textContent = "Sunday is closed — choose another date";
+      slotContainer.appendChild(select);
+      updateProgressBar();
+      return;
+    }
+
+    ALL_SLOTS.forEach(slot => {
+      const [hh, mm] = slot.start24.split(":").map(Number);
+      const disabled = isToday && (hh * 60 + mm) <= nowMins + 30;
+      const option = document.createElement("option");
+      option.value = slot.value;
+      option.textContent = slot.display + (disabled ? " — unavailable" : "");
+      option.disabled = disabled;
+      select.appendChild(option);
+    });
+
+    if (previousValue) {
+      const prior = [...select.options].find(option => option.value === previousValue && !option.disabled);
+      if (prior) select.value = previousValue;
+    }
+    if (!select.value) {
+      const firstAvailable = [...select.options].find(option => option.value && !option.disabled);
+      if (firstAvailable) select.value = firstAvailable.value;
+    }
+
+    slotInput.value = select.value;
+    select.addEventListener("change", () => {
+      slotInput.value = select.value;
+      slotInput.setCustomValidity("");
+      clearError();
+      updateSummary();
+    });
+    slotContainer.appendChild(select);
+    updateProgressBar();
+  };
+
+  const updateModeUI = () => {
+    const mode = getSelectedMode();
+    updateSummary();
+  };
+
+  const syncAmountChips = () => {
+    const current = (amountInput?.value || "").trim();
+    amountChips.forEach(chip => {
+      chip.classList.toggle("is-active", chip.dataset.amount === current);
+    });
+  };
+
+  const updateSummary = () => {
+    if (sumMode) sumMode.textContent = getSelectedMode();
+    if (sumDate) sumDate.textContent = formatReadableDate(dateInput?.value);
+    if (sumTime) sumTime.textContent = slotInput?.value || "Select a time slot";
+    if (sumLanguage) sumLanguage.textContent = getSelectedLanguage();
+    if (sumLoan) sumLoan.textContent = loanTypeInput?.value || "Not selected";
+    if (sumAmount) sumAmount.textContent = amountInput?.value ? formatINR(amountInput.value) : "Min ₹50 Lakh";
+    syncAmountChips();
+    updateProgressBar();
+  };
+
+  const showError = msg => {
+    if (!formError) return;
+    formError.textContent = msg;
+    formError.hidden = false;
+  };
+
+  const clearError = () => {
+    if (!formError) return;
+    formError.textContent = "";
+    formError.hidden = true;
+  };
+
+  // Requested ID format: FLS-CURRENTDATE (IST YYYYMMDD)
+  const generateBookingId = () => `FLS-${todayIST.replace(/-/g, "")}`;
+
+  const buildGoogleCalendarUrl = data => {
+    const matched = ALL_SLOTS.find(s => s.value === data.timeSlot);
+    if (!matched || !data.rawDate) return "";
+    const [hh, mm] = matched.start24.split(":").map(Number);
+    const startDateCompact = data.rawDate.replace(/-/g, "");
+    const startHH = String(hh).padStart(2, "0");
+    const startMM = String(mm).padStart(2, "0");
+    const endMinutes = hh * 60 + mm + 30;
+    const endHH = String(Math.floor(endMinutes / 60)).padStart(2, "0");
+    const endMM = String(endMinutes % 60).padStart(2, "0");
+    const details = [
+      `Booking ID: ${data.bookingId}`,
+      `Consultation Mode: ${data.mode}`,
+      `Preferred Language: ${data.language}`,
+      data.office ? `Office: ${data.office}` : "",
+      `Loan Type: ${data.loanType}`,
+      `Required Amount: ${data.loanAmount}`,
+      `Advisor Contact: +91 90283 46900 | business@fortuneloan.services`
+    ].filter(Boolean).join("\n");
+    const params = new URLSearchParams({
+      action: "TEMPLATE",
+      text: `Fortune Loan Services — ${data.loanType} Consultation`,
+      dates: `${startDateCompact}T${startHH}${startMM}00/${startDateCompact}T${endHH}${endMM}00`,
+      ctz: "Asia/Kolkata",
+      details,
+      location: data.mode === "Office Visit" ? data.office : data.mode
+    });
+    return `https://calendar.google.com/calendar/render?${params.toString()}`;
+  };
+
+  // WhatsApp appointment request message
+  const buildWhatsAppMessage = data => {
+    const lines = [
+      "*FORTUNE LOAN SERVICES — NEW FINANCIAL SERVICE APPOINTMENT BOOKING*",
+      "",
+      `*Booking ID:* ${data.bookingId}`,
+      `*Client Name:* ${data.name}`,
+      `*Mobile:* +91 ${data.mobile}`,
+      `*Email:* ${data.email}`,
+      "",
+      "*APPOINTMENT DETAILS*",
+      `• *Date:* ${data.readableDate}`,
+      `• *Time Slot:* ${data.timeSlot} (IST)`,
+      `• *Mode:* ${data.mode}`,
+      ...(data.office ? [`• *Office Location:* ${data.office}`] : []),
+      `• *Preferred Language:* ${data.language}`,
+      "",
+      "*LOAN REQUIREMENT*",
+      `• *Loan Type:* ${data.loanType}`,
+      `• *Required Amount:* ${data.loanAmount}`,
+      `• *Employment / Profile:* ${data.employment}`,
+      ...(data.notes ? [`• *Notes:* ${data.notes}`] : []),
+      "",
+      "Please confirm my appointment slot. Thank you!"
+    ];
+    return lines.join("\n");
+  };
+
+  let latestMessage = "";
+
+  // Event bindings
+  dateInput?.addEventListener("change", () => {
+    if (isSunday(dateInput.value)) {
+      showError("Appointments are available Monday to Saturday. Please choose another date.");
+    } else {
+      clearError();
+    }
+    renderTimeSlots();
+    updateSummary();
+  });
+
+  modeCards.forEach(radio => radio.addEventListener("change", updateModeUI));
+  languageSelect?.addEventListener("change", updateSummary);
+  [loanTypeInput].forEach(el => {
+    el?.addEventListener("change", updateSummary);
+  });
+
+  amountChips.forEach(chip => {
+    chip.addEventListener("click", () => {
+      if (!amountInput) return;
+      amountInput.value = chip.dataset.amount;
+      validateSingleField(amountInput);
+      clearError();
+      updateSummary();
+    });
+  });
+
+  amountInput?.addEventListener("input", () => {
+    clearError();
+    const val = amountInput.value.trim();
+    if (!val) setFieldState(amountInput, "none", "");
+    else validateSingleField(amountInput);
+    updateSummary();
+  });
+  amountInput?.addEventListener("blur", () => {
+    if (amountInput.value.trim()) validateSingleField(amountInput);
+  });
+
+  notesInput?.addEventListener("input", () => {
+    if (charCount) charCount.textContent = `${notesInput.value.length} / 400`;
+  });
+
+  [nameInput, emailInput, loanTypeInput].forEach(el => {
+    el?.addEventListener("blur", () => validateSingleField(el));
+    el?.addEventListener("input", () => {
+      clearError();
+      if (el.closest(".apt-input-shell")?.classList.contains("is-invalid")) {
+        validateSingleField(el);
+      }
+      updateProgressBar();
+    });
+    el?.addEventListener("change", () => {
+      validateSingleField(el);
+      updateProgressBar();
+    });
+  });
+
+  mobileInput?.addEventListener("input", () => {
+    mobileInput.value = mobileInput.value.replace(/\D/g, "").slice(0, 10);
+    mobileInput.setCustomValidity("");
+    clearError();
+    if (mobileInput.value.length === 10) validateSingleField(mobileInput);
+    else if (mobileInput.closest(".apt-input-shell")?.classList.contains("is-invalid")) {
+      setFieldState(mobileInput, "none", "");
+    }
+    updateProgressBar();
+  });
+  mobileInput?.addEventListener("blur", () => validateSingleField(mobileInput));
+
+
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    clearError();
+
+    if (!dateInput?.value || isSunday(dateInput.value)) {
+      showError("Please choose a valid appointment date (Monday to Saturday).");
+      dateInput?.focus();
+      return;
+    }
+    if (!slotInput?.value) {
+      showError("Please select an available 30-minute time slot.");
+      slotContainer?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+
+    // Strict ₹50 Lakh check with popup modal BEFORE submitting/booking
+    const rawAmount = amountInput?.value.trim() || "";
+    const numericAmount = Number(rawAmount);
+    if (!rawAmount || Number.isNaN(numericAmount) || numericAmount < MIN_LOAN_AMOUNT) {
+      validateSingleField(amountInput);
+      showError("Appointment cannot be booked below ₹50 Lakh (₹50,00,000).");
+      openMinLoanModal(rawAmount);
+      return;
+    }
+
+    const requiredFields = [nameInput, mobileInput, emailInput, loanTypeInput];
+    let firstBad = null;
+    requiredFields.forEach(el => {
+      const ok = validateSingleField(el);
+      if (!ok && !firstBad) firstBad = el;
+    });
+    if (firstBad) {
+      showError("Please check the highlighted fields above and try again.");
+      firstBad.focus();
+      firstBad.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+
+    if (consentInput && !consentInput.checked) {
+      showError("Please check the authorization box so our team can contact you.");
+      consentInput.focus();
+      return;
+    }
+
+    const mobileDigits = mobileInput.value.replace(/\D/g, "");
+    const mode = getSelectedMode();
+    const language = getSelectedLanguage();
+
+    const data = {
+      bookingId: generateBookingId(),
+      name: nameInput.value.trim(),
+      mobile: mobileDigits,
+      email: emailInput.value.trim(),
+      rawDate: dateInput.value,
+      readableDate: formatReadableDate(dateInput.value),
+      timeSlot: slotInput.value,
+      mode,
+      language,
+      loanType: loanTypeInput.value,
+      loanAmount: formatINR(numericAmount),
+      employment: employmentInput?.value || "Not specified",
+      notes: notesInput?.value.trim() || ""
+    };
+
+    latestMessage = buildWhatsAppMessage(data);
+    const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(latestMessage)}`;
+
+    // Open WhatsApp synchronously in the submit gesture so popup blockers allow it
+    const waWindow = window.open(whatsappUrl, "_blank");
+    if (waWindow) waWindow.opener = null;
+
+    if (confId) confId.textContent = data.bookingId;
+    if (confGrid) {
+      const items = [
+        ["Client Name", data.name],
+        ["Mobile", `+91 ${data.mobile}`],
+        ["Email", data.email],
+        ["Date", data.readableDate],
+        ["Time Slot", `${data.timeSlot} (IST)`],
+        ["Preferred Language", data.language],
+        ["Consultation Mode", data.office ? `${data.mode} — ${data.office}` : data.mode],
+        ["Loan Type", data.loanType],
+        ["Required Amount", data.loanAmount]
+      ];
+      confGrid.replaceChildren(
+        ...items.map(([label, val]) => {
+          const cell = document.createElement("div");
+          cell.className = "apt-conf-item";
+          const sm = document.createElement("small");
+          sm.textContent = label;
+          const strong = document.createElement("strong");
+          strong.textContent = val;
+          cell.append(sm, strong);
+          return cell;
+        })
+      );
+    }
+
+    if (confWhatsappBtn) confWhatsappBtn.href = whatsappUrl;
+    if (confWhatsappNote) {
+      confWhatsappNote.textContent = waWindow
+        ? "WhatsApp opened with your appointment summary prefilled — just tap Send to confirm immediately."
+        : "Your browser blocked the automatic WhatsApp tab. Tap the button below to send your appointment on WhatsApp.";
+    }
+
+    const calUrl = buildGoogleCalendarUrl(data);
+    if (confCalendarBtn && calUrl) {
+      confCalendarBtn.href = calUrl;
+      confCalendarBtn.hidden = false;
+    }
+
+    if (formCard) formCard.hidden = true;
+    if (confirmationCard) {
+      confirmationCard.hidden = false;
+      confirmationCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  });
+
+  confCopyBtn?.addEventListener("click", async () => {
+    if (!latestMessage) return;
+    try {
+      await navigator.clipboard.writeText(latestMessage);
+      const original = confCopyBtn.textContent;
+      confCopyBtn.textContent = "Copied ✓";
+      setTimeout(() => { confCopyBtn.textContent = original; }, 2000);
+    } catch {
+      confCopyBtn.textContent = "Select & Copy Manually";
+    }
+  });
+
+  confNewBtn?.addEventListener("click", () => {
+    form.reset();
+    if (charCount) charCount.textContent = "0 / 400";
+    document.querySelectorAll(".apt-input-shell").forEach(s => s.classList.remove("is-valid", "is-invalid"));
+    document.querySelectorAll(".apt-field-msg").forEach(m => { m.textContent = ""; m.className = "apt-field-msg"; });
+    clearError();
+    dateInput.value = pickDefaultDate();
+    updateModeUI();
+    renderTimeSlots();
+    updateSummary();
+    if (confirmationCard) confirmationCard.hidden = true;
+    if (formCard) {
+      formCard.hidden = false;
+      formCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  });
+
+  // Initial render
+  renderTimeSlots();
+  updateModeUI();
+  updateSummary();
+});
