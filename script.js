@@ -567,7 +567,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const waived=paymentReady&&payable===0&&!!appliedPromo;
       if(paymentStatusField)paymentStatusField.hidden=!paymentReady||waived;
       if(paymentStatusSelect){paymentStatusSelect.required=paymentReady&&!waived;if(waived)paymentStatusSelect.value="Waived by Promo Code";else if(!paymentReady||paymentStatusSelect.value==="Waived by Promo Code")paymentStatusSelect.value="";}
-      if(paymentConsentCopy)paymentConsentCopy.textContent="I have read and agree to these Terms & Conditions. The standard consultancy fee is ₹2,500 (inclusive of GST).";
+      if(paymentConsentCopy)paymentConsentCopy.textContent="I confirm that the information provided by me is true, accurate and complete to the best of my knowledge. I authorize Fortune Loan Services to collect, process, store and verify my information for handling my enquiry, application, appointment, registration or requested services, as applicable. I have read, understood and agree to the company's Terms & Conditions and Privacy Policy. I acknowledge that the standard consultancy fee is ₹2,500 (inclusive of GST), wherever applicable to the requested consultancy service. I consent to receive service-related communications, updates, confirmations and notifications through SMS, Email, WhatsApp or RCS. Promotional and marketing communications are optional and are not a condition for submitting this form or receiving the requested service.";
       const termsFinalAmount=document.getElementById("qiTermsFinalAmount");if(termsFinalAmount)termsFinalAmount.textContent="2,500";
     };
     const refreshConditionalFields=()=>{
