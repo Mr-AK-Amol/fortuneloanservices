@@ -25,3 +25,14 @@ V10 audit maintenance
 - Replaced outdated setup/change notes with the current ₹3,000 fee and 30% promo rules.
 - Removed the unused VS Code launch configuration folder.
 - Added a full static audit report: AUDIT_REPORT_V10.txt.
+
+
+V12 FORM FUNCTIONALITY UPDATE
+-----------------------------
+- Fixed Free/Paid plan visibility in the Quick Inquiry modal.
+- Fixed appointment submission crash caused by the undefined numericAmount variable.
+- Appointment form sends booking details to WhatsApp only.
+- Other unified application forms open WhatsApp and independently submit an email copy.
+- Contact enquiry handler now also attempts email delivery alongside WhatsApp.
+- Added a WhatsApp fallback link when the browser blocks popups.
+- See FUNCTIONAL_FIXES_V12.txt for details and limitations.

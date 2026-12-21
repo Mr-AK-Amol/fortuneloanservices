@@ -524,6 +524,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const mode = getSelectedMode();
     const language = getSelectedLanguage();
 
+    const numericAmount = Number(String(amountInput?.value || "").replace(/[^0-9.]/g, "")) || 0;
     const data = {
       bookingId: generateBookingId(),
       name: nameInput.value.trim(),
@@ -539,7 +540,7 @@ document.addEventListener("DOMContentLoaded", () => {
       clientLocation: clientLocationInput?.value.trim() || "",
       language,
       loanType: loanTypeInput.value,
-      loanAmount: formatINR(numericAmount),
+      loanAmount: numericAmount > 0 ? formatINR(numericAmount) : "Not specified",
       employment: employmentInput?.value || "Not specified",
       notes: notesInput?.value.trim() || ""
     };

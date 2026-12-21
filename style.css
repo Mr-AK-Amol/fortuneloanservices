@@ -5299,3 +5299,13 @@ MIT License, Copyright (c) vinodjangid07, vinodjangid07 (Vinod Jangid), PapaUiis
 @media (prefers-reduced-motion: reduce) {
   .apt-page *, .apt-page *::before, .apt-page *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+
+/* V12 functional visibility fix: author display rules must never override hidden state. */
+.qi-plan-selector[hidden],
+#quickInquiryForm[hidden],
+#quickInquiryTitle[hidden],
+#qiFormIntro[hidden],
+#qiSelectedPlanBar[hidden] {
+  display: none !important;
+}

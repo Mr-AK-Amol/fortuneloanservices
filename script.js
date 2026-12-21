@@ -1084,7 +1084,38 @@ document.addEventListener("DOMContentLoaded", () => {
       mobile.setCustomValidity(/^[6-9]\d{9}$/.test(digits) ? "" : "Enter a valid 10-digit Indian mobile number.");
       if (!contactForm.reportValidity()) return;
       const message = `*FORTUNE LOAN SERVICES - CONTACT ENQUIRY*\n\nName: ${document.getElementById("cfFirst").value.trim()} ${document.getElementById("cfLast").value.trim()}\nEmail: ${document.getElementById("cfEmail").value.trim()}\nMobile: ${digits}\nLoan Type: ${document.getElementById("cfLoanType")?.value || "Not specified"}\nRequired Amount: ${document.getElementById("cfAmount")?.value || "Not specified"}\nCIBIL Score: ${document.getElementById("cfCibil")?.value || "Not provided (optional)"}\nMonthly Income Range: ${document.getElementById("cfIncomeRange")?.value || "Not provided (optional)"}\nEmployment / Business Type: ${document.getElementById("cfSubject").value.trim() || "Not specified"}\nMessage: ${document.getElementById("cfMessage").value.trim()}`;
-      openWhatsApp(message, status);
+      const whatsappOpened = openWhatsApp(message, status);
+      const emailPayload = {
+        _subject: "Fortune Loan Services | Contact Enquiry",
+        "Form Type": "Contact Enquiry",
+        "Name": `${document.getElementById("cfFirst").value.trim()} ${document.getElementById("cfLast").value.trim()}`.trim(),
+        "Email": document.getElementById("cfEmail").value.trim(),
+        "Mobile": digits,
+        "Loan Type": document.getElementById("cfLoanType")?.value || "Not specified",
+        "Required Amount": document.getElementById("cfAmount")?.value || "Not specified",
+        "CIBIL Score": document.getElementById("cfCibil")?.value || "Not provided (optional)",
+        "Monthly Income Range": document.getElementById("cfIncomeRange")?.value || "Not provided (optional)",
+        "Employment / Business Type": document.getElementById("cfSubject").value.trim() || "Not specified",
+        "Message": document.getElementById("cfMessage").value.trim()
+      };
+      fetch("/api/send-email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(emailPayload)
+      }).then(async response => {
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || result.success === false || result.success === "false") {
+          throw new Error(result.message || "Email submission failed.");
+        }
+        if (status) status.textContent = whatsappOpened
+          ? "WhatsApp opened. Tap Send to deliver your enquiry. Email copy was also accepted."
+          : "Email copy was accepted. Your browser blocked WhatsApp; please use the WhatsApp contact link.";
+      }).catch(error => {
+        console.error("Contact enquiry email failed:", error);
+        if (status) status.textContent = whatsappOpened
+          ? "WhatsApp opened. Tap Send to deliver your enquiry. Email could not be confirmed; please contact us if needed."
+          : "Email could not be confirmed and WhatsApp was blocked. Please retry.";
+      });
     });
     mobile.addEventListener("input", () => mobile.setCustomValidity(""));
   }
@@ -1365,37 +1396,58 @@ document.addEventListener("DOMContentLoaded", () => {
       const key = item.label || item.fieldKey || "Field";
       payload[key] = item.value;
     });
+    // Launch WhatsApp immediately inside the submit gesture. WhatsApp requires
+    // the user to tap Send; the website cannot send a WhatsApp message silently.
     let waWindow = null;
-    try { waWindow = window.open("about:blank", "_blank"); if (waWindow) waWindow.opener = null; } catch (_) {}
+    const whatsappUrl = `https://wa.me/919028346900?text=${encodeURIComponent(message)}`;
+    try { waWindow = window.open(whatsappUrl, "_blank"); if (waWindow) waWindow.opener = null; } catch (_) {}
+
+    let emailMessage = "";
     try {
-      const response = await fetch("/api/send-email", {method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(payload)});
-      const result = await response.json().catch(()=>({}));
-      if (!response.ok || result.success === false || result.success === "false") throw new Error(result.message || "Email submission could not be confirmed.");
-      if (waWindow) waWindow.location.href = `https://wa.me/919028346900?text=${encodeURIComponent(message)}`;
-      else window.open(`https://wa.me/919028346900?text=${encodeURIComponent(message)}`,"_blank");
-      const modal = ensureSubmissionModal();
-      modal.querySelector("#fssMessage").textContent = `${config.label} email was accepted successfully. WhatsApp is open with the same details; please tap Send there to complete WhatsApp delivery.`;
-      modal.querySelector("#fssApplicationId").textContent = applicationId;
-      modal.classList.add("is-visible"); modal.setAttribute("aria-hidden","false");
-    modal.querySelector("#fssClose")?.addEventListener("click",()=>{modal.classList.remove("is-visible");modal.setAttribute("aria-hidden","true");},{once:true});
-      const ok = modal.querySelector("#fssOk");
-      const close = () => {
-        modal.classList.remove("is-visible"); modal.setAttribute("aria-hidden","true");
-        form.reset();
-        form.dispatchEvent(new Event("reset", {bubbles:true}));
-        delete form.dataset.unifiedSubmitting;
-        if (submitButton) { submitButton.disabled = false; submitButton.textContent = originalButtonText; }
-      };
-      ok.focus();
+      const response = await fetch("/api/send-email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || result.success === false || result.success === "false") {
+        throw new Error(result.message || "Email submission could not be confirmed.");
+      }
+      emailMessage = "The email copy was accepted by the email service.";
     } catch (error) {
-      if (waWindow && !waWindow.closed) waWindow.location.href = `https://wa.me/919028346900?text=${encodeURIComponent(message)}`;
-      else window.open(`https://wa.me/919028346900?text=${encodeURIComponent(message)}`,"_blank");
-      console.error(`${config.label} submission failed:`, error);
-      const status = form.querySelector('[role="status"]');
-      if (status) status.textContent = `Submission could not be confirmed. ${error.message || "Please try again."}`;
-      else alert(`Submission could not be confirmed. ${error.message || "Please try again."}`);
+      console.error(`${config.label} email submission failed:`, error);
+      emailMessage = `WhatsApp is ready, but email could not be confirmed: ${error.message || "Please check the email service configuration."}`;
+    }
+
+    const modal = ensureSubmissionModal();
+    const modalMessage = modal.querySelector("#fssMessage");
+    modalMessage.textContent = waWindow
+      ? `${config.label} form processed. WhatsApp opened with the details; tap Send in WhatsApp to complete delivery. ${emailMessage}`
+      : `${config.label} form processed. Your browser blocked the WhatsApp window. ${emailMessage}`;
+    if (!waWindow) {
+      const fallbackLink = document.createElement("a");
+      fallbackLink.href = whatsappUrl;
+      fallbackLink.target = "_blank";
+      fallbackLink.rel = "noopener noreferrer";
+      fallbackLink.textContent = "Open WhatsApp with your form details";
+      fallbackLink.style.display = "inline-block";
+      fallbackLink.style.marginTop = "10px";
+      modalMessage.append(document.createElement("br"), fallbackLink);
+    }
+    modal.querySelector("#fssApplicationId").textContent = applicationId;
+    modal.classList.add("is-visible");
+    modal.setAttribute("aria-hidden", "false");
+    const closeModal = () => {
+      modal.classList.remove("is-visible");
+      modal.setAttribute("aria-hidden", "true");
+      form.reset();
+      form.dispatchEvent(new Event("reset", { bubbles: true }));
       delete form.dataset.unifiedSubmitting;
       if (submitButton) { submitButton.disabled = false; submitButton.textContent = originalButtonText; }
-    }
+    };
+    modal.querySelector("#fssClose")?.addEventListener("click", closeModal, { once: true });
+    const ok = modal.querySelector("#fssOk");
+    if (ok) ok.focus();
+
   }, true);
 });
