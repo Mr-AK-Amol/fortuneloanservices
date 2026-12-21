@@ -5081,3 +5081,220 @@ MIT License, Copyright (c) vinodjangid07, vinodjangid07 (Vinod Jangid), PapaUiis
   outline:2px solid #c89a3e;
   outline-offset:2px;
 }
+
+/* V11 FIX: premium styling for the Free / Paid application plan selector.
+   These selectors were present in index.html but had no matching CSS rules. */
+.quick-inquiry-card .qi-plan-selector{display:block;width:100%;padding:clamp(8px,1.5vw,18px) 0 4px;color:#10284c}
+.quick-inquiry-card .qi-plan-intro{max-width:760px;margin:0 auto 24px;text-align:center}
+.quick-inquiry-card .qi-plan-intro .section-kicker{display:inline-flex;align-items:center;justify-content:center;margin:0 0 10px;padding:7px 13px;border:1px solid rgba(201,164,93,.38);border-radius:999px;background:#fffaf0;color:#946d22;font-size:11px;font-weight:900;letter-spacing:1.7px}
+.quick-inquiry-card .qi-plan-intro h2{margin:8px 0 9px;text-align:center;color:#092c58;font-family:'Plus Jakarta Sans',Inter,sans-serif;font-size:clamp(25px,3.4vw,36px);font-weight:800;line-height:1.16;letter-spacing:-.8px}
+.quick-inquiry-card .qi-plan-intro p{max-width:650px;margin:0 auto;color:#64748b;font-size:14px;line-height:1.65;text-align:center}
+.quick-inquiry-card .qi-plan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:stretch;margin:0 auto 20px}
+.quick-inquiry-card .qi-plan-card{position:relative;display:flex;flex-direction:column;min-width:0;min-height:100%;padding:25px 23px 22px;overflow:hidden;border:1px solid #e2e8f0;border-radius:22px;background:linear-gradient(155deg,#fff 0%,#f8fbff 100%);box-shadow:0 12px 32px rgba(9,44,88,.09);color:#10284c;transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease}
+.quick-inquiry-card .qi-plan-card::before{position:absolute;top:0;left:0;width:100%;height:5px;content:'';background:linear-gradient(90deg,#c9a45d,#f2d58e)}
+.quick-inquiry-card .qi-plan-card:hover{transform:translateY(-6px);border-color:#c9a45d;box-shadow:0 22px 46px rgba(9,44,88,.16)}
+.quick-inquiry-card .qi-plan-paid{border-color:rgba(201,164,93,.65);background:linear-gradient(155deg,#fffdf8 0%,#fff 58%,#f7faff 100%);box-shadow:0 16px 38px rgba(9,44,88,.12)}
+.quick-inquiry-card .qi-plan-paid::before{height:6px;background:linear-gradient(90deg,#092c58,#c9a45d,#f2d58e)}
+.quick-inquiry-card .qi-plan-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px;flex-wrap:wrap}
+.quick-inquiry-card .qi-plan-tag{display:inline-flex;align-items:center;min-height:28px;padding:6px 11px;border:1px solid #e5eaf1;border-radius:999px;background:#f3f6fb;color:#53647c;font-size:9px;font-weight:900;letter-spacing:1.1px;line-height:1.2}
+.quick-inquiry-card .qi-plan-paid .qi-plan-tag{border-color:#ead8ae;background:#fff7e5;color:#87621e}
+.quick-inquiry-card .qi-plan-price{display:inline-flex;align-items:baseline;color:#092c58;font-family:'Plus Jakarta Sans',Inter,sans-serif;font-size:clamp(25px,3vw,32px);font-weight:900;letter-spacing:-1px;white-space:nowrap;line-height:1.1}
+.quick-inquiry-card .qi-plan-card h3{margin:0 0 9px;color:#092c58;font-family:'Plus Jakarta Sans',Inter,sans-serif;font-size:21px;font-weight:800;line-height:1.25}
+.quick-inquiry-card .qi-plan-card>p{margin:0 0 16px;color:#64748b;font-size:13px;line-height:1.6}
+.quick-inquiry-card .qi-plan-card ul{display:grid;gap:10px;margin:0 0 22px;padding:0;list-style:none}
+.quick-inquiry-card .qi-plan-card li{position:relative;margin:0;padding:0 0 0 25px;color:#34445c;font-size:12.5px;line-height:1.5}
+.quick-inquiry-card .qi-plan-card li::before{position:absolute;left:0;top:0;display:grid;width:17px;height:17px;place-items:center;border-radius:50%;background:#e8f5ee;color:#16804a;content:'✓';font-size:11px;font-weight:900}
+.quick-inquiry-card .qi-plan-paid li::before{background:#fff2d6;color:#9a6c16}
+.quick-inquiry-card .qi-plan-button,.quick-inquiry-card .qi-go-website{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:49px;margin-top:auto;padding:12px 18px;border:0;border-radius:13px;color:#fff;font-family:Inter,sans-serif;font-size:13px;font-weight:900;letter-spacing:.15px;text-decoration:none;cursor:pointer;overflow:hidden;isolation:isolate;transition:transform .22s ease,box-shadow .22s ease,filter .22s ease}
+.quick-inquiry-card .qi-plan-button::before,.quick-inquiry-card .qi-go-website::before{position:absolute;z-index:-1;inset:0;content:'';background:linear-gradient(110deg,rgba(255,255,255,0) 20%,rgba(255,255,255,.22) 48%,rgba(255,255,255,0) 75%);transform:translateX(-130%);transition:transform .65s ease}
+.quick-inquiry-card .qi-plan-button:hover::before,.quick-inquiry-card .qi-go-website:hover::before{transform:translateX(130%)}
+.quick-inquiry-card .qi-plan-button:hover,.quick-inquiry-card .qi-go-website:hover{transform:translateY(-3px);filter:brightness(1.06)}
+.quick-inquiry-card .qi-plan-button:active,.quick-inquiry-card .qi-go-website:active{transform:translateY(0) scale(.985)}
+.quick-inquiry-card .qi-plan-button-free{background:linear-gradient(115deg,#123e70,#092c58);box-shadow:0 10px 22px rgba(9,44,88,.24)}
+.quick-inquiry-card .qi-plan-button-paid{background:linear-gradient(115deg,#e4bd68,#b88935);box-shadow:0 10px 22px rgba(184,137,53,.27)}
+.quick-inquiry-card .qi-plan-button span,.quick-inquiry-card .qi-go-website span{font-size:17px;line-height:1}
+.quick-inquiry-card .qi-go-website{display:flex;width:max-content;min-width:190px;margin:0 auto 15px;background:linear-gradient(115deg,#c9a45d,#9d762d);box-shadow:0 9px 20px rgba(157,118,45,.22)}
+.quick-inquiry-card .qi-plan-disclaimer{max-width:760px;margin:0 auto;color:#7b8798;font-size:10.5px;line-height:1.55;text-align:center}
+.quick-inquiry-card .qi-plan-button:focus-visible,.quick-inquiry-card .qi-go-website:focus-visible{outline:3px solid rgba(201,164,93,.45);outline-offset:3px}
+@media(max-width:680px){.quick-inquiry-card .qi-plan-grid{grid-template-columns:1fr;gap:14px}.quick-inquiry-card .qi-plan-card{padding:21px 19px 19px}.quick-inquiry-card .qi-plan-intro{margin-bottom:18px}.quick-inquiry-card .qi-plan-card ul{gap:8px;margin-bottom:18px}.quick-inquiry-card .qi-plan-disclaimer{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.quick-inquiry-card .qi-plan-card,.quick-inquiry-card .qi-plan-button,.quick-inquiry-card .qi-go-website,.quick-inquiry-card .qi-plan-button::before,.quick-inquiry-card .qi-go-website::before{transition:none!important}}
+
+/* Modern emerald, navy and gold application-plan theme */
+.quick-inquiry-card{
+  border:1px solid rgba(25,93,91,.16);
+  background:
+    radial-gradient(circle at 5% 0%,rgba(24,135,127,.08),transparent 24%),
+    radial-gradient(circle at 100% 100%,rgba(200,164,93,.10),transparent 22%),
+    linear-gradient(145deg,#ffffff,#f8fbfb);
+  box-shadow:0 28px 80px rgba(5,35,55,.34);
+}
+.quick-inquiry-topbar{
+  border-bottom-color:rgba(11,107,103,.14);
+}
+.quick-inquiry-top-title .section-kicker{
+  color:#0b7a73;
+}
+.quick-inquiry-top-title>span{
+  color:#587083;
+}
+.quick-inquiry-visit{
+  background:linear-gradient(135deg,#0b6b67,#16877f);
+  box-shadow:0 8px 18px rgba(11,107,103,.20);
+}
+.quick-inquiry-visit:hover{
+  background:linear-gradient(135deg,#095f5b,#13766f);
+}
+.quick-inquiry-card .qi-plan-intro .section-kicker{
+  border-color:rgba(11,107,103,.20);
+  background:linear-gradient(135deg,#edf9f7,#fff8e8);
+  color:#0b6b67;
+}
+.quick-inquiry-card .qi-plan-intro h2{
+  color:#123552;
+}
+.quick-inquiry-card .qi-plan-free{
+  border-color:rgba(16,135,127,.22);
+  background:linear-gradient(155deg,#fafffe 0%,#eff8f7 100%);
+  box-shadow:0 14px 34px rgba(12,92,88,.10);
+}
+.quick-inquiry-card .qi-plan-free::before{
+  background:linear-gradient(90deg,#0b6b67,#5bc1b5);
+}
+.quick-inquiry-card .qi-plan-paid{
+  border-color:rgba(200,164,93,.55);
+  background:linear-gradient(155deg,#fffdf7 0%,#fff8e8 100%);
+  box-shadow:0 14px 34px rgba(145,108,38,.12);
+}
+.quick-inquiry-card .qi-plan-paid::before{
+  background:linear-gradient(90deg,#c8a45d,#edcf89,#d19f43);
+}
+.quick-inquiry-card .qi-plan-tag{
+  border-color:rgba(11,107,103,.16);
+  background:#edf8f6;
+  color:#0b6b67;
+}
+.quick-inquiry-card .qi-plan-paid .qi-plan-tag{
+  border-color:rgba(200,164,93,.32);
+  background:#fff4d8;
+  color:#8a641f;
+}
+.quick-inquiry-card .qi-plan-price,
+.quick-inquiry-card .qi-plan-card h3{
+  color:#123552;
+}
+.quick-inquiry-card .qi-plan-card li::before{
+  background:#daf3ef;
+  color:#08766e;
+}
+.quick-inquiry-card .qi-plan-paid li::before{
+  background:#f6e8bd;
+  color:#9a701f;
+}
+.quick-inquiry-card .qi-plan-button-free{
+  background:linear-gradient(110deg,#0b6b67,#16877f);
+  box-shadow:0 12px 24px rgba(11,107,103,.24);
+}
+.quick-inquiry-card .qi-plan-button-paid{
+  background:linear-gradient(110deg,#b88a32,#dabf79);
+  color:#fff;
+  box-shadow:0 12px 24px rgba(184,137,53,.24);
+}
+.quick-inquiry-card .qi-go-website{
+  background:linear-gradient(110deg,#123552,#1d5f78);
+  box-shadow:0 10px 22px rgba(18,53,82,.20);
+}
+.quick-inquiry-card .qi-plan-disclaimer{
+  color:#66798a;
+}
+
+/* ================================================================
+   APPOINTMENT PAGE RESPONSIVE LAYOUT REFINEMENT – V12
+   The appointment markup currently contains one main form column;
+   use the full available width instead of reserving an empty sidebar.
+   ================================================================ */
+.apt-page,
+.apt-page * { box-sizing: border-box; }
+.apt-page { overflow-x: clip; }
+.apt-main-section {
+  width: 100%;
+  margin-top: -42px;
+  padding: 0 clamp(14px, 3vw, 32px) 88px;
+}
+.apt-layout {
+  width: 100%;
+  max-width: 1080px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  align-items: start;
+}
+.apt-primary-col { width: 100%; min-width: 0; max-width: 100%; margin-inline: auto; }
+.apt-card { width: 100%; min-width: 0; padding: clamp(18px, 3vw, 38px); }
+.apt-panel { min-width: 0; }
+.apt-mode-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.apt-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.apt-slots-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.apt-slot-btn { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.apt-input-shell, .apt-textarea-shell { width: 100%; min-width: 0; }
+.apt-input-shell input, .apt-input-shell select, .apt-textarea-shell textarea { min-width: 0; }
+.apt-confirmation { max-width: 100%; }
+
+@media (max-width: 900px) {
+  .apt-hero { padding: 138px 0 82px; }
+  .apt-main-section { margin-top: -30px; padding-inline: 18px; }
+  .apt-layout { max-width: 760px; }
+  .apt-card { border-radius: 22px; }
+  .apt-mode-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .apt-slots-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .apt-hero { padding: 122px 16px 66px; }
+  .apt-hero-badge { max-width: 100%; justify-content: center; text-align: center; font-size: 10px; letter-spacing: .8px; padding: 8px 11px; }
+  .apt-hero h1 { font-size: clamp(30px, 9vw, 42px); line-height: 1.12; letter-spacing: -1.1px; }
+  .apt-hero p { margin-top: 13px; font-size: 14px; line-height: 1.55; }
+  .apt-main-section { margin-top: -22px; padding: 0 12px 58px; }
+  .apt-layout { width: 100%; }
+  .apt-card { padding: 17px 13px; border-radius: 19px; }
+  .apt-card-header { margin-bottom: 19px; }
+  .apt-card-header h2 { font-size: clamp(22px, 7vw, 28px); line-height: 1.2; }
+  .apt-card-header > p { font-size: 13px; line-height: 1.55; }
+  .apt-progress-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 11px; gap: 10px 8px; }
+  .apt-progress-bar li { font-size: 11px; gap: 6px; }
+  .apt-prog-num { width: 24px; height: 24px; }
+  .apt-panel { padding: 16px 12px; margin-bottom: 14px; border-radius: 16px; }
+  .apt-panel-head { gap: 9px; margin-bottom: 15px; }
+  .apt-panel-head h3 { font-size: 16px; }
+  .apt-panel-head p { font-size: 12px; }
+  .apt-mode-grid, .apt-grid-2 { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .apt-mode-box { flex-direction: row; align-items: center; padding: 13px 40px 13px 12px; gap: 10px; }
+  .apt-mode-icon { width: 38px; height: 38px; flex: 0 0 38px; }
+  .apt-mode-copy strong { font-size: 14px; }
+  .apt-mode-copy small { font-size: 11.5px; }
+  .apt-quick-dates { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .apt-quick-date { padding: 9px 4px; }
+  .apt-quick-date strong { font-size: 18px; }
+  .apt-slots-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .apt-slot-band { padding: 10px; }
+  .apt-slot-btn { min-height: 42px; padding: 8px 5px; font-size: 11px; }
+  .apt-field label { align-items: flex-start; font-size: 12.5px; }
+  .apt-input-shell { min-height: 48px; }
+  .apt-input-shell input, .apt-input-shell select { height: 47px; font-size: 14px; }
+  .apt-textarea-shell textarea { min-height: 96px; font-size: 14px; }
+  .apt-consent { padding: 13px; gap: 9px; font-size: 12px; }
+  .apt-submit-btn { min-height: 54px; padding: 13px 16px; font-size: 15px; }
+  .apt-delivery-assurance { text-align: center; font-size: 11.5px; }
+  .apt-conf-actions { display: grid; grid-template-columns: 1fr; }
+  .apt-conf-actions a, .apt-conf-actions button { width: 100%; }
+}
+@media (max-width: 360px) {
+  .apt-main-section { padding-inline: 8px; }
+  .apt-card { padding: 13px 9px; }
+  .apt-panel { padding: 13px 9px; }
+  .apt-progress-bar { padding: 9px 7px; }
+  .apt-progress-bar li { font-size: 10px; }
+  .apt-quick-dates { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .apt-page *, .apt-page *::before, .apt-page *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}

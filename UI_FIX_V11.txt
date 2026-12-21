@@ -1,0 +1,4 @@
+V11 UI FIX
+- Restored premium responsive styling for the Free / Paid Application plan selector in the Quick Inquiry modal.
+- Added responsive comparison cards, price/tag layout, feature-list styling, animated gradient buttons, and mobile stacking.
+- Existing application text, plan logic, payment logic, and original navy/gold brand palette are retained.
