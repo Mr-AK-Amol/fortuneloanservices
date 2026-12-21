@@ -5309,3 +5309,103 @@ MIT License, Copyright (c) vinodjangid07, vinodjangid07 (Vinod Jangid), PapaUiis
 #qiSelectedPlanBar[hidden] {
   display: none !important;
 }
+
+.quick-inquiry-card .qi-selected-plan-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  width:100%;
+  margin:2px 0 20px;
+  padding:12px 12px 12px 16px;
+  border:1px solid rgba(11,107,103,.18);
+  border-radius:14px;
+  background:linear-gradient(135deg,#eef8f6,#f9fcfb);
+  box-shadow:0 8px 22px rgba(11,107,103,.08);
+}
+.quick-inquiry-card .qi-selected-plan-bar::before{
+  content:"✓";
+  display:grid;
+  flex:0 0 34px;
+  width:34px;
+  height:34px;
+  place-items:center;
+  border-radius:50%;
+  background:#dff3ef;
+  color:#0b766f;
+  font-size:16px;
+  font-weight:900;
+  order:-1;
+}
+.quick-inquiry-card #qiSelectedPlanLabel{
+  flex:1;
+  color:#123552;
+  font-size:13px;
+  font-weight:900;
+  letter-spacing:.35px;
+}
+.quick-inquiry-card #qiChangePlan{
+  flex:0 0 auto;
+  min-height:38px;
+  padding:8px 14px;
+  border:1px solid rgba(11,107,103,.22);
+  border-radius:9px;
+  background:#fff;
+  color:#0b6b67;
+  font-family:inherit;
+  font-size:12px;
+  font-weight:900;
+  cursor:pointer;
+  transition:.2s ease;
+}
+.quick-inquiry-card #qiChangePlan:hover{
+  border-color:#0b6b67;
+  background:#0b6b67;
+  color:#fff;
+  transform:translateY(-1px);
+  box-shadow:0 8px 16px rgba(11,107,103,.16);
+}
+.quick-inquiry-card .qi-selected-plan-bar[data-plan="paid"]{
+  border-color:rgba(200,164,93,.38);
+  background:linear-gradient(135deg,#fff9e9,#fffdf8);
+  box-shadow:0 8px 22px rgba(184,137,53,.10);
+}
+.quick-inquiry-card .qi-selected-plan-bar[data-plan="paid"]::before{
+  background:#f6e5af;
+  color:#986b20;
+}
+.quick-inquiry-card .qi-selected-plan-bar[data-plan="paid"] #qiSelectedPlanLabel{
+  color:#73551f;
+}
+.quick-inquiry-card .qi-selected-plan-bar[data-plan="paid"] #qiChangePlan{
+  border-color:rgba(184,137,53,.32);
+  color:#986b20;
+}
+.quick-inquiry-card .qi-selected-plan-bar[data-plan="paid"] #qiChangePlan:hover{
+  border-color:#b88a32;
+  background:linear-gradient(135deg,#c8a45d,#b88a32);
+  color:#fff;
+  box-shadow:0 8px 16px rgba(184,137,53,.18);
+}
+@media(max-width:600px){
+  .quick-inquiry-card .qi-selected-plan-bar{
+    align-items:center;
+    gap:9px;
+    padding:10px;
+  }
+  .quick-inquiry-card .qi-selected-plan-bar::before{
+    flex-basis:30px;
+    width:30px;
+    height:30px;
+  }
+  .quick-inquiry-card #qiSelectedPlanLabel{
+    min-width:0;
+    font-size:11px;
+    line-height:1.35;
+  }
+  .quick-inquiry-card #qiChangePlan{
+    min-height:36px;
+    padding:7px 9px;
+    font-size:11px;
+  }
+}
