@@ -43,16 +43,24 @@ module.exports = async function handler(req, res) {
       payload["PAN No."]=pan;
       const promoChoice=String(payload["Do You Have a Promo Code"]||"No").trim().toLowerCase();
       if(!["yes","no"].includes(promoChoice)) return res.status(400).json({success:false,message:"Select YES or NO for the promo option."});
+<<<<<<< HEAD
       const applicationPlan=String(payload["Application Plan"]||"Paid Application").trim().toLowerCase();
       const isFreePlan=applicationPlan==="free application";
       const baseFee=isFreePlan?0:3000;
+=======
+      const baseFee=2500;
+>>>>>>> origin/main
       const stateEmployee=getAssignedEmployee(payload["State"]);
       if(!stateEmployee||stateEmployee==="Not assigned") return res.status(400).json({success:false,message:"No employee is mapped to the submitted state. Verify the PIN code and state."});
       const rawCode=String(payload["Promo Code"]||"").trim().toUpperCase();
       const code=/^(NOT PROVIDED|N\/A|NONE)$/.test(rawCode)?"":rawCode;
       if(promoChoice==="no"&&code) return res.status(400).json({success:false,message:"Remove the promo code or select YES to apply a promo code."});
+<<<<<<< HEAD
       const promoApplied=!isFreePlan&&promoChoice==="yes";
       if(isFreePlan&&code) return res.status(400).json({success:false,message:"Promo codes are not available for Free Application."});
+=======
+      const promoApplied=promoChoice==="yes";
+>>>>>>> origin/main
       let promo=null;
       if(promoApplied){
         promo=validatePromoCode(code,new Date(),baseFee,promoChoice);
@@ -60,8 +68,12 @@ module.exports = async function handler(req, res) {
       }
       const finalFee=promo?promo.finalConsultancyFee:baseFee;
       const expectedStatus="Paid";
+<<<<<<< HEAD
       if(!isFreePlan&&payload["Payment Status"]!==expectedStatus) return res.status(400).json({success:false,message:"Payment must be marked Paid after completing the QR payment."});
       if(isFreePlan) payload["Payment Status"]="Not Required - Free Application";
+=======
+      if(payload["Payment Status"]!==expectedStatus) return res.status(400).json({success:false,message:finalFee===0?"Payment status must be Waived by Promo Code for a 100% discount.":"Payment must be marked Paid after completing the QR payment."});
+>>>>>>> origin/main
       // Always overwrite any client-supplied assignment with the backend State mapping.
       // This field is included in the internal email export only; the browser WhatsApp message never receives it.
       delete payload["Selected Employee"]; delete payload["State-wise Assigned Employee"];
@@ -72,14 +84,21 @@ module.exports = async function handler(req, res) {
       payload["Consultancy Fee Discount"]=promo?`${promo.discountPercent}%`:"0%";
       payload["Discount Amount"]=promo?`₹${promo.discountAmount}`:"₹0";
       payload["Final Consultancy Fee"]=`₹${finalFee}`;
+<<<<<<< HEAD
       payload["Payment Verification Status"]=isFreePlan?"Not required - Free Application":"Pending manual verification";
+=======
+      payload["Payment Verification Status"]=finalFee===0?"Not required - 100% promo waiver":"Pending manual verification";
+>>>>>>> origin/main
       payload["Promo Code"]=promo?promo.code:"Not provided";
       // Internal routing record for backend diagnostics; Assigned Employee is also included in the staff email export.
       internalAssignment = {
         applicationId: String(payload["Application ID"] || ""),
         state: String(payload["State"] || ""),
         assignedEmployee: stateEmployee,
+<<<<<<< HEAD
         applicationPlan: isFreePlan?"Free Application":"Paid Application",
+=======
+>>>>>>> origin/main
         promoChoice: promoChoice,
         promoCode: promo ? promo.code : "Not provided",
         baseConsultancyFee: baseFee,

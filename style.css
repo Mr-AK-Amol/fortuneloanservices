@@ -6193,6 +6193,7 @@ MIT License, Copyright (c) vinodjangid07, vinodjangid07 (Vinod Jangid), PapaUiis
  .qi-daily-promo-contact{align-items:flex-start}
 }
 @media(prefers-reduced-motion:reduce){.floating-book-apt,.floating-book-apt::after{animation:none!important}}
+<<<<<<< HEAD
 
 
 /* Application plan selection overlay and premium interaction */
@@ -6233,3 +6234,5 @@ MIT License, Copyright (c) vinodjangid07, vinodjangid07 (Vinod Jangid), PapaUiis
 
 /* V7 appointment confirmation enhancements */
 .apt-confirmation{position:relative}.apt-confirm-close{position:absolute;right:14px;top:14px;width:40px;height:40px;border:0;border-radius:50%;background:#eef2f7;color:#092c58;font-size:27px;line-height:1;cursor:pointer;box-shadow:0 5px 16px rgba(9,44,88,.12);transition:transform .2s ease,background .2s ease}.apt-confirm-close:hover{transform:rotate(90deg) scale(1.06);background:#e2eaf4}.apt-confirm-contact{text-align:center;margin:16px 0 0;color:#64748b;font-size:14px}.apt-confirm-contact a{color:#092c58;font-weight:800;text-decoration:none}.apt-confirm-contact a:hover{text-decoration:underline}
+=======
+>>>>>>> origin/main
