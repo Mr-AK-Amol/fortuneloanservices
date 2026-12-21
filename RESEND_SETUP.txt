@@ -1,0 +1,35 @@
+# Fortune Loan Services — Resend Email Integration
+
+## Email integration
+- Website enquiry, partner registration, and referral submissions use the Netlify serverless endpoint `/api/send-email`.
+- The endpoint sends email through Resend to `loanservicesfortune@gmail.com`.
+- Sender: `Fortune Loan Services <notifications@fortuneloan.services>`.
+- The API key is read only on the server from `RESEND_API_KEY`.
+- Form fields, validation, conditional sections, WhatsApp message content, and existing page behaviour are retained.
+
+## Netlify configuration
+1. Verify `fortuneloan.services` in your Resend account.
+2. Create a Resend API key. Never put it in frontend JavaScript or commit it to GitHub.
+3. In Netlify → Site configuration → Environment variables, add `RESEND_API_KEY`.
+4. Redeploy the Netlify site after adding the variable.
+5. Test the loan inquiry, partner registration, and referral forms. Check the Resend activity log and recipient inbox.
+
+## Important
+- A successful response means Resend accepted the email request; it does not guarantee inbox placement.
+- WhatsApp remains click-to-send: the form provides a link with the filled message; the customer opens it and taps Send.
+- `/api/send-email` is routed to the Netlify Function in `netlify/functions/send-email.js`.
+- This delivery ZIP intentionally excludes `assets/`. Keep the existing `assets/` folder in your deployed project/repository; HTML and CSS still reference those files.
+
+## Quick Inquiry fee, promo and export rules
+- State and District are filled from the applicant's 6-digit PIN code using the India Post PIN lookup.
+- The customer does not select an employee. The server resolves the employee from the State mapping (12 States/UTs each for Amol, Kaushal and Mubarak).
+- Customer-facing Promo choices are NO, YES, and AAMIN KHAN.
+- NO uses the State-assigned employee's ₹650 base consultancy fee.
+- YES requires a current-day promo code whose employee prefix matches the State-assigned employee.
+- AAMIN KHAN uses a separate ₹1,250 base fee; the AK promo code is optional. If no code is entered, the full ₹1,250 QR is shown after PIN lookup.
+- Promo prefixes: AM (Amol Kinikar), KM (Kaushal Marathe), MH (Mubarak Hussain), AK (Aamin Khan).
+- Promo percentages: 10, 30, 50, 70, and 100. Format: PREFIX + PERCENT + DDMMYYYY (India date).
+- QR is hidden until the PIN lookup and applicable fee/promo calculation are ready. A 100% discount hides the QR and sets the fee to ₹0. Other discounts generate a UPI QR for the rounded remaining amount.
+- Employee assignment is calculated server-side and written only to the Vercel/Netlify Function Logs under `[FLS_INTERNAL_ASSIGNMENT]`. It is not shown in the website form and is excluded from customer email and WhatsApp exports. This log is not a permanent spreadsheet/database export.
+- Email is submitted through Resend to `loanservicesfortune@gmail.com`. WhatsApp opens with the ordered inquiry message prefilled; the user must tap Send in WhatsApp. It is not automatically sent by the website.
+- Email export includes the consent status. WhatsApp export excludes consent. Both exports exclude employee assignment.

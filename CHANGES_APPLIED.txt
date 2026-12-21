@@ -1,0 +1,16 @@
+FORTUNE LOAN SERVICES – WEBSITE UPDATE
+
+1. Added a persistent, animated, left-bottom Book Your Appointment CTA across the website pages that already include the floating action.
+2. Redesigned the YES promo-code information popup with the Fortune Loan Services logo on the left and a close button on the right.
+3. Added accessible close behavior (close button, backdrop, and Escape key) and a direct call link to +91 9028346900.
+4. Kept the promo code format as FLS + current India date (DDMMYYYY) + 35, with no dashes.
+5. Kept the discount hidden until a valid code is successfully applied.
+6. A valid 35% discount on the ₹1,250 consultancy fee calculates to ₹437.50 off and ₹812.50 payable.
+7. Updated the payment QR amount text and discount/payment summaries to show exact paise values. The dynamic UPI QR is generated for the final payable amount.
+8. The NO option keeps the standard ₹1,250 consultancy fee and does not expose the promo-code input.
+9. Removed the unused .vscode/launch.json editor launch helper. Retained platform deployment files, API handlers, Apps Script files, and setup documentation because they serve deployment or integration workflows.
+
+VALIDATION
+- JavaScript syntax checks passed for site scripts and API handlers.
+- Promo API test passed for a valid current-date code and rejected the same code when NO was selected.
+- All 12 HTML pages parsed successfully.

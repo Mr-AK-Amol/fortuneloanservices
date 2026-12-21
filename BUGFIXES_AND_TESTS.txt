@@ -1,0 +1,29 @@
+FORTUNE LOAN SERVICES — BUG-FIX REVIEW
+=====================================
+
+Changes made
+------------
+1. Corrected the document-upload navigation target in application.html.
+   The project contains documents-upload.html, so the previous /document-upload
+   destination pointed to a non-existent page.
+2. Corrected the Documents Upload navigation target in contact.html to
+   /documents-upload.
+3. Updated DOCUMENT_UPLOAD_SETUP.txt to use the actual documents-upload.html
+   filename and /documents-upload route.
+
+Validation performed
+--------------------
+- Checked all standalone JavaScript files with Node.js syntax validation.
+- Checked inline JavaScript blocks in HTML pages (excluding JSON-LD data).
+- Checked root-relative HTML links against the pages and API endpoints in this
+  project; no unresolved root-relative href destinations remained.
+- Checked for duplicate HTML element IDs; none were found.
+
+Deployment notes
+----------------
+- Email delivery still requires RESEND_API_KEY to be configured in the hosting
+  provider's environment variables.
+- Google Apps Script document-upload integration still requires the deployment
+  URL and permissions described in DOCUMENT_UPLOAD_SETUP.txt.
+- External API behavior, live email delivery, WhatsApp delivery, and Google Drive
+  upload permissions cannot be verified from a local ZIP-only static review.
