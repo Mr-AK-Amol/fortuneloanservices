@@ -41,6 +41,8 @@ function doGet(e) {
   template.customerName = String(params.fullName || "").slice(0, 100);
   template.customerMobile = String(params.mobile || "").replace(/\D/g, "").slice(0, 10);
   template.paymentReference = String(params.reference || "").slice(0, 100);
+  const requestedAmount = String(params.amount || "3000");
+  template.paymentAmount = ["2100", "3000"].includes(requestedAmount) ? requestedAmount : "3000";
   const requestedMessageToken = String(params.messageToken || "");
   template.paymentMessageToken = /^[a-f0-9]{32}$/i.test(requestedMessageToken) ? requestedMessageToken : "";
   const requestedParentOrigin = String(params.parentOrigin || "");
@@ -85,7 +87,8 @@ function savePaymentProof(payload) {
   const reference = requiredText_(payload.reference, 100, "payment reference");
   if (!/^\d{10}$/.test(mobile)) throw new Error("Invalid 10-digit mobile number.");
   if (!/^[A-Za-z0-9-]{8,80}$/.test(utr)) throw new Error("Enter a valid UTR / transaction reference.");
-  if (String(payload.amount || "650") !== "650") throw new Error("Payment amount must be ₹650, including GST.");
+  const paymentAmount = String(payload.amount || "");
+  if (!["2100", "3000"].includes(paymentAmount)) throw new Error("Payment amount must match the current Paid Application fee (₹3,000) or the verified 30% discounted fee (₹2,100).");
   const base64 = String(payload.fileBase64 || "");
   if (!base64 || base64.length > 7 * 1024 * 1024) throw new Error("Payment screenshot is missing or exceeds the 5 MB file limit.");
   const mime = String(payload.mimeType || "");
@@ -129,7 +132,7 @@ function savePaymentProof(payload) {
       "FORTUNE LOAN SERVICES - PAYMENT DETAILS",
       `Full Name: ${fullName}`,
       `Contact Number: ${mobile}`,
-      "Consultancy Fee: ₹650 including GST",
+      `Consultancy Fee Payment Submitted: ₹${Number(paymentAmount).toLocaleString("en-IN")} including GST`,
       `UPI Transaction ID / UTR Number: ${utr}`,
       `Payment Reference: ${reference}`,
       `Submission Date and Time: ${submittedAt}`,

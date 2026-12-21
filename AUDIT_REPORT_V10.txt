@@ -1,0 +1,54 @@
+FORTUNE LOAN SERVICES – V10 FILE-BY-FILE STATIC AUDIT
+====================================================
+Audit baseline: Fortune_Loan_Services_Redesigned_v9.zip
+Audit scope: all files present in the V9 archive before this V10 maintenance pass.
+
+ARCHIVE AND INVENTORY
+---------------------
+- Original V9 ZIP test: passed (no corrupt archive member reported).
+- Original archive contained 56 files.
+- V10 removes the unused .vscode/launch.json file.
+- No nested ZIP archives were found in the project.
+- Image assets (PNG/JPEG/WEBP) decoded successfully.
+- SVG logo asset is retained.
+
+SOURCE VALIDATION
+-----------------
+- All standalone JavaScript files and the Google Apps Script Code.gs source passed Node syntax checks (Code.gs checked via a temporary .js copy).
+- Inline JavaScript blocks in HTML pages passed `node --check`.
+- All 13 HTML files were parsed with Python's HTMLParser.
+- No duplicate HTML element IDs were detected.
+- CSS opening and closing brace counts matched; parenthesis counts matched.
+- Existing local page routes use Vercel clean URLs and are covered by vercel.json.
+- Project deployment files, API handlers, Apps Script files, assets and setup files are retained.
+
+BUSINESS FLOW REVIEW
+--------------------
+- Free Application: ₹0, promo selection and code entry are disabled/cleared.
+- Paid Application: ₹3,000 inclusive of GST.
+- Promo code format in the current implementation: FLS + DDMMYYYY (India date) + 30.
+- Successful validation: 30% discount; final fee ₹2,100.
+- Payment Status replaces the amount-already-paid field.
+- Dynamic QR is intended to show the applicable final payable amount after promo validation.
+- Appointment page hero copy in the source is:
+  CONNECT · CONSULT · FIND YOUR SOLUTION
+  Book Your Financial Loan Appointment
+  Get Expert Guidance for Your Loan Requirements
+- Appointment confirmation source includes Documents Upload, a close button and contact number 9028346900.
+
+DOCUMENTATION MAINTENANCE
+-------------------------
+- Updated stale fee/promo references in CHANGES_APPLIED.txt,
+  DOCUMENT_UPLOAD_SETUP.txt and RESEND_SETUP.txt.
+- Removed unused .vscode/launch.json.
+
+LIMITATIONS – NOT VERIFIED BY STATIC ZIP AUDIT
+----------------------------------------------
+- Live deployment behavior, browser rendering and responsive appearance.
+- Real UPI payment receipt and payment verification.
+- Resend email delivery (requires configured RESEND_API_KEY).
+- Google Apps Script / Google Drive permissions and live upload.
+- Live WhatsApp handoff and third-party API behavior.
+- Server-side environment variables and production endpoint availability.
+
+A successful syntax or archive check does not prove these external services work.

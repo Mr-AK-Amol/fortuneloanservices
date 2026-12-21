@@ -3,10 +3,6 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!form) return;
 
   const whatsappNumber = "919028346900";
-<<<<<<< HEAD
-=======
-  const MIN_LOAN_AMOUNT = 5000000; // ₹50 Lakh minimum
->>>>>>> origin/main
 
   const dateInput = document.getElementById("aptDate");
   const slotContainer = document.getElementById("aptTimeSlots");
@@ -33,14 +29,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const amountChips = document.querySelectorAll(".apt-amt-chip");
   const progressItems = document.querySelectorAll("[data-progress-step]");
 
-<<<<<<< HEAD
-=======
-  // Minimum loan popup modal elements
-  const minLoanModal = document.getElementById("aptMinLoanModal");
-  const minLoanCopy = document.getElementById("aptMinModalCopy");
-  const minSet50Btn = document.getElementById("aptMinSet50Btn");
-  const minCloseTriggers = document.querySelectorAll("[data-close-min-modal]");
->>>>>>> origin/main
 
   // Live summary panel elements
   const sumMode = document.getElementById("sumMode");
@@ -129,11 +117,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const formatINR = value => {
     const num = Number(value);
-<<<<<<< HEAD
     if (!value || Number.isNaN(num) || num <= 0) return "Enter amount";
-=======
-    if (!value || Number.isNaN(num) || num <= 0) return "Min ₹50 Lakh";
->>>>>>> origin/main
     return "₹" + num.toLocaleString("en-IN");
   };
 
@@ -154,50 +138,6 @@ document.addEventListener("DOMContentLoaded", () => {
     dateInput.value = pickDefaultDate();
   }
 
-<<<<<<< HEAD
-=======
-  // Minimum loan popup modal controls
-  const openMinLoanModal = enteredValue => {
-    if (!minLoanModal) return;
-    if (minLoanCopy) {
-      if (enteredValue && Number(enteredValue) > 0) {
-        minLoanCopy.innerHTML = `You entered <strong>${formatINR(enteredValue)}</strong>. Appointments can only be booked for loan requirements of <strong>₹50,00,000 (₹50 Lakh) or above</strong>.`;
-      } else {
-        minLoanCopy.innerHTML = `Please enter a required loan amount of <strong>₹50,00,000 (₹50 Lakh) or above</strong> to book an appointment.`;
-      }
-    }
-    minLoanModal.hidden = false;
-    document.body.classList.add("modal-open");
-    minSet50Btn?.focus();
-  };
-
-  const closeMinLoanModal = (focusAmount = true) => {
-    if (!minLoanModal) return;
-    minLoanModal.hidden = true;
-    document.body.classList.remove("modal-open");
-    if (focusAmount) {
-      amountInput?.focus();
-      amountInput?.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-  };
-
-  minCloseTriggers.forEach(el => el.addEventListener("click", () => closeMinLoanModal(true)));
-  minSet50Btn?.addEventListener("click", () => {
-    if (amountInput) {
-      amountInput.value = String(MIN_LOAN_AMOUNT);
-      validateSingleField(amountInput);
-      clearError();
-      updateSummary();
-    }
-    closeMinLoanModal(false);
-  });
-  document.addEventListener("keydown", e => {
-    if (e.key === "Escape" && minLoanModal && !minLoanModal.hidden) {
-      closeMinLoanModal(true);
-    }
-  });
-
->>>>>>> origin/main
   // Inline field validation helpers
   const setFieldState = (el, state, message = "") => {
     if (!el) return;
@@ -270,13 +210,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     if (el === amountInput) {
       const num = Number(val);
-<<<<<<< HEAD
       if (!val || Number.isNaN(num) || num <= 0) {
         setFieldState(el, "invalid", "Please enter a valid loan amount greater than zero.");
-=======
-      if (!val || Number.isNaN(num) || num < MIN_LOAN_AMOUNT) {
-        setFieldState(el, "invalid", "Minimum loan amount is ₹50,00,000 (₹50 Lakh). Below this, appointment cannot be booked.");
->>>>>>> origin/main
         return false;
       }
       setFieldState(el, "valid", `Eligible amount: ${formatINR(num)} ✓`);
@@ -303,11 +238,7 @@ document.addEventListener("DOMContentLoaded", () => {
       && (cityInput?.value || "").trim().length >= 2
       && /^[0-9]{6}$/.test(pinCodeInput?.value || "")
 ;
-<<<<<<< HEAD
     const loanDone = !!loanTypeInput?.value && Number(amountInput?.value || 0) > 0;
-=======
-    const loanDone = !!loanTypeInput?.value && Number(amountInput?.value || 0) >= MIN_LOAN_AMOUNT;
->>>>>>> origin/main
 
     const states = [modeDone, dateTimeDone, contactDone, loanDone];
     const firstPending = states.findIndex(done => !done);
@@ -395,11 +326,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (sumTime) sumTime.textContent = slotInput?.value || "Select a time slot";
     if (sumLanguage) sumLanguage.textContent = getSelectedLanguage() || "Select Language";
     if (sumLoan) sumLoan.textContent = loanTypeInput?.value || "Not selected";
-<<<<<<< HEAD
     if (sumAmount) sumAmount.textContent = amountInput?.value ? formatINR(amountInput.value) : "Not specified";
-=======
-    if (sumAmount) sumAmount.textContent = amountInput?.value ? formatINR(amountInput.value) : "Min ₹50 Lakh";
->>>>>>> origin/main
     syncAmountChips();
     updateProgressBar();
   };
@@ -572,18 +499,6 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-<<<<<<< HEAD
-=======
-    // Strict ₹50 Lakh check with popup modal BEFORE submitting/booking
-    const rawAmount = amountInput?.value.trim() || "";
-    const numericAmount = Number(rawAmount);
-    if (!rawAmount || Number.isNaN(numericAmount) || numericAmount < MIN_LOAN_AMOUNT) {
-      validateSingleField(amountInput);
-      showError("Appointment cannot be booked below ₹50 Lakh (₹50,00,000).");
-      openMinLoanModal(rawAmount);
-      return;
-    }
->>>>>>> origin/main
 
     const requiredFields = [nameInput, mobileInput, emailInput, stateInput, cityInput, pinCodeInput, loanTypeInput];
     if (getSelectedMode() === "Client Location") requiredFields.push(clientLocationInput);
@@ -699,14 +614,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-<<<<<<< HEAD
   document.getElementById("aptConfirmClose")?.addEventListener("click", () => {
     if (confirmationCard) confirmationCard.hidden = true;
     if (formCard) { formCard.hidden = false; formCard.scrollIntoView({ behavior: "smooth", block: "start" }); }
   });
 
-=======
->>>>>>> origin/main
   confNewBtn?.addEventListener("click", () => {
     form.reset();
     if (charCount) charCount.textContent = "0 / 400";

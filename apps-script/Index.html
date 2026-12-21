@@ -62,6 +62,7 @@
       };
       const reference = document.getElementById("paymentReference").value.trim();
       const messageToken = "<?= paymentMessageToken ?>";
+      const paymentAmount = "<?= paymentAmount ?>";
       let submitting = false;
 
       const parentOrigin = (() => {
@@ -175,7 +176,7 @@
             mobile,
             utr,
             reference,
-            amount: "650",
+            amount: paymentAmount,
             fileName: file.name,
             mimeType,
             fileBase64
