@@ -1305,8 +1305,8 @@ document.addEventListener("DOMContentLoaded", () => {
         ["Do You Have a Promo Code", promoChoice],
         ["Promo Code", read("promoCode") || "Not provided"],
         ["Promo Code Status", form.dataset.appliedPromoCode ? "VALID" : "NOT APPLIED"],
-        ["Original Consultancy Fee", `₹${baseFee}`], ["Consultancy Fee Discount", `${discountPercent}%`],
-        ["Discount Amount", `₹${discountAmount}`], ["Final Consultancy Fee", `₹${finalFee}`],
+        ["Original Consultancy Fee inl. GST", `₹${baseFee}`], ["Consultancy Fee Discount", `${discountPercent}%`],
+        ["Discount Amount", `₹${discountAmount}`], ["Final Consultancy Fee After Discount", `₹${finalFee}`],
         ["Payment Status", read("paymentStatus")],
         ["Payment Verification Status", finalFee===0?"Not required - 100% promo waiver":"Pending manual verification"],
         ["Consent", form.elements.namedItem("paymentTermsConsent")?.checked ? "Agreed" : "Not agreed"]
