@@ -7,7 +7,7 @@ module.exports = function handler(req, res) {
   if(!payload||typeof payload!=="object"||Array.isArray(payload)) return res.status(400).json({success:false,valid:false,message:"Invalid request."});
   const mode=String(payload.promoChoice||"Yes").trim().toLowerCase();
   if(mode!=="yes") return res.status(400).json({success:false,valid:false,message:"Select YES to apply the promotional offer."});
-  const baseFee=getConsultancyFee(mode);
+  const baseFee=getConsultancyFee(mode, payload.applicationPlan);
   const promo=validatePromoCode(payload.promoCode,new Date(),baseFee,mode);
   if(!promo.valid) return res.status(400).json({success:false,...promo,message:"This promo code is invalid or expired."});
   // Return only customer-facing discount values. Employee identity and prefix stay server-side.

@@ -504,10 +504,16 @@ document.addEventListener("DOMContentLoaded", () => {
     const planSelector=quickModal.querySelector("#qiPlanSelector"), planForm=quickModal.querySelector("#quickInquiryForm"), planIntro=quickModal.querySelector("#qiFormIntro"), selectedPlanBar=quickModal.querySelector("#qiSelectedPlanBar");
     const applyPlan=(plan)=>{
       if(!planForm)return;
-      const isPaid=plan==="paid";
+      const isPaid=plan==="professional"||plan==="premium";
+      const planConfig={
+        free:{label:"FREE APPLICATION · ₹0",fee:0},
+        professional:{label:"PROFESSIONAL APPLICATION · ₹2,999",fee:2999},
+        premium:{label:"PREMIUM APPLICATION · ₹5,999",fee:5999}
+      };
+      const selected=planConfig[plan]||planConfig.free;
       planForm.dataset.applicationPlan=plan;
       planForm.querySelectorAll("[data-plan-terms]").forEach(section=>{
-        section.hidden=section.dataset.planTerms!==(isPaid?"paid":"free");
+        section.hidden=section.dataset.planTerms!==plan;
       });
       planSelector.hidden=true;
       planForm.hidden=false;
@@ -516,7 +522,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if(title)title.hidden=false;
       if(selectedPlanBar){selectedPlanBar.hidden=false;selectedPlanBar.dataset.plan=plan;}
       const label=quickModal.querySelector("#qiSelectedPlanLabel");
-      if(label)label.textContent=isPaid?"PAID APPLICATION · ₹3,000":"FREE APPLICATION · ₹0";
+      if(label)label.textContent=selected.label;
       const promo=planForm.querySelector(".qi-promo-interest-field");
       if(promo)promo.hidden=!isPaid;
       const promoSelect=planForm.elements.namedItem("promoCodeInterest");
@@ -526,7 +532,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const codeInput=planForm.elements.namedItem("promoCode");
       if(codeInput){codeInput.required=false;codeInput.value="";codeInput.disabled=!isPaid;codeInput.setCustomValidity("");}
       const fee=planForm.querySelector("#qiTermsFinalAmount");
-      if(fee)fee.textContent=isPaid?"3,000":"0";
+      if(fee)fee.textContent=selected.fee.toLocaleString("en-IN");
       if(typeof window.flsSyncPlan==="function")window.flsSyncPlan();
     };
     quickModal.querySelectorAll("[data-select-plan]").forEach(button=>button.addEventListener("click",()=>applyPlan(button.dataset.selectPlan)));
@@ -569,7 +575,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const pinInput=quickForm.elements.namedItem("pincode"), stateInput=quickForm.elements.namedItem("state"), cityInput=quickForm.elements.namedItem("city"), pinStatus=document.getElementById("qiPinStatus");
     const qrImage=document.getElementById("qiDynamicQr"), qrAmountText=document.getElementById("qiQrAmountText");
     
-    const feeForSelection=()=>quickForm.dataset.applicationPlan==="free"?0:3000;
+    const feeForSelection=()=>{
+      if(quickForm.dataset.applicationPlan==="premium")return 5999;
+      if(quickForm.dataset.applicationPlan==="professional")return 2999;
+      return 0;
+    };
     const formatINR=value=>Number(value||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
     let validatedPromo=null, appliedPromo=null, lastPromoInputValue=null, promoVersion=0, promoTimer=null, promoController=null, pinTimer=null, pinController=null;
     const showPromoMessage=(message,kind="")=>{if(!promoCodeStatus)return;promoCodeStatus.textContent=message;promoCodeStatus.classList.toggle("is-error",kind==="error");promoCodeStatus.classList.toggle("is-success",kind==="success");};
@@ -598,7 +608,8 @@ document.addEventListener("DOMContentLoaded", () => {
       const waived=paymentReady&&payable===0&&!!appliedPromo;
       if(paymentStatusField)paymentStatusField.hidden=isFree||!paymentReady||waived;
       if(paymentStatusSelect){paymentStatusSelect.required=!isFree&&paymentReady&&!waived;if(waived)paymentStatusSelect.value="Waived by Promo Code";else if(!paymentReady||paymentStatusSelect.value==="Waived by Promo Code")paymentStatusSelect.value="";}
-      if(paymentConsentCopy)paymentConsentCopy.textContent=`I confirm that the information I provide is true, accurate and complete to the best of my knowledge. I authorize Fortune Loan Services to collect, process, store and verify my information for handling my enquiry or application, as applicable. I have read, understood and agree to the ${isFree?"Free Application":"Paid Application"} Terms & Conditions and the Privacy Policy. I consent to receive service-related communications, updates, confirmations and notifications through SMS, Email, WhatsApp or RCS. Promotional and marketing communications are optional and are not a condition for submitting this form or receiving the requested service.`;
+      const selectedPlanName=isFree?"Free Application":quickForm.dataset.applicationPlan==="premium"?"Premium Application":"Professional Application";
+      if(paymentConsentCopy)paymentConsentCopy.textContent=`I confirm that the information I provide is true, accurate and complete to the best of my knowledge. I authorize Fortune Loan Services to collect, process, store and verify my information for handling my enquiry or application, as applicable. I have read, understood and agree to the ${selectedPlanName} Terms & Conditions and the Privacy Policy. I consent to receive service-related communications, updates, confirmations and notifications through SMS, Email, WhatsApp or RCS. Promotional and marketing communications are optional and are not a condition for submitting this form or receiving the requested service.`;
       const termsFinalAmount=document.getElementById("qiTermsFinalAmount");if(termsFinalAmount)termsFinalAmount.textContent=fee.toLocaleString("en-IN");
     };
     const refreshConditionalFields=()=>{
@@ -645,16 +656,20 @@ document.addEventListener("DOMContentLoaded", () => {
           const dateValues=Object.fromEntries(dateParts.map(part=>[part.type,part.value]));
           const expectedCode=`FLS${dateValues.day}${dateValues.month}${dateValues.year}30`;
           verificationOk=code===expectedCode;
-          result=verificationOk?{success:true,valid:true,code,discountPercent:30,baseConsultancyFee:3000,discountAmount:900,finalConsultancyFee:2100,paymentWaived:false}:{success:false,valid:false,message:"This promo code is invalid or expired. Please call our Founder & Director for today's code."};
+          const baseFee=feeForSelection();
+          const discountAmount=verificationOk?Math.round(baseFee*0.30):0;
+          const finalConsultancyFee=baseFee-discountAmount;
+          result=verificationOk?{success:true,valid:true,code,discountPercent:30,baseConsultancyFee:baseFee,discountAmount,finalConsultancyFee,paymentWaived:false}:{success:false,valid:false,message:"This promo code is invalid or expired. Please call our Founder & Director for today's code."};
         }else{
-          const response=await fetch("/api/validate-promo",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({promoCode:code,promoChoice:mode}),signal:controller.signal});
+          const response=await fetch("/api/validate-promo",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({promoCode:code,promoChoice:mode,applicationPlan:quickForm.dataset.applicationPlan||"professional"}),signal:controller.signal});
           result=await response.json().catch(()=>({}));
           verificationOk=response.ok&&result.success===true&&result.valid===true;
         }
         if(version!==promoVersion||code!==promoCodeInput.value.trim().toUpperCase())return;
         if(!verificationOk){const msg=result.message||"Invalid promo code.";promoCodeInput.setCustomValidity(msg);showPromoMessage(msg,"error");syncPaymentUI();syncQuickInquiryForm();return;}
         promoCodeInput.setCustomValidity("");validatedPromo=result;appliedPromo=result;showPromoMessage(`${result.discountPercent}% OFF applied. Discounted consultancy fee: ₹${formatINR(result.finalConsultancyFee)}.` ,"success");syncPaymentUI();syncQuickInquiryForm();
-        const modal=document.createElement("div");modal.className="qi-promo-success-modal";modal.innerHTML=`<div class="qi-promo-success-backdrop"></div><section class="qi-promo-success-card" role="dialog" aria-modal="true"><div class="qi-promo-confetti" aria-hidden="true">${Array.from({length:42},(_,i)=>`<span style="--confetti-x:${(i*37)%100}%;--confetti-color:${["#d6a53c","#0b4b8c","#e66b36","#36a879"][i%4]};--confetti-rotate:${i*29}deg;--confetti-delay:${(i%12)*-.23}s"></span>`).join("")}</div><div class="qi-promo-success-icon">✓</div><h2>🎉 PROMO CODE APPLIED!</h2><p class="qi-promo-success-offer"><strong>${result.discountPercent}% OFF</strong></p><p class="qi-promo-success-copy">${"PAID APPLICATION FEE – ₹3,000"}<br>Base amount: ₹${feeForSelection().toLocaleString("en-IN")}<br>Discount: ${result.discountPercent}% (₹${formatINR(result.discountAmount)})<br><strong>Final payable amount: ₹${formatINR(result.finalConsultancyFee)}</strong>${Number(result.finalConsultancyFee)>0?"<br>Pay the discounted amount using the QR code.":"<br>QR payment is not required."}</p><button class="qi-promo-continue" type="button">CONTINUE</button></section>`;document.body.appendChild(modal);document.body.classList.add("qi-promo-open");modal.querySelector(".qi-promo-continue").addEventListener("click",()=>{modal.remove();document.body.classList.remove("qi-promo-open");promoCodeInput.focus();},{once:true});
+        const selectedPlanName=quickForm.dataset.applicationPlan==="premium"?"PREMIUM APPLICATION":quickForm.dataset.applicationPlan==="professional"?"PROFESSIONAL APPLICATION":"APPLICATION";
+        const modal=document.createElement("div");modal.className="qi-promo-success-modal";modal.innerHTML=`<div class="qi-promo-success-backdrop"></div><section class="qi-promo-success-card" role="dialog" aria-modal="true"><div class="qi-promo-confetti" aria-hidden="true">${Array.from({length:42},(_,i)=>`<span style="--confetti-x:${(i*37)%100}%;--confetti-color:${["#d6a53c","#0b4b8c","#e66b36","#36a879"][i%4]};--confetti-rotate:${i*29}deg;--confetti-delay:${(i%12)*-.23}s"></span>`).join("")}</div><div class="qi-promo-success-icon">✓</div><h2>🎉 PROMO CODE APPLIED!</h2><p class="qi-promo-success-offer"><strong>${result.discountPercent}% OFF</strong></p><p class="qi-promo-success-copy">${selectedPlanName} FEE – ₹${feeForSelection().toLocaleString("en-IN")}<br>Base amount: ₹${feeForSelection().toLocaleString("en-IN")}<br>Discount: ${result.discountPercent}% (₹${formatINR(result.discountAmount)})<br><strong>Final payable amount: ₹${formatINR(result.finalConsultancyFee)}</strong>${Number(result.finalConsultancyFee)>0?"<br>Pay the discounted amount using the QR code.":"<br>QR payment is not required."}</p><button class="qi-promo-continue" type="button">CONTINUE</button></section>`;document.body.appendChild(modal);document.body.classList.add("qi-promo-open");modal.querySelector(".qi-promo-continue").addEventListener("click",()=>{modal.remove();document.body.classList.remove("qi-promo-open");promoCodeInput.focus();},{once:true});
       }catch(error){if(error.name==="AbortError")return;const msg="Promo code could not be verified. Please try again.";promoCodeInput.setCustomValidity(msg);showPromoMessage(msg,"error");syncPaymentUI();syncQuickInquiryForm();}},350);
     };
     function syncQuickInquiryForm(){
@@ -666,7 +681,8 @@ document.addEventListener("DOMContentLoaded", () => {
       const promoReady=isFree|| (mode==="No"? !promoCodeInput?.value.trim() : ((mode==="Yes"||mode==="Aamin Khan")&&!!appliedPromo));
       const valid=quickForm.checkValidity(), submitting=quickForm.dataset.unifiedSubmitting==="true";
       if(finalSubmitButton)finalSubmitButton.disabled=!quickForm.dataset.applicationPlan||!agreed||!paymentOk||!promoReady||!valid||submitting;
-      if(paymentStatus){paymentStatus.textContent=isFree?(!agreed?"Agree to the Free Application Terms & Conditions and Privacy Policy to enable submission.":!valid?"Complete all required fields to enable submission.":"Free Application selected. No consultancy payment is required."):!agreed?"Agree to the Paid Application Terms & Conditions and Privacy Policy to enable submission.":!promoReady?"Verify your promo code before submitting.":!paymentOk?(waived?"Your fee is waived.":"Complete payment using the QR code, then select Paid."):!valid?"Complete all required fields and verify any promo code.":waived?"100% discount applied. No payment is due.":"Payment marked as Paid; it remains subject to manual verification.";}
+      const selectedPlanName=isFree?"Free Application":quickForm.dataset.applicationPlan==="premium"?"Premium Application":"Professional Application";
+      if(paymentStatus){paymentStatus.textContent=isFree?(!agreed?"Agree to the Free Application Terms & Conditions and Privacy Policy to enable submission.":!valid?"Complete all required fields to enable submission.":"Free Application selected. No consultancy payment is required."):!agreed?`Agree to the ${selectedPlanName} Terms & Conditions and Privacy Policy to enable submission.`:!promoReady?"Verify your promo code before submitting.":!paymentOk?(waived?"Your fee is waived.":"Complete payment using the QR code, then mark payment as Paid."):!valid?"Complete all required fields and verify any promo code.":waived?"100% discount applied. No payment is due.":"Payment marked as Paid; it remains subject to manual verification.";}
     }
     const openDailyPromoModal=()=>{
       if(document.querySelector(".qi-daily-promo-modal"))return;
@@ -1306,10 +1322,10 @@ document.addEventListener("DOMContentLoaded", () => {
     let modal = document.getElementById("fortuneSubmissionSuccessModal");
     if (modal) return modal;
     const style = document.createElement("style");
-    style.textContent = `#fortuneSubmissionSuccessModal{position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(5,18,36,.58);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}#fortuneSubmissionSuccessModal.is-visible{display:flex}#fortuneSubmissionSuccessModal .fss-card{position:relative;width:min(100%,480px);background:#fff;border-radius:22px;padding:30px 26px;text-align:center;box-shadow:0 24px 80px #00152e55;color:#10284c}#fortuneSubmissionSuccessModal .fss-close{position:absolute;right:13px;top:12px;width:36px;height:36px;border:0;border-radius:50%;background:#edf2f8;color:#10284c;font-size:24px;cursor:pointer}#fortuneSubmissionSuccessModal .fss-contact{display:block;margin-top:10px;color:#58677b;font-size:12px}#fortuneSubmissionSuccessModal .fss-contact a{display:inline-block;margin-top:4px;color:#0b4b8c;font-weight:900;text-decoration:none}#fortuneSubmissionSuccessModal .fss-icon{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;margin:0 auto 16px;background:#e9f8ef;color:#16834a;font-size:34px;font-weight:900}#fortuneSubmissionSuccessModal h2{margin:0 0 10px;font-size:clamp(23px,5vw,30px)}#fortuneSubmissionSuccessModal p{line-height:1.6;color:#5d6b7d;margin:8px 0}#fortuneSubmissionSuccessModal .fss-id{display:block;margin:16px 0;padding:13px 12px;border:1px dashed #c5a45d;border-radius:10px;background:#fffaf0;color:#092c58;font-weight:800;overflow-wrap:anywhere}#fortuneSubmissionSuccessModal .fss-ok{display:inline-block;margin-top:15px;min-width:140px;padding:13px 25px;border:0;border-radius:10px;background:#092c58;color:#fff;font-weight:800;text-decoration:none;cursor:pointer}`;
+    style.textContent = `#fortuneSubmissionSuccessModal{position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(5,18,36,.58);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}#fortuneSubmissionSuccessModal.is-visible{display:flex}#fortuneSubmissionSuccessModal .fss-card{position:relative;width:min(100%,480px);background:#fff;border-radius:22px;padding:30px 26px;text-align:center;box-shadow:0 24px 80px #00152e55;color:#10284c}#fortuneSubmissionSuccessModal .fss-close{position:absolute;right:13px;top:12px;width:36px;height:36px;border:0;border-radius:50%;background:#edf2f8;color:#10284c;font-size:24px;cursor:pointer}#fortuneSubmissionSuccessModal .fss-contact{display:block;margin-top:10px;color:#58677b;font-size:12px}#fortuneSubmissionSuccessModal .fss-contact a{display:inline-block;margin-top:4px;color:#0b4b8c;font-weight:900;text-decoration:none}#fortuneSubmissionSuccessModal .fss-icon{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;margin:0 auto 16px;background:#e9f8ef;color:#16834a;font-size:34px;font-weight:900}#fortuneSubmissionSuccessModal h2{margin:0 0 10px;font-size:clamp(23px,5vw,30px)}#fortuneSubmissionSuccessModal p{line-height:1.6;color:#5d6b7d;margin:8px 0}#fortuneSubmissionSuccessModal .fss-id{display:block;margin:16px 0;padding:13px 12px;border:1px dashed #c5a45d;border-radius:10px;background:#fffaf0;color:#092c58;font-weight:800;overflow-wrap:anywhere}#fortuneSubmissionSuccessModal .fss-ok{display:inline-block;margin-top:15px;min-width:140px;padding:13px 25px;border:0;border-radius:10px;background:#092c58;color:#fff;font-weight:800;text-decoration:none;cursor:pointer}#fortuneSubmissionSuccessModal .fss-appointment{display:inline-block;margin:15px 8px 0;min-width:140px;padding:13px 25px;border:0;border-radius:10px;background:#0b6b67;color:#fff;font-weight:800;text-decoration:none;cursor:pointer}#fortuneSubmissionSuccessModal .fss-appointment[hidden]{display:none}`;
     document.head.appendChild(style);
     modal = document.createElement("div"); modal.id = "fortuneSubmissionSuccessModal"; modal.setAttribute("aria-hidden","true");
-    modal.innerHTML = `<section class="fss-card" role="dialog" aria-modal="true" aria-labelledby="fssTitle"><button type="button" class="fss-close" id="fssClose" aria-label="Close">×</button><div class="fss-icon" aria-hidden="true">✓</div><h2 id="fssTitle">Submission Successful!</h2><p id="fssMessage">Your form has been submitted successfully.</p><span class="fss-id" id="fssApplicationId"></span><p>✅ Application Submitted Successfully! Thank you for submitting your application. We have received your details and will contact you soon.</p><a class="fss-ok" id="fssOk" href="https://www.fortuneloan.services/documents-upload">DOCUMENTS UPLOAD</a><span class="fss-contact">For any queries, contact us:<br><a href="tel:+919028346900">9028346900</a></span></section>`;
+    modal.innerHTML = `<section class="fss-card" role="dialog" aria-modal="true" aria-labelledby="fssTitle"><button type="button" class="fss-close" id="fssClose" aria-label="Close">×</button><div class="fss-icon" aria-hidden="true">✓</div><h2 id="fssTitle">Submission Successful!</h2><p id="fssMessage">Your form has been submitted successfully.</p><span class="fss-id" id="fssApplicationId"></span><p>✅ Application Submitted Successfully! Thank you for submitting your application. We have received your details and will contact you soon.</p><a class="fss-ok" id="fssOk" href="https://www.fortuneloan.services/documents-upload">DOCUMENTS UPLOAD</a><a class="fss-appointment" id="fssBookAppointment" href="/book-appointment" hidden>BOOK APPOINTMENT</a><span class="fss-contact">For any queries, contact us:<br><a href="tel:+919028346900">9028346900</a></span></section>`;
     document.body.appendChild(modal); return modal;
   };
   document.addEventListener("submit", async event => {
@@ -1324,7 +1340,8 @@ document.addEventListener("DOMContentLoaded", () => {
       const paymentConsent = form.elements.namedItem("paymentTermsConsent");
       if (!paymentConsent?.checked) {
         const status = document.getElementById("qiPaymentStatus");
-        if (status) status.textContent = `Please agree to the ${form.dataset.applicationPlan==="free"?"Free Application":"Paid Application"} Terms & Conditions and Privacy Policy before submitting.`;
+        const planName=form.dataset.applicationPlan==="free"?"Free Application":form.dataset.applicationPlan==="premium"?"Premium Application":"Professional Application";
+        if (status) status.textContent = `Please agree to the ${planName} Terms & Conditions and Privacy Policy before submitting.`;
         return;
       }
       const paymentStatusSelect = form.elements.namedItem("paymentStatus");
@@ -1361,7 +1378,8 @@ document.addEventListener("DOMContentLoaded", () => {
       const read = name => String(form.elements.namedItem(name)?.value || "").trim();
       const isSalaried = read("employmentType") === "Salaried";
       const promoChoice = read("promoCodeInterest") || "No";
-      const baseFee = Number(form.dataset.baseConsultancyFee || (form.dataset.applicationPlan==="free"?0:3000));
+      const planName=form.dataset.applicationPlan==="free"?"Free Application":form.dataset.applicationPlan==="premium"?"Premium Application":"Professional Application";
+      const baseFee = Number(form.dataset.baseConsultancyFee || (form.dataset.applicationPlan==="free"?0:form.dataset.applicationPlan==="premium"?5999:2999));
       const discountPercent = Number(form.dataset.discountPercent || 0);
       const discountAmount = Number(form.dataset.discountAmount || 0);
       const finalFee = Number(form.dataset.finalConsultancyFee || baseFee);
@@ -1375,7 +1393,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ["Do You Have a Promo Code", promoChoice],
         ["Promo Code", read("promoCode") || "Not provided"],
         ["Promo Code Status", form.dataset.appliedPromoCode ? "VALID" : "NOT APPLIED"],
-        ["Application Plan", form.dataset.applicationPlan==="free"?"Free Application":"Paid Application"], ["Original Consultancy Fee incl. GST", `₹${baseFee}`], ["Consultancy Fee Discount", `${discountPercent}%`],
+        ["Application Plan", planName], ["Original Consultancy Fee incl. GST", `₹${baseFee}`], ["Consultancy Fee Discount", `${discountPercent}%`],
         ["Discount Amount", `₹${discountAmount}`], ["Final Consultancy Fee After Discount", `₹${finalFee}`],
         ["Payment Status", read("paymentStatus")],
         ["Payment Verification Status", finalFee===0?"Not required - 100% promo waiver":"Pending manual verification"],
@@ -1446,6 +1464,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const modal = ensureSubmissionModal();
+    const bookAppointment = modal.querySelector("#fssBookAppointment");
+    if (bookAppointment) {
+      const plan = form.id === "quickInquiryForm" ? form.dataset.applicationPlan : "";
+      bookAppointment.hidden = plan !== "professional" && plan !== "premium";
+    }
     const modalMessage = modal.querySelector("#fssMessage");
     modalMessage.textContent = waWindow
       ? `${config.label} form processed. WhatsApp opened with the details; tap Send in WhatsApp to complete delivery. ${emailMessage}`

@@ -3763,7 +3763,7 @@ button, .btn, [role="button"] { white-space: normal; }
 .quick-inquiry-modal{position:fixed;inset:0;z-index:3000;display:none;place-items:center;padding:24px}
 .quick-inquiry-modal.is-open{display:grid}
 .quick-inquiry-overlay{position:absolute;inset:0;background:rgba(7,20,39,.58);backdrop-filter:blur(5px)}
-.quick-inquiry-card{position:relative;z-index:1;width:min(920px,100%);max-height:calc(100dvh - 32px);overflow:auto;margin:0 auto;padding:clamp(22px,4vw,40px);border:1px solid #e5eaf1;border-radius:22px;background:#fff;box-shadow:0 20px 60px rgba(7,20,39,.28);color:#10284c}
+.quick-inquiry-card{position:relative;z-index:1;width:min(1120px,100%);max-height:calc(100dvh - 32px);overflow:auto;margin:0 auto;padding:clamp(22px,4vw,40px);border:1px solid #e5eaf1;border-radius:22px;background:#fff;box-shadow:0 20px 60px rgba(7,20,39,.28);color:#10284c}
 .quick-inquiry-close{position:absolute;z-index:2;right:15px;top:12px;width:42px;height:42px;border:0;border-radius:50%;background:#f0f3f8;color:#10284c;font-size:28px;cursor:pointer}
 .quick-inquiry-open{overflow:hidden}
 .quick-inquiry-logo{display:block;width:min(190px,55%);height:auto;object-fit:contain;margin:0 auto 18px}
@@ -4317,7 +4317,8 @@ MIT License, Copyright (c) vinodjangid07, vinodjangid07 (Vinod Jangid), PapaUiis
 .quick-inquiry-card .section-kicker{text-align:center}
 .quick-inquiry-card h2{text-align:left;font-size:clamp(25px,3vw,34px);margin:4px 0 7px}
 .quick-inquiry-intro{text-align:left;margin:0 0 22px;max-width:650px}
-.quick-inquiry-close{display:none!important}
+.quick-inquiry-topbar .quick-inquiry-close{position:static;display:inline-flex!important;align-items:center;justify-content:center;justify-self:end;width:38px;height:38px;border:1px solid #dce5ee;border-radius:50%;background:#f4f7fa;color:#123552;font-size:27px;line-height:1;cursor:pointer;transition:background .2s ease,color .2s ease,transform .2s ease}
+.quick-inquiry-topbar .quick-inquiry-close:hover{background:#123552;color:#fff;transform:rotate(90deg)}
 @media(max-width:650px){
  .quick-inquiry-topbar{grid-template-columns:72px minmax(0,1fr);grid-template-rows:68px auto;gap:10px;margin-bottom:16px;padding-bottom:12px}
  .quick-inquiry-brand{grid-column:1;grid-row:1}
@@ -4325,10 +4326,9 @@ MIT License, Copyright (c) vinodjangid07, vinodjangid07 (Vinod Jangid), PapaUiis
  .quick-inquiry-top-title{grid-column:1/-1;grid-row:2;text-align:center}
  .quick-inquiry-top-title .section-kicker{font-size:9px;letter-spacing:.6px;text-align:center}
  .quick-inquiry-top-title>span{font-size:10px}
- .quick-inquiry-visit{grid-column:2;grid-row:1;justify-self:end;min-height:32px;padding:0 10px;font-size:10px}
+ .quick-inquiry-topbar .quick-inquiry-close{grid-column:2;grid-row:1;width:34px;height:34px}
  .quick-inquiry-card h2,.quick-inquiry-intro{text-align:left}
 }
-@media(max-width:360px){.quick-inquiry-visit{padding:0 8px;font-size:10px}}
 
 
 /* ==========================================================================
@@ -5310,36 +5310,46 @@ MIT License, Copyright (c) vinodjangid07, vinodjangid07 (Vinod Jangid), PapaUiis
 .quick-inquiry-card .qi-plan-intro .section-kicker{display:inline-flex;align-items:center;justify-content:center;margin:0 0 10px;padding:7px 13px;border:1px solid rgba(201,164,93,.38);border-radius:999px;background:#fffaf0;color:#946d22;font-size:11px;font-weight:900;letter-spacing:1.7px}
 .quick-inquiry-card .qi-plan-intro h2{margin:8px 0 9px;text-align:center;color:#092c58;font-family:'Plus Jakarta Sans',Inter,sans-serif;font-size:clamp(25px,3.4vw,36px);font-weight:800;line-height:1.16;letter-spacing:-.8px}
 .quick-inquiry-card .qi-plan-intro p{max-width:650px;margin:0 auto;color:#64748b;font-size:14px;line-height:1.65;text-align:center}
-.quick-inquiry-card .qi-plan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:stretch;margin:0 auto 20px}
-.quick-inquiry-card .qi-plan-card{position:relative;display:flex;flex-direction:column;min-width:0;min-height:100%;padding:25px 23px 22px;overflow:hidden;border:1px solid #e2e8f0;border-radius:22px;background:linear-gradient(155deg,#fff 0%,#f8fbff 100%);box-shadow:0 12px 32px rgba(9,44,88,.09);color:#10284c;transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease}
+.quick-inquiry-card .qi-plan-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch;margin:0 auto 20px}
+.quick-inquiry-card .qi-plan-card{position:relative;display:flex;flex-direction:column;min-width:0;height:100%;min-height:100%;padding:25px 23px 22px;overflow:hidden;border:1px solid #e2e8f0;border-radius:22px;background:linear-gradient(155deg,#fff 0%,#f8fbff 100%);box-shadow:0 12px 32px rgba(9,44,88,.09);color:#10284c;transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease}
 .quick-inquiry-card .qi-plan-card::before{position:absolute;top:0;left:0;width:100%;height:5px;content:'';background:linear-gradient(90deg,#c9a45d,#f2d58e)}
 .quick-inquiry-card .qi-plan-card:hover{transform:translateY(-6px);border-color:#c9a45d;box-shadow:0 22px 46px rgba(9,44,88,.16)}
-.quick-inquiry-card .qi-plan-paid{border-color:rgba(201,164,93,.65);background:linear-gradient(155deg,#fffdf8 0%,#fff 58%,#f7faff 100%);box-shadow:0 16px 38px rgba(9,44,88,.12)}
-.quick-inquiry-card .qi-plan-paid::before{height:6px;background:linear-gradient(90deg,#092c58,#c9a45d,#f2d58e)}
+.quick-inquiry-card .qi-plan-professional{border-color:rgba(201,164,93,.65);background:linear-gradient(155deg,#fffdf8 0%,#fff 58%,#f7faff 100%);box-shadow:0 16px 38px rgba(9,44,88,.12)}
+.quick-inquiry-card .qi-plan-professional::before{height:6px;background:linear-gradient(90deg,#092c58,#c9a45d,#f2d58e)}
+.quick-inquiry-card .qi-plan-premium{border-color:rgba(11,107,103,.42);background:linear-gradient(155deg,#f6fffd 0%,#fff 58%,#fffaf0 100%);box-shadow:0 16px 38px rgba(11,107,103,.12)}
+.quick-inquiry-card .qi-plan-premium::before{height:6px;background:linear-gradient(90deg,#0b6b67,#d7b76a,#092c58)}
 .quick-inquiry-card .qi-plan-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px;flex-wrap:wrap}
 .quick-inquiry-card .qi-plan-tag{display:inline-flex;align-items:center;min-height:28px;padding:6px 11px;border:1px solid #e5eaf1;border-radius:999px;background:#f3f6fb;color:#53647c;font-size:9px;font-weight:900;letter-spacing:1.1px;line-height:1.2}
-.quick-inquiry-card .qi-plan-paid .qi-plan-tag{border-color:#ead8ae;background:#fff7e5;color:#87621e}
+.quick-inquiry-card .qi-plan-professional .qi-plan-tag{border-color:#ead8ae;background:#fff7e5;color:#87621e}
+.quick-inquiry-card .qi-plan-premium .qi-plan-tag{border-color:#b9ddd8;background:#edf9f7;color:#0b6b67}
 .quick-inquiry-card .qi-plan-price{display:inline-flex;align-items:baseline;color:#092c58;font-family:'Plus Jakarta Sans',Inter,sans-serif;font-size:clamp(25px,3vw,32px);font-weight:900;letter-spacing:-1px;white-space:nowrap;line-height:1.1}
+.quick-inquiry-card .qi-plan-card-price{display:flex;flex:none;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;margin:0 0 14px;padding:12px 16px;border:1px solid rgba(11,107,103,.12);border-radius:12px;background:rgba(255,255,255,.78);box-sizing:border-box}
+.quick-inquiry-card .qi-plan-card-footer{display:flex;flex-direction:column;width:100%;margin-top:auto}
+.quick-inquiry-card .qi-plan-card-price small{color:#64748b;font-size:9px;font-weight:900;letter-spacing:1.2px}
+.quick-inquiry-card .qi-plan-card-price strong{color:#123552;font-family:'Plus Jakarta Sans',Inter,sans-serif;font-size:26px;font-weight:900;line-height:1}
+.quick-inquiry-card .qi-plan-professional .qi-plan-card-price{border-color:rgba(200,164,93,.28);background:#fffaf0}
+.quick-inquiry-card .qi-plan-premium .qi-plan-card-price{border-color:rgba(11,107,103,.24);background:#edf9f7}
 .quick-inquiry-card .qi-plan-card h3{margin:0 0 9px;color:#092c58;font-family:'Plus Jakarta Sans',Inter,sans-serif;font-size:21px;font-weight:800;line-height:1.25}
 .quick-inquiry-card .qi-plan-card>p{margin:0 0 16px;color:#64748b;font-size:13px;line-height:1.6}
-.quick-inquiry-card .qi-plan-card ul{display:grid;gap:10px;margin:0 0 22px;padding:0;list-style:none}
+.quick-inquiry-card .qi-plan-card ul{display:grid;flex:1 1 auto;gap:10px;margin:0 0 22px;padding:0;list-style:none;align-content:start}
 .quick-inquiry-card .qi-plan-card li{position:relative;margin:0;padding:0 0 0 25px;color:#34445c;font-size:12.5px;line-height:1.5}
 .quick-inquiry-card .qi-plan-card li::before{position:absolute;left:0;top:0;display:grid;width:17px;height:17px;place-items:center;border-radius:50%;background:#e8f5ee;color:#16804a;content:''}
 .quick-inquiry-card .qi-plan-card li::after{position:absolute;top:6px;left:5px;width:7px;height:4px;border-bottom:2px solid #08766e;border-left:2px solid #08766e;content:'';transform:rotate(-45deg)}
-.quick-inquiry-card .qi-plan-paid li::before{background:#fff2d6;color:#9a6c16}
-.quick-inquiry-card .qi-plan-paid li::after{border-color:#9a701f}
+.quick-inquiry-card .qi-plan-professional li::before,.quick-inquiry-card .qi-plan-premium li::before{background:#fff2d6;color:#9a6c16}
+.quick-inquiry-card .qi-plan-professional li::after,.quick-inquiry-card .qi-plan-premium li::after{border-color:#9a701f}
 .quick-inquiry-card .qi-plan-button,.quick-inquiry-card .qi-go-website{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:49px;margin-top:auto;padding:12px 18px;border:0;border-radius:13px;color:#fff;font-family:Inter,sans-serif;font-size:13px;font-weight:900;letter-spacing:.15px;text-decoration:none;cursor:pointer;overflow:hidden;isolation:isolate;transition:transform .22s ease,box-shadow .22s ease,filter .22s ease}
 .quick-inquiry-card .qi-plan-button::before,.quick-inquiry-card .qi-go-website::before{position:absolute;z-index:-1;inset:0;content:'';background:linear-gradient(110deg,rgba(255,255,255,0) 20%,rgba(255,255,255,.22) 48%,rgba(255,255,255,0) 75%);transform:translateX(-130%);transition:transform .65s ease}
 .quick-inquiry-card .qi-plan-button:hover::before,.quick-inquiry-card .qi-go-website:hover::before{transform:translateX(130%)}
 .quick-inquiry-card .qi-plan-button:hover,.quick-inquiry-card .qi-go-website:hover{transform:translateY(-3px);filter:brightness(1.06)}
 .quick-inquiry-card .qi-plan-button:active,.quick-inquiry-card .qi-go-website:active{transform:translateY(0) scale(.985)}
 .quick-inquiry-card .qi-plan-button-free{background:linear-gradient(115deg,#123e70,#092c58);box-shadow:0 10px 22px rgba(9,44,88,.24)}
-.quick-inquiry-card .qi-plan-button-paid{background:linear-gradient(115deg,#e4bd68,#b88935);box-shadow:0 10px 22px rgba(184,137,53,.27)}
+.quick-inquiry-card .qi-plan-button-professional{background:linear-gradient(115deg,#e4bd68,#b88935);box-shadow:0 10px 22px rgba(184,137,53,.27)}
+.quick-inquiry-card .qi-plan-button-premium{background:linear-gradient(115deg,#0b6b67,#123552);box-shadow:0 10px 22px rgba(11,107,103,.27)}
 .quick-inquiry-card .qi-plan-button span,.quick-inquiry-card .qi-go-website span{font-size:17px;line-height:1}
 .quick-inquiry-card .qi-go-website{display:flex;width:max-content;min-width:190px;margin:0 auto 15px;background:linear-gradient(115deg,#c9a45d,#9d762d);box-shadow:0 9px 20px rgba(157,118,45,.22)}
 .quick-inquiry-card .qi-plan-disclaimer{max-width:760px;margin:0 auto;color:#7b8798;font-size:10.5px;line-height:1.55;text-align:center}
 .quick-inquiry-card .qi-plan-button:focus-visible,.quick-inquiry-card .qi-go-website:focus-visible{outline:3px solid rgba(201,164,93,.45);outline-offset:3px}
-@media(max-width:680px){.quick-inquiry-card .qi-plan-grid{grid-template-columns:1fr;gap:14px}.quick-inquiry-card .qi-plan-card{padding:21px 19px 19px}.quick-inquiry-card .qi-plan-intro{margin-bottom:18px}.quick-inquiry-card .qi-plan-card ul{gap:8px;margin-bottom:18px}.quick-inquiry-card .qi-plan-disclaimer{font-size:10px}}
+@media(max-width:900px){.quick-inquiry-card .qi-plan-grid{grid-template-columns:1fr;gap:14px}.quick-inquiry-card .qi-plan-card{padding:21px 19px 19px}.quick-inquiry-card .qi-plan-intro{margin-bottom:18px}.quick-inquiry-card .qi-plan-card ul{gap:8px;margin-bottom:18px}.quick-inquiry-card .qi-plan-disclaimer{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.quick-inquiry-card .qi-plan-card,.quick-inquiry-card .qi-plan-button,.quick-inquiry-card .qi-go-website,.quick-inquiry-card .qi-plan-button::before,.quick-inquiry-card .qi-go-website::before{transition:none!important}}
 
 /* Modern emerald, navy and gold application-plan theme */
@@ -5383,12 +5393,12 @@ MIT License, Copyright (c) vinodjangid07, vinodjangid07 (Vinod Jangid), PapaUiis
 .quick-inquiry-card .qi-plan-free::before{
   background:linear-gradient(90deg,#0b6b67,#5bc1b5);
 }
-.quick-inquiry-card .qi-plan-paid{
+.quick-inquiry-card .qi-plan-professional{
   border-color:rgba(200,164,93,.55);
   background:linear-gradient(155deg,#fffdf7 0%,#fff8e8 100%);
   box-shadow:0 14px 34px rgba(145,108,38,.12);
 }
-.quick-inquiry-card .qi-plan-paid::before{
+.quick-inquiry-card .qi-plan-professional::before{
   background:linear-gradient(90deg,#c8a45d,#edcf89,#d19f43);
 }
 .quick-inquiry-card .qi-plan-tag{
@@ -5396,7 +5406,7 @@ MIT License, Copyright (c) vinodjangid07, vinodjangid07 (Vinod Jangid), PapaUiis
   background:#edf8f6;
   color:#0b6b67;
 }
-.quick-inquiry-card .qi-plan-paid .qi-plan-tag{
+.quick-inquiry-card .qi-plan-professional .qi-plan-tag{
   border-color:rgba(200,164,93,.32);
   background:#fff4d8;
   color:#8a641f;
@@ -5409,7 +5419,7 @@ MIT License, Copyright (c) vinodjangid07, vinodjangid07 (Vinod Jangid), PapaUiis
   background:#daf3ef;
   color:#08766e;
 }
-.quick-inquiry-card .qi-plan-paid li::before{
+.quick-inquiry-card .qi-plan-professional li::before{
   background:#f6e8bd;
   color:#9a701f;
 }
@@ -5417,7 +5427,7 @@ MIT License, Copyright (c) vinodjangid07, vinodjangid07 (Vinod Jangid), PapaUiis
   background:linear-gradient(110deg,#0b6b67,#16877f);
   box-shadow:0 12px 24px rgba(11,107,103,.24);
 }
-.quick-inquiry-card .qi-plan-button-paid{
+.quick-inquiry-card .qi-plan-button-professional{
   background:linear-gradient(110deg,#b88a32,#dabf79);
   color:#fff;
   box-shadow:0 12px 24px rgba(184,137,53,.24);
@@ -5485,7 +5495,7 @@ MIT License, Copyright (c) vinodjangid07, vinodjangid07 (Vinod Jangid), PapaUiis
     0 10px 0 rgba(11,107,103,.08),
     inset 0 1px 0 rgba(255,255,255,.95);
 }
-.quick-inquiry-card .qi-plan-paid:hover{
+.quick-inquiry-card .qi-plan-professional:hover{
   transform:translateY(-11px) perspective(1000px) rotateX(2deg) rotateY(2deg);
   box-shadow:
     0 30px 52px rgba(145,108,38,.20),
@@ -5508,11 +5518,11 @@ MIT License, Copyright (c) vinodjangid07, vinodjangid07 (Vinod Jangid), PapaUiis
 .quick-inquiry-card .qi-plan-card:hover::after{
   transform:scale(1.18);
 }
-.quick-inquiry-card .qi-plan-paid{
+.quick-inquiry-card .qi-plan-professional{
   border-width:2px;
-  transform:translateY(-3px);
+  transform:none;
 }
-.quick-inquiry-card .qi-plan-paid:hover{
+.quick-inquiry-card .qi-plan-professional:hover{
   transform:translateY(-11px) perspective(1000px) rotateX(2deg) rotateY(2deg);
 }
 .quick-inquiry-card .qi-plan-top{
@@ -5577,7 +5587,7 @@ MIT License, Copyright (c) vinodjangid07, vinodjangid07 (Vinod Jangid), PapaUiis
   font-size:14px;
   transition:transform .22s ease,box-shadow .22s ease,filter .22s ease;
 }
-.quick-inquiry-card .qi-plan-button-paid{
+.quick-inquiry-card .qi-plan-button-professional{
   color:#fff;
   border-color:rgba(155,116,36,.38);
 }
@@ -5599,8 +5609,8 @@ MIT License, Copyright (c) vinodjangid07, vinodjangid07 (Vinod Jangid), PapaUiis
 @media(max-width:680px){
   .quick-inquiry-card{border-radius:20px}
   .quick-inquiry-card .quick-inquiry-topbar{margin:-8px -8px 14px;padding:8px 8px 10px}
-  .quick-inquiry-card .qi-plan-paid{transform:none}
-  .quick-inquiry-card .qi-plan-paid:hover{transform:translateY(-5px)}
+  .quick-inquiry-card .qi-plan-professional{transform:none}
+  .quick-inquiry-card .qi-plan-professional:hover{transform:translateY(-5px)}
   .quick-inquiry-card .qi-plan-card h3{font-size:21px}
   .quick-inquiry-card .qi-plan-card>p{min-height:0;font-size:14px}
   .quick-inquiry-card .qi-plan-card li{font-size:13px;line-height:1.55}
@@ -5910,6 +5920,16 @@ MIT License, Copyright (c) vinodjangid07, vinodjangid07 (Vinod Jangid), PapaUiis
   background:linear-gradient(135deg,#c8a45d,#b88a32);
   color:#fff;
   box-shadow:0 8px 16px rgba(184,137,53,.18);
+}
+.quick-inquiry-card .qi-selected-plan-bar[data-plan="professional"]{
+  border-color:rgba(200,164,93,.38);
+  background:linear-gradient(135deg,#fff9e9,#fffdf8);
+  box-shadow:0 8px 22px rgba(184,137,53,.10);
+}
+.quick-inquiry-card .qi-selected-plan-bar[data-plan="premium"]{
+  border-color:rgba(11,107,103,.28);
+  background:linear-gradient(135deg,#edf9f7,#fffdf8);
+  box-shadow:0 8px 22px rgba(11,107,103,.10);
 }
 @media(max-width:600px){
   .quick-inquiry-card .qi-selected-plan-bar{
@@ -6580,4 +6600,173 @@ MIT License, Copyright (c) vinodjangid07, vinodjangid07 (Vinod Jangid), PapaUiis
   color:#d92d20;
   font-size:18px;
   line-height:1;
+}
+
+/* Purple gradient palette for the application plan cards */
+.quick-inquiry-card .qi-plan-free{
+  border-color:#ded2f4;
+  background:linear-gradient(155deg,#fdfbff 0%,#f2ebfc 100%);
+  box-shadow:0 16px 36px rgba(103,70,153,.12);
+}
+.quick-inquiry-card .qi-plan-free::before{
+  background:linear-gradient(90deg,#9b7bc9,#c8b4e8);
+}
+.quick-inquiry-card .qi-plan-professional{
+  border-color:#c4a8e8;
+  background:linear-gradient(155deg,#fcfaff 0%,#eee3fb 100%);
+  box-shadow:0 16px 38px rgba(103,70,153,.16);
+}
+.quick-inquiry-card .qi-plan-professional::before{
+  background:linear-gradient(90deg,#7650ad,#b28cdd,#d3b9ef);
+}
+.quick-inquiry-card .qi-plan-premium{
+  border-color:#ad8bd7;
+  background:linear-gradient(155deg,#f8f3ff 0%,#e6d8f8 100%);
+  box-shadow:0 16px 38px rgba(91,54,142,.18);
+}
+.quick-inquiry-card .qi-plan-premium::before{
+  background:linear-gradient(90deg,#573384,#8052b6,#b795dc);
+}
+.quick-inquiry-card .qi-plan-free .qi-plan-tag,
+.quick-inquiry-card .qi-plan-professional .qi-plan-tag,
+.quick-inquiry-card .qi-plan-premium .qi-plan-tag{
+  border-color:#d7c7ec;
+  background:#f3edfb;
+  color:#63458e;
+}
+.quick-inquiry-card .qi-plan-popular{
+  border-color:#8863b8;
+  background:linear-gradient(120deg,#674198,#8055b4);
+  color:#fff;
+}
+.quick-inquiry-card .qi-plan-card h3,
+.quick-inquiry-card .qi-plan-card-price strong{
+  color:#3f285f;
+}
+.quick-inquiry-card .qi-plan-card li::before{
+  background:#e9def7;
+  color:#694598;
+}
+.quick-inquiry-card .qi-plan-card li::after{
+  border-color:#674198;
+}
+.quick-inquiry-card .qi-plan-card-price{
+  border-color:#dfd2ef;
+  background:rgba(255,255,255,.82);
+}
+.quick-inquiry-card .qi-plan-professional .qi-plan-card-price{
+  border-color:#d1b9eb;
+  background:#f8f2ff;
+}
+.quick-inquiry-card .qi-plan-premium .qi-plan-card-price{
+  border-color:#c2a8e2;
+  background:#f1e8fc;
+}
+.quick-inquiry-card .qi-plan-button-free,
+.quick-inquiry-card .qi-plan-button-professional,
+.quick-inquiry-card .qi-plan-button-premium{
+  background:linear-gradient(115deg,#7851ad,#56327f);
+  box-shadow:0 10px 22px rgba(86,50,127,.25);
+}
+.quick-inquiry-card .qi-plan-premium .qi-plan-button-premium{
+  background:linear-gradient(115deg,#60388f,#402360);
+  box-shadow:0 12px 26px rgba(64,35,96,.30);
+}
+.quick-inquiry-card .qi-plan-card:hover{
+  border-color:#9c79c6;
+  box-shadow:0 26px 46px rgba(91,54,142,.20),0 8px 0 rgba(111,74,159,.08),inset 0 1px 0 rgba(255,255,255,.95);
+}
+.quick-inquiry-card .qi-plan-free{
+  border-color:#bfd5f6;
+  background:linear-gradient(155deg,#fbfdff 0%,#eaf3ff 100%);
+  box-shadow:0 16px 36px rgba(43,102,185,.13);
+}
+.quick-inquiry-card .qi-plan-free::before{
+  background:linear-gradient(90deg,#2563eb,#60a5fa);
+}
+.quick-inquiry-card .qi-plan-free .qi-plan-tag{
+  border-color:#c6daf8;
+  background:#edf5ff;
+  color:#2255a4;
+}
+.quick-inquiry-card .qi-plan-free li::before{
+  background:#dceaff;
+  color:#2563eb;
+}
+.quick-inquiry-card .qi-plan-free li::after{
+  border-color:#2563eb;
+}
+.quick-inquiry-card .qi-plan-free .qi-plan-card-price{
+  border-color:#c8dcf8;
+  background:#f2f7ff;
+}
+.quick-inquiry-card .qi-plan-button-free{
+  background:linear-gradient(115deg,#3478e5,#2054ad);
+  box-shadow:0 10px 22px rgba(37,99,235,.25);
+}
+.quick-inquiry-card .qi-plan-professional{
+  border-color:#c4a8e8;
+  background:linear-gradient(155deg,#fcfaff 0%,#eee3fb 100%);
+  box-shadow:0 16px 38px rgba(103,70,153,.16);
+}
+.quick-inquiry-card .qi-plan-professional::before{
+  background:linear-gradient(90deg,#7650ad,#b28cdd,#d3b9ef);
+}
+.quick-inquiry-card .qi-plan-professional .qi-plan-tag{
+  border-color:#d7c7ec;
+  background:#f3edfb;
+  color:#63458e;
+}
+.quick-inquiry-card .qi-plan-professional .qi-plan-popular{
+  border-color:#8863b8;
+  background:linear-gradient(120deg,#674198,#8055b4);
+  color:#fff;
+}
+.quick-inquiry-card .qi-plan-professional li::before{
+  background:#e9def7;
+  color:#694598;
+}
+.quick-inquiry-card .qi-plan-professional li::after{
+  border-color:#674198;
+}
+.quick-inquiry-card .qi-plan-professional .qi-plan-card-price{
+  border-color:#d1b9eb;
+  background:#f8f2ff;
+}
+.quick-inquiry-card .qi-plan-button-professional{
+  background:linear-gradient(115deg,#7851ad,#56327f);
+  box-shadow:0 10px 22px rgba(86,50,127,.25);
+}
+.quick-inquiry-card .qi-plan-premium{
+  border-color:#edcf96;
+  background:linear-gradient(155deg,#fffdf8 0%,#fff2d9 100%);
+  box-shadow:0 16px 38px rgba(169,117,40,.16);
+}
+.quick-inquiry-card .qi-plan-premium::before{
+  background:linear-gradient(90deg,#bd8128,#e9bd63,#f3d996);
+}
+.quick-inquiry-card .qi-plan-premium .qi-plan-tag{
+  border-color:#efd7a9;
+  background:#fff7e8;
+  color:#8a5b17;
+}
+.quick-inquiry-card .qi-plan-premium .qi-plan-popular{
+  border-color:#bd8128;
+  background:linear-gradient(120deg,#a96e1e,#d09a3d);
+  color:#fff;
+}
+.quick-inquiry-card .qi-plan-premium li::before{
+  background:#f8e8c5;
+  color:#a96e1e;
+}
+.quick-inquiry-card .qi-plan-premium li::after{
+  border-color:#a96e1e;
+}
+.quick-inquiry-card .qi-plan-premium .qi-plan-card-price{
+  border-color:#efd7a9;
+  background:#fff8e9;
+}
+.quick-inquiry-card .qi-plan-premium .qi-plan-button-premium{
+  background:linear-gradient(115deg,#c48a2c,#946019);
+  box-shadow:0 12px 26px rgba(148,96,25,.25);
 }
