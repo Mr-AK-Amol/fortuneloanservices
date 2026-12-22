@@ -506,15 +506,17 @@ document.addEventListener("DOMContentLoaded", () => {
       if(!planForm)return;
       const isPaid=plan==="professional"||plan==="premium";
       const planConfig={
-        free:{label:"FREE APPLICATION · ₹0",fee:0},
-        professional:{label:"PROFESSIONAL APPLICATION · ₹2,999",fee:2999},
-        premium:{label:"PREMIUM APPLICATION · ₹5,999",fee:5999}
+        free:{label:"FREE APPLICATION · ₹0",name:"Free Application",fee:0},
+        professional:{label:"PROFESSIONAL APPLICATION · ₹2,999",name:"Professional Application",fee:2999},
+        premium:{label:"PREMIUM APPLICATION · ₹5,999",name:"Premium Application",fee:5999}
       };
       const selected=planConfig[plan]||planConfig.free;
       planForm.dataset.applicationPlan=plan;
       planForm.querySelectorAll("[data-plan-terms]").forEach(section=>{
-        section.hidden=section.dataset.planTerms!==plan;
+        section.hidden=section.dataset.planTerms==="free"?plan!=="free":!isPaid;
       });
+      planForm.querySelectorAll("[data-terms-plan-name]").forEach(node=>{node.textContent=selected.name;});
+      planForm.querySelectorAll("[data-terms-plan-fee]").forEach(node=>{node.textContent=selected.fee.toLocaleString("en-IN");});
       planSelector.hidden=true;
       planForm.hidden=false;
       if(planIntro)planIntro.hidden=false;
