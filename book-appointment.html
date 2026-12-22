@@ -123,6 +123,7 @@
                         <strong>Phone Call</strong>
                         <small>Our advisor calls your mobile</small>
                       </span>
+                      <span class="apt-radio-effects" aria-hidden="true"></span>
                     </span>
                   </label>
 
@@ -137,6 +138,7 @@
                         <strong>Video Call</strong>
                         <small>WhatsApp or Google Meet</small>
                       </span>
+                      <span class="apt-radio-effects" aria-hidden="true"></span>
                     </span>
                   </label>
 
@@ -151,6 +153,7 @@
                         <strong>Office Visit</strong>
                         <small>Meet us in Mumbai or Pune</small>
                       </span>
+                      <span class="apt-radio-effects" aria-hidden="true"></span>
                     </span>
                   </label>
 
@@ -165,6 +168,7 @@
                         <strong>At My Location</strong>
                         <small>Request a meeting at your location, subject to confirmation</small>
                       </span>
+                      <span class="apt-radio-effects" aria-hidden="true"></span>
                     </span>
                   </label>
                 </div>
@@ -172,7 +176,7 @@
                 <div class="apt-field apt-span-2 apt-client-location-wrap" id="aptClientLocationWrap" hidden>
                   <label for="aptClientLocation">
                     <span>Your Preferred Meeting Address</span>
-                    <span class="apt-badge-req">Required</span>
+                    <span class="apt-badge-req" aria-hidden="true">*</span>
                   </label>
                   <div class="apt-textarea-shell">
                     <textarea id="aptClientLocation" name="clientLocation" rows="2" maxlength="300" autocomplete="street-address" placeholder="Enter the address where you would like to meet"></textarea>
@@ -184,7 +188,7 @@
                   <div class="apt-field">
                     <label for="aptDate">
                       <span>Appointment Date</span>
-                      <span class="apt-badge-req">Required</span>
+                      <span class="apt-badge-req" aria-hidden="true">*</span>
                     </label>
                     <div class="apt-input-shell">
                       <span class="apt-field-icon" aria-hidden="true">
@@ -195,9 +199,9 @@
                   </div>
 
                   <div class="apt-field">
-                    <label>
+                    <label for="aptPreferredLanguage">
                       <span>Preferred Language</span>
-                      <span class="apt-badge-req">Required</span>
+                      <span class="apt-badge-req" aria-hidden="true">*</span>
                     </label>
                     <div class="apt-input-shell apt-select-shell">
                       <span class="apt-field-icon" aria-hidden="true">🌐</span>
@@ -212,9 +216,9 @@
                 </div>
 
                 <div class="apt-field apt-slots-field">
-                  <label>
+                  <label for="aptTimeSlotSelect">
                     <span>Choose a 30-Minute Time Slot (IST)</span>
-                    <span class="apt-badge-req">Required</span>
+                    <span class="apt-badge-req" aria-hidden="true">*</span>
                   </label>
                   <input type="hidden" id="aptTimeSlot" name="timeSlot" required/>
                   <div class="apt-slots-grouped" id="aptTimeSlots" role="group" aria-label="Available appointment time slots"></div>
@@ -235,7 +239,7 @@
                   <div class="apt-field">
                     <label for="aptName">
                       <span>Full Name</span>
-                      <span class="apt-badge-req">Required</span>
+                      <span class="apt-badge-req" aria-hidden="true">*</span>
                     </label>
                     <div class="apt-input-shell">
                       <span class="apt-field-icon" aria-hidden="true">
@@ -249,7 +253,7 @@
                   <div class="apt-field">
                     <label for="aptMobile">
                       <span>Mobile / WhatsApp Number</span>
-                      <span class="apt-badge-req">Required</span>
+                      <span class="apt-badge-req" aria-hidden="true">*</span>
                     </label>
                     <div class="apt-input-shell apt-has-prefix">
                       <span class="apt-prefix" aria-hidden="true">🇮🇳 +91</span>
@@ -261,7 +265,7 @@
                   <div class="apt-field apt-span-2">
                     <label for="aptEmail">
                       <span>Email Address</span>
-                      <span class="apt-badge-req">Required</span>
+                      <span class="apt-badge-req" aria-hidden="true">*</span>
                     </label>
                     <div class="apt-input-shell">
                       <span class="apt-field-icon" aria-hidden="true">
@@ -273,7 +277,7 @@
                   </div>
 
                   <div class="apt-field">
-                    <label for="aptState"><span>State</span><span class="apt-badge-req">Required</span></label>
+                    <label for="aptState"><span>State</span><span class="apt-badge-req" aria-hidden="true">*</span></label>
                     <div class="apt-input-shell">
                       <input type="text" id="aptState" name="state" required autocomplete="address-level1" placeholder="Enter state"/>
                     </div>
@@ -281,7 +285,7 @@
                   </div>
 
                   <div class="apt-field">
-                    <label for="aptCity"><span>City</span><span class="apt-badge-req">Required</span></label>
+                    <label for="aptCity"><span>City</span><span class="apt-badge-req" aria-hidden="true">*</span></label>
                     <div class="apt-input-shell">
                       <input type="text" id="aptCity" name="city" required autocomplete="address-level2" placeholder="Enter city"/>
                     </div>
@@ -289,7 +293,7 @@
                   </div>
 
                   <div class="apt-field apt-span-2">
-                    <label for="aptPinCode"><span>PIN Code</span><span class="apt-badge-req">Required</span></label>
+                    <label for="aptPinCode"><span>PIN Code</span><span class="apt-badge-req" aria-hidden="true">*</span></label>
                     <div class="apt-input-shell">
                       <input type="tel" id="aptPinCode" name="pinCode" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required autocomplete="postal-code" placeholder="6-digit PIN code"/>
                     </div>
@@ -313,7 +317,7 @@
                   <div class="apt-field">
                     <label for="aptLoanType">
                       <span>Loan Type</span>
-                      <span class="apt-badge-req">Required</span>
+                      <span class="apt-badge-req" aria-hidden="true">*</span>
                     </label>
                     <div class="apt-input-shell apt-select-shell">
                       <span class="apt-field-icon" aria-hidden="true">
@@ -370,8 +374,8 @@
 
                   <div class="apt-field apt-span-2">
                     <label for="aptAmount">
-                      <span>Required Loan Amount (₹) *</span>
-                      <span class="apt-badge-req">Required</span>
+                      <span>Loan Amount (₹)</span>
+                      <span class="apt-badge-req" aria-hidden="true">*</span>
                     </label>
                     <div class="apt-input-shell apt-has-prefix">
                       <span class="apt-prefix apt-prefix-inr" aria-hidden="true">₹</span>

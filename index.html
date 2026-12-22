@@ -59,7 +59,6 @@
 <p class="hero-text">Get expert guidance and explore the right loan solutions for your personal and business needs.</p>
 <div class="hero-actions">
 <a class="btn btn-primary" href="#loans">Find Your Loan Option <span>↗</span></a>
-<a class="btn btn-book-apt" href="/book-appointment">Book Appointment <span>📅</span></a>
 <a class="btn btn-ghost" href="#process">Our Process <span>▶</span></a>
 </div>
 <div class="trust-row">
@@ -129,13 +128,58 @@
         <button class="quick-inquiry-visit" type="button">VISIT SITE <span aria-hidden="true">↗</span></button>
       </div>
       <section class="qi-plan-selector" id="qiPlanSelector" aria-labelledby="qiPlanHeading">
-        <div class="qi-plan-intro"><span class="section-kicker">CHOOSE YOUR APPLICATION JOURNEY</span><h2 id="qiPlanHeading">Select Your Loan Application Plan</h2><p>Choose the service level that suits your requirements, or continue directly to our website.</p></div>
+        <div class="qi-plan-intro"><span class="section-kicker">CHOOSE YOUR APPLICATION JOURNEY</span><h2 id="qiPlanHeading">Compare Loan Application Plans</h2><p class="qi-plan-highlight">Compare the support included in each plan and choose the option that suits your needs.</p></div>
         <div class="qi-plan-grid">
-          <article class="qi-plan-card qi-plan-free"><div class="qi-plan-top"><span class="qi-plan-tag">BASIC SUPPORT</span><span class="qi-plan-price">₹0</span></div><h3>Free Application</h3><p>Submit your details and documents directly to our team.</p><ul><li>Zero consultancy fee</li><li>Direct application and document sharing</li><li>Application status updates</li><li>No consultation or appointment booking</li><li>Processing timeline: up to 90 days</li></ul><button type="button" class="qi-plan-button qi-plan-button-free" data-select-plan="free">Choose Free Application <span>↗</span></button></article>
-          <article class="qi-plan-card qi-plan-paid"><div class="qi-plan-top"><span class="qi-plan-tag">PERSONALISED ASSISTANCE</span><span class="qi-plan-price">₹3,000</span></div><h3>Paid Application</h3><p>Get structured guidance through your loan application journey.</p><ul><li>Professional loan consultation</li><li>Document verification and analysis</li><li>Appointment booking facility</li><li>Application documentation assistance</li><li>Target timeline: up to 30 days</li></ul><button type="button" class="qi-plan-button qi-plan-button-paid" data-select-plan="paid">Choose Paid Application <span>↗</span></button></article>
+          <article class="qi-plan-card qi-plan-free">
+            <div class="qi-plan-top"><span class="qi-plan-tag">BASIC SUPPORT</span><span class="qi-plan-price">₹0</span></div>
+            <h3>Free Application</h3>
+            <p>Complete the basic application and submit it directly to our team.</p>
+            <ul>
+              <li>Free online loan application submission</li>
+              <li>Basic loan eligibility information</li>
+              <li>Direct document upload facility</li>
+              <li>Standard application status updates</li>
+              <li>Basic document checklist</li>
+              <li>Loan category selection assistance</li>
+              <li>WhatsApp application confirmation</li>
+              <li>Application reference ID</li>
+              <li>Standard processing queue</li>
+              <li>Self-service application tracking</li>
+              <li>Email communication support</li>
+              <li>No consultancy fee</li>
+              <li>Loan disbursement period: up to 90 days</li>
+            </ul>
+            <button type="button" class="qi-plan-button qi-plan-button-free" data-select-plan="free">Choose Free Application <span>↗</span></button>
+          </article>
+          <article class="qi-plan-card qi-plan-paid">
+            <div class="qi-plan-top"><span class="qi-plan-popular">MOST ASSISTED</span><span class="qi-plan-tag">PERSONALISED ASSISTANCE</span><span class="qi-plan-price">₹3,000</span></div>
+            <h3>Paid Application</h3>
+            <p>Receive complete, personalised assistance throughout your application journey.</p>
+            <ul>
+              <li>Professional loan consultation</li>
+              <li>Detailed loan eligibility assessment</li>
+              <li>Personalised loan guidance</li>
+              <li>Complete document verification</li>
+              <li>Financial profile analysis</li>
+              <li>Loan documentation assistance</li>
+              <li>Suitable lender identification</li>
+              <li>Dedicated relationship manager</li>
+              <li>Appointment booking facility</li>
+              <li>One-to-one loan expert appointment</li>
+              <li>Home / Office Visit Facility</li>
+              <li>Application preparation assistance</li>
+              <li>Follow-up coordination with Banks / NBFCs</li>
+              <li>Priority application handling</li>
+              <li>Regular application progress updates</li>
+              <li>Guidance on improving loan eligibility</li>
+              <li>Post-submission assistance</li>
+              <li>Loan disbursement period: up to 30 days</li>
+            </ul>
+            <button type="button" class="qi-plan-button qi-plan-button-paid" data-select-plan="paid">Choose Paid Application <span>↗</span></button>
+          </article>
         </div>
         <button type="button" class="qi-go-website" id="qiGoWebsite">Go to Website <span>↗</span></button>
-        <p class="qi-plan-disclaimer">Timelines are indicative and depend on applicant eligibility, credit profile, complete documentation and lender assessment. Loan approval and disbursement are not guaranteed.</p>
+        <p class="qi-plan-disclaimer qi-plan-disclaimer-highlight">Timelines are indicative and depend on applicant eligibility, credit profile, complete documentation and lender assessment. Loan approval and disbursement are not guaranteed.</p>
       </section>
       <div class="qi-selected-plan-bar" id="qiSelectedPlanBar" hidden><span id="qiSelectedPlanLabel">Selected plan</span><button type="button" id="qiChangePlan">Change Plan</button></div>
       <h2 id="quickInquiryTitle" hidden>Tell us what you need.</h2>
@@ -164,25 +208,54 @@
             <small id="qiPromoStatus" aria-live="polite" role="status"></small>
           </label>
         </div>
-        <section class="qi-payment-terms" aria-labelledby="qiTermsTitle">
-          <h3 id="qiTermsTitle">FORTUNE LOAN SERVICES</h3>
-          <p><strong>TERMS &amp; CONDITIONS</strong></p>
+        <section class="qi-plan-terms" data-plan-terms="free" hidden>
+          <h4>FORTUNE LOAN SERVICES</h4>
+          <h5>FREE APPLICATION – TERMS &amp; CONDITIONS</h5>
           <ol>
-            <li><strong> Consultancy Fee &amp; Payment Obligations:</strong> The Paid Application consultancy fee is ₹3,000 (Rupees Three Thousand Only), inclusive of applicable GST. A valid, officially issued promo code may provide a discount on this consultancy fee. The final payable amount is displayed before payment and must be paid through Fortune Loan Services' officially authorized channels. Free Application carries no consultancy fee.</li>
-            <li><strong> Third-Party Financial Institution Charges:</strong> Consultancy fees are independent of charges imposed by banks, NBFCs or lenders, including application, login, processing, legal, valuation, technical and documentation charges. Such charges are payable separately and Fortune Loan Services is not responsible for third-party charges or changes thereto.</li>
-            <li><strong> Professional &amp; Facilitation Fees:</strong> Professional consultancy, loan facilitation and documentation fees may range from 0.6% to 6% of the sanctioned loan amount. The applicable fee depends on profile, creditworthiness, category, complexity and services required, and is disclosed with GST and payment terms before collection.</li>
-            <li><strong> Loan Eligibility, Approval &amp; Sanction:</strong> Eligibility assessments are indicative only and do not guarantee sanction or disbursement. Final eligibility, amount, interest rate, tenure and schedule are determined exclusively by the concerned Bank/NBFC/Lender & Financial Institution.</li>
-            <li><strong> Payment Evidence &amp; Verification:</strong> Share valid payment evidence for the final applicable consultancy fee with Aamin Khan through the official Fortune Loan Services WhatsApp channel. Verification must match official payment records; an unverified screenshot or claim is not proof of successful payment.</li>
-            <li><strong> Fee Finality &amp; Non-Refundable Policy:</strong> Consultancy and professional fees are non-refundable after commencement or for work and milestones already performed, subject to applicable law. Independent lender rejection or non-disbursement does not automatically entitle the customer to a refund for services properly rendered. Duplicate, excess or incorrectly collected amounts will be addressed after verification.</li>
-            <li><strong> Confidentiality, Data Protection &amp; Document Authorization:</strong> Customer information and documents will be handled with reasonable safeguards. No document or personal information shall be submitted or shared with a Bank, NBFC, lender or third party without prior explicit authorization, except where legally required or permitted.</li>
-            <li><strong> Customer Declaration &amp; Document Authenticity:</strong> The customer confirms that submitted information and documents are genuine, accurate, complete and legally obtained. Fortune Loan Services may discontinue assistance where material inaccuracies, suspected fraud or unlawful documents are identified.</li>
-            <li><strong> Scope of Services &amp; Responsibility:</strong> Services are limited to the agreed consultancy and facilitation scope. Fortune Loan Services is not liable for independent lending decisions, policy changes, third-party delays or circumstances outside its reasonable control.</li>
-            <li><strong> Complaints, Disputes &amp; Grievance Handling:</strong> Grievances may be communicated through the company's official contact channels. Genuine complaints will be reviewed fairly and reasonable resolution efforts made. Applicable consumer remedies remain available.</li>
-            <li><strong> Modification of Terms:</strong> Terms may be updated when required. Revised terms will be made available before acceptance of relevant services and changes will not apply retrospectively except where lawfully permissible.</li>
-            <li><strong> Governing Law &amp; Jurisdiction:</strong> These terms are governed by applicable Indian law, with disputes addressed before the competent legal forum having jurisdiction.</li>
-            <li><strong> Binding Acceptance:</strong> By requesting or availing services and accepting the applicable fee conditions, the customer acknowledges that these terms have been read, understood and agreed, and that loan approval or disbursement is not guaranteed.</li>
+            <li><strong>Free Application Fee:</strong> The Free Application plan is available at ₹0 (Rupees Zero Only). Customers can submit their basic loan application without paying any consultancy or application submission fee to Fortune Loan Services. No payment is required to access the standard Free Application services.</li>
+            <li><strong>Services Included:</strong> The Free Application includes:
+              <ul><li>Basic loan application submission.</li><li>Online customer registration.</li><li>Basic customer information collection.</li><li>Standard loan document checklist.</li><li>Document upload facility.</li><li>Basic loan category identification.</li><li>Preliminary application review.</li><li>General loan-related information.</li><li>Standard application status updates.</li><li>Basic communication regarding application requirements.</li><li>Self-service application tracking facility.</li><li>General guidance regarding the application process.</li></ul>
+            </li>
+            <li><strong>Payment Obligations:</strong> Customers selecting the Free Application plan are not required to pay any consultancy or application submission fee for the services included in this plan. Any optional paid service or additional professional assistance will be communicated separately and will require the customer's prior acceptance before payment.</li>
+            <li><strong>Upgrade to Paid Application:</strong> Customers using the Free Application plan may voluntarily upgrade to the Paid Application plan to access additional personalised loan consultation, detailed eligibility assessment, professional documentation assistance, priority application handling and other specialised services. The standard Paid Application consultancy fee is ₹3,000 (inclusive of applicable GST), subject to valid promotional discounts, if any. Upgrading is entirely optional and requires separate customer consent.</li>
+            <li><strong>Third-Party Financial Institution Charges:</strong> The Free Application plan does not cover independent charges imposed by Banks, NBFCs or lenders, including login, processing, legal, valuation, technical and documentation charges. Such charges, wherever applicable, are determined by the respective financial institution and must be paid separately by the customer.</li>
+            <li><strong>Additional Professional &amp; Facilitation Fees:</strong> Specialised professional consultancy, customised loan facilitation, additional documentation services or other services outside the Free Application scope may attract separate professional fees ranging from 0.6% to 6% of the sanctioned loan amount, depending on the nature and complexity of the services. Such fees are not included in the Free Application plan and will not be automatically charged. The scope of work, applicable amount, GST and payment terms must be disclosed separately and accepted in writing by the customer before collection.</li>
+            <li><strong>Indicative Processing Timeline:</strong> Any displayed application processing timeline, including a period of up to 90 days, is indicative only and does not constitute a guaranteed loan approval or disbursement deadline. Actual processing depends on document completeness, customer eligibility, lender requirements and the assessment process of the concerned financial institution.</li>
+            <li><strong>Loan Eligibility &amp; Approval:</strong> Submission of a Free Application does not guarantee loan eligibility, approval, sanction or disbursement. Final loan eligibility, sanctioned amount, interest rate, tenure and repayment schedule are determined exclusively by the concerned Bank, NBFC, lender or financial institution.</li>
+            <li><strong>Payment Evidence &amp; Verification:</strong> No consultancy fee payment is required for the standard Free Application plan. However, if the customer voluntarily opts for any separately chargeable service, payment must be made through Fortune Loan Services' officially authorised payment channels. Customers must share valid payment evidence with Aamin Khan through the official Fortune Loan Services WhatsApp channel, wherever applicable. All such payments are subject to verification against official payment records.</li>
+            <li><strong>Fee Finality &amp; Refund Policy:</strong> Since the standard Free Application carries ₹0 consultancy fees, no refund is applicable for the Free Application submission itself. If a customer voluntarily purchases any separately chargeable service, its applicable refund conditions will be disclosed and agreed upon before payment. Duplicate, excess or incorrectly collected amounts will be addressed after verification, subject to applicable law.</li>
+            <li><strong>Confidentiality &amp; Document Authorization:</strong> Customer information and documents will be handled with reasonable safeguards. No documents or personal information will be submitted to a Bank, NBFC, lender or third party without prior explicit customer authorization, except where legally required or permitted.</li>
+            <li><strong>Customer Declaration:</strong> Customers must provide genuine, accurate, complete and legally obtained documents and information. Fortune Loan Services may discontinue assistance if material inaccuracies, suspected fraud or unlawful documents are identified.</li>
+            <li><strong>Complaints, Modifications &amp; Governing Law:</strong> Customers may raise complaints through official company contact channels. Fortune Loan Services may update these terms when required, with revised terms made available before acceptance of relevant services. These terms are governed by applicable Indian law, and disputes will be addressed before the competent legal forum having jurisdiction.</li>
+            <li><strong>Binding Acceptance:</strong> By selecting the Free Application plan and submitting the application, the customer confirms that these Terms &amp; Conditions have been read, understood and accepted, including the free service scope, third-party charge conditions, optional paid service conditions and applicable policies.</li>
           </ol>
-          <label class="quick-inquiry-consent shared-consent-label"><input type="checkbox" id="qiPaymentConsent" name="paymentTermsConsent" value="Agreed"><span>I have read and agree to these Terms &amp; Conditions. The Paid Application consultancy fee is ₹3,000 (inclusive of GST), subject to a valid promo code confirmed through official channels. Free Application carries no consultancy fee.</span></label>
+          <p class="application-terms-important"><strong>IMPORTANT:</strong> The Free Application allows customers to submit their loan application without paying any consultancy or application submission fee to Fortune Loan Services. It provides basic application support and standard services only. Detailed personalised consultation, specialised facilitation and priority assistance are not included. Free application submission does not guarantee loan approval, sanction or disbursement.</p>
+        </section>
+        <section class="qi-plan-terms" data-plan-terms="paid" hidden>
+          <h4>FORTUNE LOAN SERVICES</h4>
+          <h5>PAID APPLICATION – TERMS &amp; CONDITIONS</h5>
+          <ol>
+            <li><strong>Paid Application Fee:</strong> The standard Paid Application consultancy fee is ₹3,000 (Rupees Three Thousand Only), inclusive of applicable GST. A valid, officially issued promo code may provide a discount. The final payable amount will be displayed before payment.</li>
+            <li><strong>Services Included:</strong> The Paid Application includes:
+              <ul><li>Professional loan consultation.</li><li>Detailed loan eligibility assessment.</li><li>Personalised loan guidance.</li><li>Financial profile analysis.</li><li>Document verification and review.</li><li>Loan documentation assistance.</li><li>Suitable lender identification assistance.</li><li>Dedicated relationship manager.</li><li>Appointment booking facility.</li><li>One-to-one loan expert appointment.</li><li>Home / Office Visit Facility.</li><li>Application preparation assistance.</li><li>Follow-up coordination with Banks / NBFCs.</li><li>Priority application handling.</li><li>Regular application progress updates.</li><li>Guidance on improving loan eligibility.</li><li>Post-submission assistance.</li></ul>
+            </li>
+            <li><strong>Payment Obligations:</strong> Customers selecting the Paid Application plan must pay the applicable consultancy fee through Fortune Loan Services' officially authorised payment channels. Paid Application services will commence after successful payment verification, subject to the agreed service scope.</li>
+            <li><strong>Promo Code Policy:</strong> Only valid and officially issued promo codes will be accepted. Any applicable discount will be calculated against the standard ₹3,000 consultancy fee. The final payable amount will be displayed before payment.</li>
+            <li><strong>Third-Party Financial Institution Charges:</strong> The ₹3,000 consultancy fee does not include independent charges imposed by Banks, NBFCs or lenders, including login, processing, legal, valuation, technical and documentation charges. Such charges must be paid separately wherever applicable.</li>
+            <li><strong>Additional Professional &amp; Facilitation Fees:</strong> Any professional consultancy, specialised loan facilitation or documentation service outside the Paid Application services may attract additional fees ranging from 0.6% to 6% of the sanctioned loan amount. Such fees are not automatically included in the ₹3,000 fee. The scope, amount, applicable GST and payment terms must be disclosed separately and accepted in writing before collection.</li>
+            <li><strong>Indicative Processing Timeline:</strong> The displayed timeline of up to 30 days is indicative only and is not a guaranteed loan approval or disbursement deadline. Actual processing depends on complete documents, customer eligibility and lender assessment.</li>
+            <li><strong>Loan Eligibility &amp; Approval:</strong> Detailed eligibility assessment and professional guidance do not guarantee loan approval or disbursement. Final loan eligibility, amount, interest rate, tenure and repayment schedule are determined exclusively by the concerned Bank, NBFC, lender or financial institution.</li>
+            <li><strong>Payment Evidence &amp; Verification:</strong> Customers must share valid payment evidence with Aamin Khan through the official Fortune Loan Services WhatsApp channel. All payments are subject to verification against official payment records. An unverified screenshot or payment claim is not proof of successful payment.</li>
+            <li><strong>Fee Finality &amp; Refund Policy:</strong> The Paid Application consultancy fee is non-refundable after commencement of services or for work and milestones already performed, subject to applicable law. Lender rejection or non-disbursement does not automatically entitle the customer to a refund for services properly rendered. Duplicate, excess or incorrectly collected amounts will be addressed after verification.</li>
+            <li><strong>Confidentiality &amp; Document Authorization:</strong> Customer information and documents will be handled with reasonable safeguards. No documents or personal information will be submitted to a Bank, NBFC, lender or third party without prior explicit customer authorization, except where legally required or permitted.</li>
+            <li><strong>Customer Declaration:</strong> Customers must provide genuine, accurate, complete and legally obtained documents and information. Fortune Loan Services may discontinue assistance if material inaccuracies, suspected fraud or unlawful documents are identified.</li>
+            <li><strong>Complaints, Modifications &amp; Governing Law:</strong> Customers may raise complaints through official company contact channels. Fortune Loan Services may update these terms when required, with revised terms made available before acceptance of relevant services. These terms are governed by applicable Indian law, and disputes will be addressed before the competent legal forum having jurisdiction.</li>
+            <li><strong>Binding Acceptance:</strong> By selecting the Paid Application plan and proceeding with payment, the customer confirms that these Terms &amp; Conditions have been read, understood and accepted, including the consultancy fee, additional charge conditions, service scope and refund policy.</li>
+          </ol>
+          <p class="application-terms-important"><strong>IMPORTANT:</strong> The Paid Application provides additional personalised loan assistance, professional guidance and priority application handling. Payment of the consultancy fee does not guarantee loan approval, sanction or disbursement.</p>
+        </section>
+        <section class="qi-application-consent" aria-label="Application and privacy consent">
+          <label class="quick-inquiry-consent shared-consent-label"><input type="checkbox" id="qiPaymentConsent" name="paymentTermsConsent" value="Agreed"><span>I have read, understood and agree to the Terms &amp; Conditions for my selected plan and the Privacy Policy.</span></label>
         </section>
         <section class="qi-payment-inline" aria-labelledby="qiPaymentInlineTitle" hidden>
           <div class="qi-payment-inline-copy">

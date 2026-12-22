@@ -502,7 +502,33 @@ document.addEventListener("DOMContentLoaded", () => {
     quickModal.querySelector(".quick-inquiry-visit")?.addEventListener("click", closeQuickInquiry);
     quickModal.querySelector("#qiGoWebsite")?.addEventListener("click", closeQuickInquiry);
     const planSelector=quickModal.querySelector("#qiPlanSelector"), planForm=quickModal.querySelector("#quickInquiryForm"), planIntro=quickModal.querySelector("#qiFormIntro"), selectedPlanBar=quickModal.querySelector("#qiSelectedPlanBar");
-    const applyPlan=(plan)=>{if(!planForm)return;const isPaid=plan==="paid";planForm.dataset.applicationPlan=plan;planSelector.hidden=true;planForm.hidden=false;if(planIntro)planIntro.hidden=false;const title=quickModal.querySelector("#quickInquiryTitle");if(title)title.hidden=false;if(selectedPlanBar){selectedPlanBar.hidden=false;selectedPlanBar.dataset.plan=plan;}const label=quickModal.querySelector("#qiSelectedPlanLabel");if(label)label.textContent=isPaid?"PAID APPLICATION · ₹3,000":"FREE APPLICATION · ₹0";const promo=planForm.querySelector(".qi-promo-interest-field");if(promo)promo.hidden=!isPaid;const promoSelect=planForm.elements.namedItem("promoCodeInterest");if(promoSelect){promoSelect.disabled=!isPaid;promoSelect.required=isPaid;promoSelect.value=isPaid?"No":"";}const codeField=planForm.querySelector(".qi-promo-code-field");if(codeField)codeField.hidden=true;const codeInput=planForm.elements.namedItem("promoCode");if(codeInput){codeInput.required=false;codeInput.value="";codeInput.disabled=!isPaid;codeInput.setCustomValidity("");}const fee=planForm.querySelector("#qiTermsFinalAmount");if(fee)fee.textContent=isPaid?"3,000":"0";if(typeof window.flsSyncPlan==="function")window.flsSyncPlan();};
+    const applyPlan=(plan)=>{
+      if(!planForm)return;
+      const isPaid=plan==="paid";
+      planForm.dataset.applicationPlan=plan;
+      planForm.querySelectorAll("[data-plan-terms]").forEach(section=>{
+        section.hidden=section.dataset.planTerms!==(isPaid?"paid":"free");
+      });
+      planSelector.hidden=true;
+      planForm.hidden=false;
+      if(planIntro)planIntro.hidden=false;
+      const title=quickModal.querySelector("#quickInquiryTitle");
+      if(title)title.hidden=false;
+      if(selectedPlanBar){selectedPlanBar.hidden=false;selectedPlanBar.dataset.plan=plan;}
+      const label=quickModal.querySelector("#qiSelectedPlanLabel");
+      if(label)label.textContent=isPaid?"PAID APPLICATION · ₹3,000":"FREE APPLICATION · ₹0";
+      const promo=planForm.querySelector(".qi-promo-interest-field");
+      if(promo)promo.hidden=!isPaid;
+      const promoSelect=planForm.elements.namedItem("promoCodeInterest");
+      if(promoSelect){promoSelect.disabled=!isPaid;promoSelect.required=isPaid;promoSelect.value=isPaid?"No":"";}
+      const codeField=planForm.querySelector(".qi-promo-code-field");
+      if(codeField)codeField.hidden=true;
+      const codeInput=planForm.elements.namedItem("promoCode");
+      if(codeInput){codeInput.required=false;codeInput.value="";codeInput.disabled=!isPaid;codeInput.setCustomValidity("");}
+      const fee=planForm.querySelector("#qiTermsFinalAmount");
+      if(fee)fee.textContent=isPaid?"3,000":"0";
+      if(typeof window.flsSyncPlan==="function")window.flsSyncPlan();
+    };
     quickModal.querySelectorAll("[data-select-plan]").forEach(button=>button.addEventListener("click",()=>applyPlan(button.dataset.selectPlan)));
     quickModal.querySelector("#qiChangePlan")?.addEventListener("click",()=>{planForm.hidden=true;if(planIntro)planIntro.hidden=true;const title=quickModal.querySelector("#quickInquiryTitle");if(title)title.hidden=true;if(selectedPlanBar)selectedPlanBar.hidden=true;planSelector.hidden=false;});
     document.addEventListener("keydown", event => {
@@ -538,7 +564,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const finalSubmitButton=document.getElementById("qiFinalSubmit"), paymentStatus=document.getElementById("qiPaymentStatus");
     const paymentStatusSelect=quickForm.elements.namedItem("paymentStatus"), paymentStatusField=quickForm.querySelector(".qi-payment-status-field");
     const promoInterest=quickForm.elements.namedItem("promoCodeInterest"), promoCodeInput=quickForm.elements.namedItem("promoCode"), promoCodeField=quickForm.querySelector(".qi-promo-code-field"), promoCodeStatus=document.getElementById("qiPromoStatus"), promoCodeLabel=document.getElementById("qiPromoLabel");
-    const paymentCard=quickForm.querySelector(".qi-payment-inline"), paymentQrWrap=document.getElementById("qiPaymentQrWrap"), paymentTitle=document.getElementById("qiPaymentInlineTitle"), paymentInstructions=document.getElementById("qiPaymentInstructions"), paymentConsentCopy=quickForm.querySelector(".qi-payment-terms .quick-inquiry-consent span");
+    const paymentCard=quickForm.querySelector(".qi-payment-inline"), paymentQrWrap=document.getElementById("qiPaymentQrWrap"), paymentTitle=document.getElementById("qiPaymentInlineTitle"), paymentInstructions=document.getElementById("qiPaymentInstructions"), paymentConsentCopy=quickForm.querySelector(".qi-application-consent .quick-inquiry-consent span");
     const gstField=quickForm.querySelector(".qi-gst-field"), companyField=quickForm.querySelector(".qi-company-field"), employmentType=quickForm.elements.namedItem("employmentType"), companyNameField=quickForm.querySelector("#qiCompanyNameField"), companyNameInput=quickForm.elements.namedItem("companyName"), companyNameLabel=quickForm.querySelector("#qiCompanyNameLabel");
     const pinInput=quickForm.elements.namedItem("pincode"), stateInput=quickForm.elements.namedItem("state"), cityInput=quickForm.elements.namedItem("city"), pinStatus=document.getElementById("qiPinStatus");
     const qrImage=document.getElementById("qiDynamicQr"), qrAmountText=document.getElementById("qiQrAmountText");
@@ -572,7 +598,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const waived=paymentReady&&payable===0&&!!appliedPromo;
       if(paymentStatusField)paymentStatusField.hidden=isFree||!paymentReady||waived;
       if(paymentStatusSelect){paymentStatusSelect.required=!isFree&&paymentReady&&!waived;if(waived)paymentStatusSelect.value="Waived by Promo Code";else if(!paymentReady||paymentStatusSelect.value==="Waived by Promo Code")paymentStatusSelect.value="";}
-      if(paymentConsentCopy)paymentConsentCopy.textContent="I confirm that the information provided by me is true, accurate and complete to the best of my knowledge. I authorize Fortune Loan Services to collect, process, store and verify my information for handling my enquiry, application, appointment, registration or requested services, as applicable. I have read, understood and agree to the company's Terms & Conditions and Privacy Policy. I acknowledge that the Paid Application consultancy fee is ₹3,000 (inclusive of GST), wherever applicable; Free Application carries no consultancy fee. I consent to receive service-related communications, updates, confirmations and notifications through SMS, Email, WhatsApp or RCS. Promotional and marketing communications are optional and are not a condition for submitting this form or receiving the requested service.";
+      if(paymentConsentCopy)paymentConsentCopy.textContent=`I confirm that the information I provide is true, accurate and complete to the best of my knowledge. I authorize Fortune Loan Services to collect, process, store and verify my information for handling my enquiry or application, as applicable. I have read, understood and agree to the ${isFree?"Free Application":"Paid Application"} Terms & Conditions and the Privacy Policy. I consent to receive service-related communications, updates, confirmations and notifications through SMS, Email, WhatsApp or RCS. Promotional and marketing communications are optional and are not a condition for submitting this form or receiving the requested service.`;
       const termsFinalAmount=document.getElementById("qiTermsFinalAmount");if(termsFinalAmount)termsFinalAmount.textContent=fee.toLocaleString("en-IN");
     };
     const refreshConditionalFields=()=>{
@@ -640,7 +666,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const promoReady=isFree|| (mode==="No"? !promoCodeInput?.value.trim() : ((mode==="Yes"||mode==="Aamin Khan")&&!!appliedPromo));
       const valid=quickForm.checkValidity(), submitting=quickForm.dataset.unifiedSubmitting==="true";
       if(finalSubmitButton)finalSubmitButton.disabled=!quickForm.dataset.applicationPlan||!agreed||!paymentOk||!promoReady||!valid||submitting;
-      if(paymentStatus){paymentStatus.textContent=isFree?(!agreed?"Agree to the Terms & Conditions to enable submission.":!valid?"Complete all required fields to enable submission.":"Free Application selected. No consultancy payment is required."):!agreed?"Agree to the Terms & Conditions to enable submission.":!promoReady?"Verify your promo code before submitting.":!paymentOk?(waived?"Your fee is waived.":"Complete payment using the QR code, then select Paid."):!valid?"Complete all required fields and verify any promo code.":waived?"100% discount applied. No payment is due.":"Payment marked as Paid; it remains subject to manual verification.";}
+      if(paymentStatus){paymentStatus.textContent=isFree?(!agreed?"Agree to the Free Application Terms & Conditions and Privacy Policy to enable submission.":!valid?"Complete all required fields to enable submission.":"Free Application selected. No consultancy payment is required."):!agreed?"Agree to the Paid Application Terms & Conditions and Privacy Policy to enable submission.":!promoReady?"Verify your promo code before submitting.":!paymentOk?(waived?"Your fee is waived.":"Complete payment using the QR code, then select Paid."):!valid?"Complete all required fields and verify any promo code.":waived?"100% discount applied. No payment is due.":"Payment marked as Paid; it remains subject to manual verification.";}
     }
     const openDailyPromoModal=()=>{
       if(document.querySelector(".qi-daily-promo-modal"))return;
@@ -1298,7 +1324,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const paymentConsent = form.elements.namedItem("paymentTermsConsent");
       if (!paymentConsent?.checked) {
         const status = document.getElementById("qiPaymentStatus");
-        if (status) status.textContent = "Please agree to the Terms & Conditions before submitting.";
+        if (status) status.textContent = `Please agree to the ${form.dataset.applicationPlan==="free"?"Free Application":"Paid Application"} Terms & Conditions and Privacy Policy before submitting.`;
         return;
       }
       const paymentStatusSelect = form.elements.namedItem("paymentStatus");

@@ -3994,10 +3994,6 @@ MIT License, Copyright (c) vinodjangid07, vinodjangid07 (Vinod Jangid), PapaUiis
 }
 
 /* Quick Inquiry payment and consent additions */
-.qi-payment-terms{margin:22px 0 16px;padding:18px 20px;border:1px solid rgba(9,44,88,.16);border-radius:16px;background:#fbfaf7;color:#18304d}
-.qi-payment-terms h3{margin:0 0 10px;font-size:1.05rem;color:#092c58}
-.qi-payment-terms ol{margin:0;padding-left:20px;display:grid;gap:8px;font-size:.88rem;line-height:1.55}
-.qi-payment-terms .quick-inquiry-consent{margin-top:15px}
 .qi-action-row{margin-top:14px}
 .qi-final-submit{background:linear-gradient(135deg,#b88632,#e1b95f)!important;color:#10233a!important}
 .qi-payment-inline{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(230px,.85fr);align-items:center;gap:24px;margin:20px 0;padding:22px;border:1px solid #e8dfce;border-radius:16px;background:#fbfaf7}
@@ -4011,12 +4007,11 @@ MIT License, Copyright (c) vinodjangid07, vinodjangid07 (Vinod Jangid), PapaUiis
 .qi-payment-status-field select{width:100%;height:48px;border:1px solid #dce3ed;border-radius:10px;background:#f8faff;padding:0 12px;color:#10284c;font:inherit}
 .qi-payment-status-field small{color:#64748b;font-size:.8rem;font-weight:400;line-height:1.5}
 .qi-payment-recipient{display:inline-block;padding:3px 8px;border:1px solid #e3b845;border-radius:6px;background:#ffedb3;color:#633c00;font-weight:800}
-@media(max-width:600px){.quick-inquiry-modal{padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));overflow:auto}.quick-inquiry-card{max-height:calc(100dvh - max(24px,env(safe-area-inset-top)) - max(12px,env(safe-area-inset-bottom)));padding:22px 16px}.quick-inquiry-grid{grid-template-columns:1fr;gap:12px}.quick-inquiry-logo{width:150px;margin-bottom:12px}.quick-inquiry-intro{font-size:13px;margin-bottom:18px}.quick-inquiry-close{right:10px;top:10px;width:36px;height:36px}.qi-payment-inline{grid-template-columns:1fr;padding:16px}.qi-qr-wrap{margin:0 auto;width:min(100%,320px)}.qi-payment-terms{padding:15px}}
+@media(max-width:600px){.quick-inquiry-modal{padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));overflow:auto}.quick-inquiry-card{max-height:calc(100dvh - max(24px,env(safe-area-inset-top)) - max(12px,env(safe-area-inset-bottom)));padding:22px 16px}.quick-inquiry-grid{grid-template-columns:1fr;gap:12px}.quick-inquiry-logo{width:150px;margin-bottom:12px}.quick-inquiry-intro{font-size:13px;margin-bottom:18px}.quick-inquiry-close{right:10px;top:10px;width:36px;height:36px}.qi-payment-inline{grid-template-columns:1fr;padding:16px}.qi-qr-wrap{margin:0 auto;width:min(100%,320px)}}
 
 /* Quick Inquiry additions: residential address, conditional Home Loan terms and contact support. */
 .qi-address-field{grid-column:1/-1}
 .quick-inquiry-grid textarea[name="residentialAddress"]{width:100%;min-height:76px;padding:12px 14px;border:1px solid #ccd5df;border-radius:10px;font:inherit;resize:vertical;background:#fff;color:#152943}
-.qi-payment-terms li[hidden]{display:none!important}
 .qi-contact-help{margin:14px 0 4px;padding:16px 18px;border:1px solid rgba(9,44,88,.15);border-radius:14px;background:#f7f9fc;color:#18304d;display:grid;gap:7px;font-size:.9rem}
 .qi-contact-help>strong{color:#092c58;font-size:.98rem}
 .qi-contact-help a{color:#0b5e9b;font-weight:750;text-decoration:none}
@@ -4096,8 +4091,6 @@ MIT License, Copyright (c) vinodjangid07, vinodjangid07 (Vinod Jangid), PapaUiis
 .quick-inquiry-card h2{text-align:left;font-size:clamp(25px,3vw,34px);margin:4px 0 7px}
 .quick-inquiry-intro{text-align:left;margin:0 0 22px;max-width:650px}
 .quick-inquiry-close{display:none!important}
-.qi-payment-terms ol{padding-left:22px}
-.qi-payment-terms li{margin:0 0 10px;line-height:1.55}
 @media(max-width:650px){
  .quick-inquiry-topbar{grid-template-columns:72px minmax(0,1fr);grid-template-rows:68px auto;gap:10px;margin-bottom:16px;padding-bottom:12px}
  .quick-inquiry-brand{grid-column:1;grid-row:1}
@@ -5208,6 +5201,294 @@ MIT License, Copyright (c) vinodjangid07, vinodjangid07 (Vinod Jangid), PapaUiis
   color:#66798a;
 }
 
+/* Application plan comparison: polished card, header and motion treatment */
+.quick-inquiry-card{
+  overflow-x:hidden;
+  border-radius:26px;
+  animation:flsPlanModalIn .32s cubic-bezier(.2,.75,.25,1) both;
+}
+.quick-inquiry-card .quick-inquiry-topbar{
+  position:relative;
+  border-bottom:8px solid #123552;
+  transform-style:preserve-3d;
+  box-shadow:
+    0 12px 24px rgba(18,53,82,.12),
+    0 6px 0 #092c58,
+    inset 0 1px 0 rgba(255,255,255,.95);
+  background:linear-gradient(135deg,rgba(237,249,247,.92),rgba(255,248,232,.72));
+  border-radius:18px 18px 12px 12px;
+  margin:-4px -4px 18px;
+  padding:10px 14px 12px;
+  overflow:hidden;
+}
+.quick-inquiry-card .quick-inquiry-topbar::after{
+  position:absolute;
+  right:-54px;
+  top:-76px;
+  width:150px;
+  height:150px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(200,164,93,.24),transparent 68%);
+  content:"";
+  pointer-events:none;
+}
+.quick-inquiry-card .quick-inquiry-top-title .section-kicker{
+  animation:flsPlanKickerIn .55s .12s ease both;
+}
+.quick-inquiry-card .qi-plan-grid{
+  gap:22px;
+  align-items:stretch;
+}
+.quick-inquiry-card .qi-plan-card{
+  isolation:isolate;
+  border-radius:20px;
+  transform-style:preserve-3d;
+  box-shadow:
+    0 18px 38px rgba(18,53,82,.14),
+    0 7px 0 rgba(11,107,103,.07),
+    inset 0 1px 0 rgba(255,255,255,.95);
+  perspective:1000px;
+}
+.quick-inquiry-card .qi-plan-card:hover{
+  transform:translateY(-9px) perspective(1000px) rotateX(2deg) rotateY(-2deg);
+  box-shadow:
+    0 28px 48px rgba(18,53,82,.19),
+    0 10px 0 rgba(11,107,103,.08),
+    inset 0 1px 0 rgba(255,255,255,.95);
+}
+.quick-inquiry-card .qi-plan-paid:hover{
+  transform:translateY(-11px) perspective(1000px) rotateX(2deg) rotateY(2deg);
+  box-shadow:
+    0 30px 52px rgba(145,108,38,.20),
+    0 10px 0 rgba(184,137,53,.10),
+    inset 0 1px 0 rgba(255,255,255,.95);
+}
+.quick-inquiry-card .qi-plan-card::after{
+  position:absolute;
+  z-index:-1;
+  right:-45px;
+  bottom:-60px;
+  width:150px;
+  height:150px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(200,164,93,.10),transparent 68%);
+  content:"";
+  pointer-events:none;
+  transition:transform .35s ease;
+}
+.quick-inquiry-card .qi-plan-card:hover::after{
+  transform:scale(1.18);
+}
+.quick-inquiry-card .qi-plan-paid{
+  border-width:2px;
+  transform:translateY(-3px);
+}
+.quick-inquiry-card .qi-plan-paid:hover{
+  transform:translateY(-11px) perspective(1000px) rotateX(2deg) rotateY(2deg);
+}
+.quick-inquiry-card .qi-plan-top{
+  align-items:flex-start;
+  gap:8px;
+  margin-bottom:16px;
+}
+.quick-inquiry-card .qi-plan-tag,
+.quick-inquiry-card .qi-plan-popular{
+  min-height:27px;
+  border-radius:999px;
+  display:inline-flex;
+  align-items:center;
+  padding:6px 9px;
+  line-height:1.15;
+  white-space:nowrap;
+}
+.quick-inquiry-card .qi-plan-popular{
+  order:-1;
+  border:1px solid rgba(200,164,93,.42);
+  background:#123552;
+  color:#fff3c8;
+  font-size:8.5px;
+  font-weight:900;
+  letter-spacing:.9px;
+}
+.quick-inquiry-card .qi-plan-price{
+  margin-left:auto;
+  font-size:clamp(27px,3vw,34px);
+}
+.quick-inquiry-card .qi-plan-card>p{
+  min-height:42px;
+  color:#5e7182;
+  font-size:13px;
+}
+.quick-inquiry-card .qi-plan-card ul{
+  grid-template-columns:1fr;
+  gap:9px;
+  margin-bottom:20px;
+}
+.quick-inquiry-card .qi-plan-card li{
+  min-height:20px;
+  padding-left:27px;
+  color:#2d4058;
+  font-size:12.5px;
+  line-height:1.48;
+}
+.quick-inquiry-card .qi-plan-card li::before{
+  top:1px;
+  width:18px;
+  height:18px;
+  box-shadow:0 3px 8px rgba(11,107,103,.10);
+}
+.quick-inquiry-card .qi-plan-button{
+  min-height:52px;
+  border:1px solid transparent;
+  border-radius:12px;
+  transition:transform .22s ease,box-shadow .22s ease,filter .22s ease;
+}
+.quick-inquiry-card .qi-plan-button-paid{
+  color:#fff;
+  border-color:rgba(155,116,36,.38);
+}
+.quick-inquiry-card .qi-plan-button:focus-visible{
+  outline:3px solid rgba(200,164,93,.48);
+  outline-offset:4px;
+}
+.quick-inquiry-card .qi-go-website{
+  margin-top:4px;
+}
+@keyframes flsPlanModalIn{
+  from{opacity:0;transform:translateY(14px) scale(.985)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes flsPlanKickerIn{
+  from{opacity:0;transform:translateY(-5px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(max-width:680px){
+  .quick-inquiry-card{border-radius:20px}
+  .quick-inquiry-card .quick-inquiry-topbar{margin:-8px -8px 14px;padding:8px 8px 10px}
+  .quick-inquiry-card .qi-plan-paid{transform:none}
+  .quick-inquiry-card .qi-plan-paid:hover{transform:translateY(-5px)}
+  .quick-inquiry-card .qi-plan-card>p{min-height:0}
+  .quick-inquiry-card .qi-plan-card li{font-size:12px}
+  .quick-inquiry-card .qi-plan-top{flex-wrap:nowrap}
+  .quick-inquiry-card .qi-plan-popular{font-size:7.5px;letter-spacing:.45px}
+  .quick-inquiry-card .qi-plan-tag{font-size:8px;letter-spacing:.5px}
+  .quick-inquiry-card .qi-plan-price{font-size:25px}
+}
+@media(prefers-reduced-motion:reduce){
+  .quick-inquiry-card,
+  .quick-inquiry-card .quick-inquiry-top-title .section-kicker{
+    animation:none!important;
+  }
+}
+
+.quick-inquiry-card .qi-plan-highlight{
+  display:inline-block;
+  max-width:680px;
+  margin:12px auto 0;
+  padding:10px 16px;
+  border:1px solid rgba(11,107,103,.16);
+  border-radius:12px;
+  background:linear-gradient(135deg,#edf9f7,#fff9e9);
+  color:#123552!important;
+  font-weight:800;
+  box-shadow:0 8px 20px rgba(11,107,103,.08);
+}
+.quick-inquiry-card .qi-plan-disclaimer-highlight{
+  max-width:760px;
+  margin:2px auto 0;
+  padding:10px 14px;
+  border:1px solid rgba(184,137,53,.24);
+  border-radius:10px;
+  background:linear-gradient(135deg,#fffaf0,#fffdf7);
+  color:#66512a!important;
+  font-weight:700;
+  line-height:1.6;
+  box-shadow:0 6px 16px rgba(184,137,53,.07);
+}
+.quick-inquiry-card .qi-plan-terms{
+  margin:14px 0;
+  padding:14px 16px;
+  border:1px solid rgba(11,107,103,.18);
+  border-radius:13px;
+  background:linear-gradient(145deg,#f6fbfa,#fff);
+  color:#34445c;
+}
+.quick-inquiry-card .qi-plan-terms[data-plan-terms="paid"]{
+  border-color:rgba(184,137,53,.3);
+  background:linear-gradient(145deg,#fffaf0,#fff);
+}
+.quick-inquiry-card .qi-plan-terms[hidden]{
+  display:none!important;
+}
+.quick-inquiry-card .qi-plan-terms h4{
+  margin:0 0 5px;
+  color:#123552;
+  font-size:14px;
+}
+.quick-inquiry-card .qi-plan-terms h5{
+  margin:0 0 12px;
+  color:#0b6b67;
+  font-size:13px;
+  line-height:1.45;
+}
+.quick-inquiry-card .qi-plan-terms[data-plan-terms="paid"] h5{
+  color:#88641f;
+}
+.quick-inquiry-card .qi-plan-terms ol{
+  display:grid;
+  gap:8px;
+  margin:0;
+  padding-left:22px;
+  color:#34445c;
+  font-size:12px;
+  line-height:1.6;
+}
+.quick-inquiry-card .qi-plan-terms li{
+  padding-left:3px;
+}
+.quick-inquiry-card .qi-plan-terms ul{
+  display:grid;
+  gap:4px;
+  margin:7px 0;
+  padding-left:20px;
+  list-style:disc;
+}
+.application-terms-important{
+  margin:16px 0 0;
+  padding:14px 16px;
+  border:1px solid rgba(184,137,53,.34);
+  border-left:5px solid #b88935;
+  border-radius:12px;
+  background:linear-gradient(115deg,#fff5d9,#fffdf7 74%);
+  box-shadow:0 8px 20px rgba(132,94,26,.10);
+  color:#4f4228;
+  font-size:13px;
+  font-weight:600;
+  line-height:1.65;
+}
+.application-terms-important strong{
+  display:inline-block;
+  margin-right:5px;
+  color:#805b18;
+  font-size:.9em;
+  font-weight:900;
+  letter-spacing:.07em;
+}
+.quick-inquiry-card .application-terms-important{
+  font-size:12px;
+}
+@media(max-width:680px){
+  .quick-inquiry-card .qi-plan-highlight{
+    display:block;
+    margin:12px 0 0;
+    padding:9px 12px;
+    font-size:12.5px;
+  }
+  .quick-inquiry-card .qi-plan-disclaimer-highlight{
+    padding:9px 11px;
+  }
+}
+
 /* ================================================================
    APPOINTMENT PAGE RESPONSIVE LAYOUT REFINEMENT – V12
    The appointment markup currently contains one main form column;
@@ -5408,4 +5689,652 @@ MIT License, Copyright (c) vinodjangid07, vinodjangid07 (Vinod Jangid), PapaUiis
     padding:7px 9px;
     font-size:11px;
   }
+}
+
+/* Appointment form visual refresh */
+.apt-page{
+  background:
+    radial-gradient(ellipse at 4% 32%,rgba(200,164,93,.11),transparent 34%),
+    radial-gradient(ellipse at 96% 56%,rgba(31,102,177,.09),transparent 35%),
+    linear-gradient(180deg,#f1f5f9 0%,#fbfaf6 52%,#eef3f8 100%);
+}
+.apt-hero{
+  isolation:isolate;
+  min-height:390px;
+  padding-bottom:112px;
+  background:
+    radial-gradient(ellipse at 50% 100%,rgba(24,92,153,.34),transparent 45%),
+    radial-gradient(circle at 82% 18%,rgba(217,177,91,.24),transparent 32%),
+    linear-gradient(132deg,#07162c 0%,#10345a 54%,#0a1a33 100%);
+}
+.apt-hero-grid{opacity:.64}
+.apt-hero-orb{animation:aptOrbDrift 12s ease-in-out infinite alternate}
+.apt-orb-blue{animation-delay:-6s}
+.apt-hero-inner{animation:aptHeroReveal .7s cubic-bezier(.2,.75,.25,1) both}
+.apt-hero-badge{
+  border-color:rgba(241,211,143,.44);
+  background:linear-gradient(135deg,rgba(255,255,255,.11),rgba(255,255,255,.035));
+  box-shadow:0 10px 30px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.12);
+  backdrop-filter:blur(12px);
+}
+.apt-hero h1{text-shadow:0 8px 34px rgba(0,0,0,.2)}
+.apt-hero p{color:#dce8f6}
+.apt-main-section{padding-bottom:100px}
+.apt-card{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  border:1px solid rgba(17,48,82,.12);
+  border-radius:28px;
+  background:
+    radial-gradient(circle at 100% 0%,rgba(200,164,93,.075),transparent 24%),
+    linear-gradient(150deg,#fff 0%,#fbfcfe 68%,#f8fafc 100%);
+  box-shadow:0 30px 78px rgba(10,31,58,.14),0 8px 22px rgba(10,31,58,.05),inset 0 1px rgba(255,255,255,.95);
+  animation:aptCardReveal .75s .08s cubic-bezier(.2,.75,.25,1) both;
+}
+.apt-card:not(.apt-confirmation)::before{
+  position:absolute;
+  z-index:-1;
+  inset:0 0 auto;
+  height:5px;
+  background:linear-gradient(90deg,#0b6b67 0%,#4fb3a8 36%,#c89a3e 72%,#f0d58e 100%);
+  content:"";
+}
+.apt-card-header{padding-top:5px}
+.apt-card-header .section-kicker{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  color:#0b6b67;
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:1.35px;
+}
+.apt-card-header h2{
+  color:#102b49;
+  letter-spacing:-1.1px;
+}
+.apt-card-header>p{color:#607187}
+.apt-progress-bar{
+  position:relative;
+  overflow:hidden;
+  border-color:rgba(20,54,88,.11);
+  background:linear-gradient(120deg,#f4f8fb,#fffdf8);
+  box-shadow:inset 0 1px rgba(255,255,255,.95);
+}
+.apt-progress-bar li{
+  position:relative;
+  min-height:32px;
+  border-radius:999px;
+  transition:color .22s ease,background .22s ease,transform .22s ease;
+}
+.apt-progress-bar li.is-active{
+  padding-right:8px;
+  background:rgba(11,107,103,.07);
+  color:#0b4f52;
+}
+.apt-progress-bar li.is-active .apt-prog-num{
+  background:linear-gradient(145deg,#0b6b67,#124d72);
+  color:#fff3cb;
+  box-shadow:0 7px 16px rgba(11,107,103,.26),inset 0 1px rgba(255,255,255,.2);
+}
+.apt-progress-bar li.is-done .apt-prog-num{
+  background:linear-gradient(145deg,#15916a,#08785a);
+  box-shadow:0 5px 12px rgba(21,145,106,.18);
+}
+.apt-panel{
+  position:relative;
+  overflow:hidden;
+  border:1px solid rgba(20,54,88,.11);
+  border-radius:20px;
+  background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(247,250,253,.96));
+  box-shadow:0 7px 20px rgba(15,39,76,.035),inset 0 1px rgba(255,255,255,.9);
+  transition:transform .28s cubic-bezier(.2,.75,.25,1),border-color .25s ease,box-shadow .25s ease,background .25s ease;
+  animation:aptPanelReveal .55s cubic-bezier(.2,.75,.25,1) backwards;
+}
+.apt-panel[data-section-step="1"]{animation-delay:.12s}
+.apt-panel[data-section-step="2"]{animation-delay:.19s}
+.apt-panel[data-section-step="3"]{animation-delay:.26s}
+.apt-panel[data-section-step="4"]{animation-delay:.33s}
+.apt-panel::after{
+  position:absolute;
+  top:-80px;
+  right:-80px;
+  width:170px;
+  height:170px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(200,164,93,.10),transparent 70%);
+  content:"";
+  pointer-events:none;
+  transition:transform .35s ease,opacity .35s ease;
+  opacity:.55;
+}
+.apt-panel:focus-within{
+  border-color:rgba(11,107,103,.42);
+  background:linear-gradient(145deg,#fff,#f7fcfb);
+  box-shadow:0 16px 35px rgba(11,107,103,.09),0 0 0 3px rgba(11,107,103,.055);
+}
+.apt-panel-head{position:relative;z-index:1;border-bottom-color:rgba(20,54,88,.09)}
+.apt-step-badge{
+  min-width:38px;
+  min-height:34px;
+  display:inline-grid;
+  place-items:center;
+  border:1px solid rgba(229,197,120,.45);
+  border-radius:11px;
+  background:linear-gradient(145deg,#102e50,#0b6b67);
+  color:#ffdf9a;
+  box-shadow:0 7px 16px rgba(15,39,76,.16),inset 0 1px rgba(255,255,255,.18);
+}
+.apt-panel-head h3{color:#112f4e}
+.apt-panel-head p{color:#63758b}
+.apt-mode-option{perspective:900px}
+.apt-mode-box{
+  min-height:135px;
+  border-color:#dce5ee;
+  border-radius:17px;
+  background:linear-gradient(150deg,#fff,#f9fbfd);
+  box-shadow:0 6px 16px rgba(15,39,76,.045),inset 0 1px rgba(255,255,255,.95);
+  transition:transform .28s cubic-bezier(.2,.75,.25,1),border-color .22s ease,background .22s ease,box-shadow .22s ease;
+}
+.apt-mode-icon{
+  background:linear-gradient(145deg,#e9f4f3,#f4f7fb);
+  color:#0b6b67;
+}
+.apt-mode-check{box-shadow:0 2px 7px rgba(15,39,76,.08)}
+.apt-mode-option input:checked + .apt-mode-box{
+  border-color:#0b6b67;
+  background:linear-gradient(145deg,#effaf8 0%,#fffaf0 100%);
+  box-shadow:0 14px 28px rgba(11,107,103,.13),inset 0 1px rgba(255,255,255,.95);
+}
+.apt-mode-option input:checked + .apt-mode-box .apt-mode-icon{
+  background:linear-gradient(145deg,#0b6b67,#164b70);
+  color:#fff1c6;
+}
+.apt-mode-option input:focus-visible + .apt-mode-box{
+  outline:3px solid rgba(11,107,103,.25);
+  outline-offset:3px;
+}
+.apt-quick-date{
+  border-color:#dce5ee;
+  background:linear-gradient(145deg,#fff,#f8fafc);
+  box-shadow:0 5px 14px rgba(15,39,76,.04);
+}
+.apt-quick-date.is-active{
+  border-color:#0b6b67;
+  background:linear-gradient(145deg,#0b6b67,#12385c);
+  box-shadow:0 12px 24px rgba(11,107,103,.22),inset 0 1px rgba(255,255,255,.15);
+}
+.apt-slot-band{
+  border-color:rgba(20,54,88,.11);
+  background:linear-gradient(145deg,#fff,#f8fafc);
+  box-shadow:0 5px 14px rgba(15,39,76,.035);
+}
+.apt-slot-btn{
+  border-color:#dce5ee;
+  background:linear-gradient(145deg,#fff,#f8fafc);
+  transition:transform .2s ease,border-color .2s ease,background .2s ease,color .2s ease,box-shadow .2s ease;
+}
+.apt-slot-btn.is-selected{
+  border-color:#0b6b67;
+  background:linear-gradient(135deg,#0b6b67,#12385c);
+  box-shadow:0 8px 18px rgba(11,107,103,.2),inset 0 1px rgba(255,255,255,.12);
+}
+.apt-slots-grouped{
+  position:relative;
+  display:block;
+  margin-top:8px;
+}
+.apt-slots-grouped::after{
+  position:absolute;
+  top:50%;
+  right:18px;
+  width:9px;
+  height:9px;
+  border-right:2px solid #0b6b67;
+  border-bottom:2px solid #0b6b67;
+  content:"";
+  pointer-events:none;
+  transform:translateY(-70%) rotate(45deg);
+}
+.apt-slots-grouped select{
+  width:100%;
+  min-height:52px;
+  appearance:none;
+  border:1.5px solid #d6e0e9;
+  border-radius:13px;
+  padding:0 44px 0 15px;
+  background:linear-gradient(145deg,#fff,#f7fafc);
+  box-shadow:0 4px 12px rgba(15,39,76,.04),inset 0 1px rgba(255,255,255,.95);
+  color:#123552;
+  font:600 14px/1.4 Inter,sans-serif;
+  cursor:pointer;
+  transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease;
+}
+.apt-slots-grouped select:hover{border-color:#8ab9b2}
+.apt-slots-grouped select:focus-visible{
+  border-color:#0b8b80;
+  outline:0;
+  box-shadow:0 0 0 4px rgba(11,139,128,.12),0 8px 20px rgba(11,107,103,.07);
+}
+.apt-slots-grouped select option{color:#123552;background:#fff}
+.apt-slots-grouped select option:disabled{color:#9aa7b6}
+.apt-field label{color:#173451}
+.apt-badge-req{background:#fff1ed;color:#ae402f;border-color:#f0c8bd}
+.apt-badge-opt{background:#edf6f5;color:#356d69;border-color:#cce4e0}
+.apt-input-shell,.apt-textarea-shell{
+  border-color:#d6e0e9;
+  background:linear-gradient(145deg,#fff,#fbfcfd);
+  box-shadow:0 3px 10px rgba(15,39,76,.025),inset 0 1px rgba(255,255,255,.9);
+  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease,background .2s ease;
+}
+.apt-input-shell:focus-within,.apt-textarea-shell:focus-within{
+  border-color:#0b8b80;
+  background:#fff;
+  box-shadow:0 0 0 4px rgba(11,139,128,.12),0 8px 20px rgba(11,107,103,.07);
+}
+.apt-prefix{background:linear-gradient(145deg,#eff5f7,#f8fafc);border-right-color:#dce5ee;color:#17415a}
+.apt-amt-chip{
+  border-color:#d7e2ea;
+  background:linear-gradient(145deg,#fff,#f7fafc);
+  box-shadow:0 3px 9px rgba(15,39,76,.04);
+}
+.apt-amt-chip.is-active{
+  border-color:#0b6b67;
+  background:linear-gradient(135deg,#0b6b67,#12385c);
+  color:#fff2ca;
+  box-shadow:0 7px 16px rgba(11,107,103,.18);
+}
+.apt-consent{
+  border-color:rgba(11,107,103,.18);
+  background:linear-gradient(130deg,#f1f9f7,#fffbf1);
+  box-shadow:0 6px 18px rgba(11,107,103,.045);
+}
+.apt-consent input{accent-color:#0b6b67}
+.apt-submit-btn{
+  position:relative;
+  overflow:hidden;
+  isolation:isolate;
+  border-color:rgba(255,255,255,.26);
+  background:linear-gradient(110deg,#0b6b67 0%,#155d77 47%,#c28d32 100%);
+  color:#fff;
+  box-shadow:0 15px 30px rgba(11,83,91,.24),inset 0 1px rgba(255,255,255,.24);
+  transition:transform .24s cubic-bezier(.2,.75,.25,1),box-shadow .24s ease,filter .24s ease;
+}
+.apt-submit-btn::before{
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.25) 48%,transparent 75%);
+  content:"";
+  transform:translateX(-125%);
+  transition:transform .65s ease;
+}
+.apt-submit-btn span{position:relative;z-index:1}
+.apt-submit-btn:hover:not(:disabled){
+  transform:translateY(-3px);
+  box-shadow:0 21px 38px rgba(11,83,91,.3),inset 0 1px rgba(255,255,255,.28);
+  filter:saturate(1.08);
+}
+.apt-submit-btn:hover:not(:disabled)::before{transform:translateX(125%)}
+.apt-submit-btn:focus-visible,.apt-amt-chip:focus-visible,.apt-quick-date:focus-visible,.apt-slot-btn:focus-visible{
+  outline:3px solid rgba(11,107,103,.35);
+  outline-offset:3px;
+}
+.apt-delivery-assurance{
+  color:#526b7d;
+}
+.apt-delivery-assurance span{
+  padding:7px 11px;
+  border:1px solid rgba(11,107,103,.12);
+  border-radius:999px;
+  background:rgba(240,249,247,.8);
+}
+.apt-confirmation{
+  border-color:rgba(21,128,61,.2);
+  background:radial-gradient(circle at 100% 0%,rgba(200,164,93,.10),transparent 25%),linear-gradient(145deg,#fff,#f8fcf9);
+  animation:aptCardReveal .6s cubic-bezier(.2,.75,.25,1) both;
+}
+.apt-conf-icon{
+  background:linear-gradient(145deg,#13a578,#0b6b67);
+  box-shadow:0 14px 32px rgba(11,107,103,.24),inset 0 1px rgba(255,255,255,.24);
+  animation:aptSuccessPop .55s .12s cubic-bezier(.2,.75,.25,1) both;
+}
+.apt-delivery-box,.apt-conf-item{
+  border-color:rgba(20,54,88,.12);
+  background:linear-gradient(145deg,#fff,#f7fafc);
+  box-shadow:0 5px 14px rgba(15,39,76,.04);
+}
+.apt-delivery-wa{
+  border-color:rgba(21,128,61,.22);
+  background:linear-gradient(145deg,#f1fbf5,#fff);
+}
+.apt-btn-wa,.apt-btn-outline,.apt-home-btn{
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease,background .22s ease;
+}
+.apt-btn-wa:hover,.apt-btn-outline:hover,.apt-home-btn:hover{
+  transform:translateY(-2px);
+  box-shadow:0 10px 20px rgba(15,39,76,.10);
+}
+@keyframes aptHeroReveal{
+  from{opacity:0;transform:translateY(15px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes aptCardReveal{
+  from{opacity:0;transform:translateY(20px) scale(.99)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes aptPanelReveal{
+  from{opacity:0;transform:translateY(12px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes aptOrbDrift{
+  from{transform:translate3d(0,0,0) scale(1)}
+  to{transform:translate3d(-16px,12px,0) scale(1.06)}
+}
+@keyframes aptSuccessPop{
+  0%{opacity:0;transform:scale(.72)}
+  70%{opacity:1;transform:scale(1.08)}
+  100%{opacity:1;transform:scale(1)}
+}
+@media(hover:hover){
+  .apt-panel:hover{
+    transform:translateY(-2px);
+    border-color:rgba(11,107,103,.2);
+    box-shadow:0 14px 28px rgba(15,39,76,.07),inset 0 1px rgba(255,255,255,.95);
+  }
+  .apt-panel:hover::after{transform:scale(1.15);opacity:.9}
+  .apt-mode-option:hover .apt-mode-box{
+    transform:translateY(-4px) rotateX(1deg);
+    box-shadow:0 15px 27px rgba(15,39,76,.1);
+  }
+  .apt-mode-option input:checked + .apt-mode-box:hover{
+    box-shadow:0 18px 32px rgba(11,107,103,.18);
+  }
+  .apt-quick-date:hover,.apt-slot-btn:hover:not(:disabled),.apt-amt-chip:hover{
+    transform:translateY(-3px);
+    box-shadow:0 10px 20px rgba(15,39,76,.09);
+  }
+}
+@media(max-width:600px){
+  .apt-hero{min-height:0}
+  .apt-card{box-shadow:0 20px 46px rgba(10,31,58,.13),inset 0 1px rgba(255,255,255,.95)}
+  .apt-mode-box{min-height:0}
+  .apt-panel::after{width:120px;height:120px}
+}
+@media(prefers-reduced-motion:reduce){
+  .apt-hero-orb,.apt-hero-inner,.apt-card,.apt-panel,.apt-conf-icon{animation:none!important}
+  .apt-panel,.apt-mode-box,.apt-quick-date,.apt-slot-btn,.apt-amt-chip,.apt-submit-btn,.apt-btn-wa,.apt-btn-outline,.apt-home-btn{transition:none!important}
+  .apt-submit-btn::before{display:none}
+}
+
+/* From Uiverse.io by 00Kubi - https://uiverse.io/00Kubi/smooth-pug-7
+ * MIT License, Copyright (c) 00Kubi (Kubi), 00Kubi (Kubi)
+ */
+.apt-mode-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:1.375rem;
+  width:100%;
+  box-sizing:border-box;
+  padding:1.125rem;
+  border-radius:1.25rem;
+  background:linear-gradient(145deg,#e6e6e6,#fff);
+  box-shadow:5px 5px 15px rgba(0,0,0,.15),-5px -5px 15px rgba(255,255,255,.8);
+}
+.apt-mode-option{
+  position:relative;
+  display:block;
+  min-width:0;
+  text-align:center;
+  cursor:pointer;
+}
+.apt-mode-option input{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  margin:0;
+  opacity:0;
+  pointer-events:none;
+}
+.apt-mode-box{
+  position:relative;
+  z-index:0;
+  display:flex;
+  height:100%;
+  min-height:158px;
+  box-sizing:border-box;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  overflow:hidden;
+  border:0;
+  border-radius:.9rem;
+  padding:18px 14px;
+  background:linear-gradient(145deg,#fff,#e6e6e6);
+  box-shadow:3px 3px 6px rgba(0,0,0,.1),-3px -3px 6px rgba(255,255,255,.7);
+  color:#2d3748;
+  transition:transform .2s ease,background .2s ease,color .2s ease,box-shadow .2s ease;
+}
+.apt-mode-box::before{
+  position:absolute;
+  z-index:0;
+  inset:0;
+  border-radius:inherit;
+  background:radial-gradient(circle at var(--x,50%) var(--y,50%),rgba(255,255,255,.5) 0%,transparent 50%);
+  content:"";
+  opacity:0;
+  pointer-events:none;
+}
+.apt-mode-box::after{
+  position:absolute;
+  z-index:2;
+  inset:-2px;
+  border-radius:inherit;
+  padding:2px;
+  background:linear-gradient(45deg,rgba(59,130,246,.5),rgba(37,99,235,.5));
+  content:"";
+  opacity:0;
+  pointer-events:none;
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+}
+.apt-mode-option input:checked + .apt-mode-box{
+  overflow:visible;
+  background:linear-gradient(145deg,#3b82f6,#2563eb);
+  box-shadow:inset 2px 2px 5px rgba(0,0,0,.2),inset -2px -2px 5px rgba(255,255,255,.1),3px 3px 8px rgba(59,130,246,.3);
+  color:#fff;
+  text-shadow:0 1px 2px rgba(0,0,0,.2);
+  transform:translateY(2px);
+  animation:aptModeSelect .3s cubic-bezier(.4,0,.2,1);
+}
+.apt-mode-option input:checked + .apt-mode-box::before{
+  animation:aptModeRipple .8s ease-out;
+}
+.apt-mode-option input:checked + .apt-mode-box::after{
+  opacity:.5;
+  animation:aptModeBorderGlow 1.5s ease-in-out infinite alternate;
+}
+.apt-mode-option input:focus-visible + .apt-mode-box{
+  outline:3px solid rgba(59,130,246,.35);
+  outline-offset:3px;
+}
+.apt-mode-check{
+  z-index:3;
+  top:10px;
+  right:10px;
+  width:21px;
+  height:21px;
+  border-color:rgba(45,55,72,.18);
+  background:linear-gradient(145deg,#fff,#e6e6e6);
+  color:transparent;
+}
+.apt-mode-option input:checked + .apt-mode-box .apt-mode-check{
+  border-color:rgba(255,255,255,.35);
+  background:rgba(255,255,255,.18);
+  color:#fff;
+}
+.apt-mode-icon{
+  z-index:3;
+  width:46px;
+  height:46px;
+  border:1px solid rgba(45,55,72,.06);
+  background:linear-gradient(145deg,#fff,#e6e6e6);
+  box-shadow:2px 2px 5px rgba(0,0,0,.08),-2px -2px 5px rgba(255,255,255,.65);
+  color:#2563eb;
+}
+.apt-mode-option input:checked + .apt-mode-box .apt-mode-icon{
+  border-color:rgba(255,255,255,.2);
+  background:rgba(255,255,255,.16);
+  box-shadow:inset 1px 1px 3px rgba(0,0,0,.12);
+  color:#fff;
+}
+.apt-mode-copy{
+  z-index:3;
+  gap:6px;
+  justify-items:center;
+}
+.apt-mode-copy strong{
+  color:inherit;
+  font-family:inherit;
+  font-size:15px;
+  font-weight:700;
+}
+.apt-mode-copy small{
+  max-width:200px;
+  color:inherit;
+  font-size:12px;
+  line-height:1.45;
+  opacity:.78;
+}
+.apt-radio-effects{
+  position:absolute;
+  z-index:1;
+  inset:0;
+  border-radius:inherit;
+  background:radial-gradient(circle at var(--x,50%) var(--y,50%),rgba(59,130,246,.3) 0%,transparent 50%);
+  opacity:0;
+  pointer-events:none;
+}
+.apt-radio-effects::before,.apt-radio-effects::after{
+  position:absolute;
+  left:50%;
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  content:"";
+  opacity:0;
+  pointer-events:none;
+}
+.apt-radio-effects::before{
+  top:-3px;
+  background:#60a5fa;
+  box-shadow:0 0 6px #60a5fa,10px -10px 0 #60a5fa,-10px -10px 0 #60a5fa;
+  transform:translateX(-50%);
+}
+.apt-radio-effects::after{
+  bottom:-3px;
+  background:#93c5fd;
+  box-shadow:0 0 8px #93c5fd,10px 10px 0 #93c5fd,-10px 10px 0 #93c5fd;
+  transform:translateX(-50%);
+}
+.apt-mode-option input:checked + .apt-mode-box .apt-radio-effects{
+  animation:aptModeSparkle 1s ease-out forwards;
+}
+.apt-mode-option input:checked + .apt-mode-box .apt-radio-effects::before{
+  animation:aptModeParticlesTop .8s ease-out forwards;
+}
+.apt-mode-option input:checked + .apt-mode-box .apt-radio-effects::after{
+  animation:aptModeParticlesBottom .8s ease-out forwards;
+}
+@media(hover:hover){
+  .apt-mode-option:hover input:not(:checked) + .apt-mode-box{
+    background:linear-gradient(145deg,#f0f0f0,#fff);
+    box-shadow:4px 4px 8px rgba(0,0,0,.1),-4px -4px 8px rgba(255,255,255,.8);
+    transform:translateY(-1px);
+  }
+  .apt-mode-option:hover input:checked + .apt-mode-box{
+    transform:translateY(1px);
+  }
+}
+@media(max-width:900px){
+  .apt-mode-grid{gap:1.125rem;padding:.875rem}
+  .apt-mode-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .apt-mode-box{min-height:150px}
+}
+@media(max-width:600px){
+  .apt-mode-grid{grid-template-columns:1fr;gap:.875rem;padding:.75rem}
+  .apt-mode-box{
+    min-height:108px;
+    flex-direction:row;
+    align-items:center;
+    justify-content:flex-start;
+    gap:14px;
+    padding:16px 44px 16px 16px;
+    text-align:left;
+  }
+  .apt-mode-icon{flex:0 0 46px}
+  .apt-mode-copy{justify-items:start}
+  .apt-mode-copy small{max-width:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .apt-mode-box,.apt-mode-box::before,.apt-mode-box::after,.apt-radio-effects{animation:none!important}
+}
+@keyframes aptModeSelect{
+  0%{transform:scale(.95) translateY(2px)}
+  50%{transform:scale(1.05) translateY(-1px)}
+  100%{transform:scale(1) translateY(2px)}
+}
+@keyframes aptModeParticlesTop{
+  0%{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}
+  40%{opacity:.8}
+  100%{opacity:0;transform:translateX(-50%) translateY(-20px) scale(0);box-shadow:0 0 6px transparent,20px -20px 0 transparent,-20px -20px 0 transparent}
+}
+@keyframes aptModeParticlesBottom{
+  0%{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}
+  40%{opacity:.8}
+  100%{opacity:0;transform:translateX(-50%) translateY(20px) scale(0);box-shadow:0 0 8px transparent,20px 20px 0 transparent,-20px 20px 0 transparent}
+}
+@keyframes aptModeSparkle{
+  0%{opacity:0;transform:scale(.2)}
+  50%{opacity:1}
+  100%{opacity:0;transform:scale(2)}
+}
+@keyframes aptModeRipple{
+  0%{opacity:1;transform:scale(.2)}
+  50%{opacity:.5}
+  100%{opacity:0;transform:scale(2.5)}
+}
+@keyframes aptModeBorderGlow{
+  0%{opacity:.5}
+  100%{opacity:1}
+}
+
+.apt-main-section{margin-top:clamp(20px,3vw,36px)}
+.apt-panel{margin-bottom:28px}
+.apt-panel-head{margin-bottom:24px}
+.apt-grid-2{row-gap:24px;column-gap:20px}
+.apt-field{gap:9px}
+.apt-client-location-wrap{margin:18px 0 0}
+.apt-client-location-wrap + .apt-grid-2{margin-top:10px}
+.apt-slots-field{margin-top:22px}
+@media(max-width:760px){
+  .apt-main-section{margin-top:20px}
+  .apt-panel{margin-bottom:24px}
+  .apt-panel-head{margin-bottom:18px}
+  .apt-grid-2{row-gap:18px;column-gap:0}
+  .apt-field{gap:8px}
+  .apt-slots-field{margin-top:18px}
+}
+.apt-field label:has(.apt-badge-req){justify-content:flex-start;gap:6px}
+.apt-badge-req{
+  padding:0;
+  border:0;
+  background:transparent;
+  color:#d92d20;
+  font-size:18px;
+  line-height:1;
 }
