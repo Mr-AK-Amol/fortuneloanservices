@@ -4205,6 +4205,84 @@ MIT License, Copyright (c) vinodjangid07, vinodjangid07 (Vinod Jangid), PapaUiis
   .qi-daily-promo-call>span{animation:none}
 }
 
+.qi-promo-success-modal:not(.qi-daily-promo-modal) .qi-promo-success-card{
+  width:min(100%,500px);
+  max-height:calc(100dvh - 32px);
+  padding:clamp(25px,5vw,38px) clamp(20px,6vw,42px) 30px;
+  overflow-x:hidden;
+  overflow-y:auto;
+  border-color:rgba(94,161,213,.6);
+  border-radius:26px;
+  background:radial-gradient(circle at 50% 10%,rgba(126,190,235,.2),transparent 34%),linear-gradient(150deg,#fff,#f1f8ff 62%,#fff);
+  box-shadow:0 28px 100px rgba(0,0,0,.4),0 0 42px rgba(79,155,211,.2);
+  scrollbar-gutter:stable;
+}
+.qi-promo-success-modal:not(.qi-daily-promo-modal) .qi-promo-success-icon{
+  width:68px;
+  height:68px;
+  border-color:#fff;
+  background:linear-gradient(145deg,#31cc87,#078754);
+  box-shadow:0 0 0 1px #078754,0 0 30px rgba(25,171,110,.3);
+  color:#fff;
+}
+.qi-promo-success-modal:not(.qi-daily-promo-modal) .qi-promo-success-card h2{
+  margin-bottom:12px;
+  color:#123552;
+  font-size:clamp(22px,5vw,30px);
+  text-wrap:balance;
+}
+.qi-promo-success-modal:not(.qi-daily-promo-modal) .qi-promo-success-offer{color:#405a73}
+.qi-promo-success-modal:not(.qi-daily-promo-modal) .qi-promo-success-offer strong{
+  color:#078754;
+  font-size:clamp(42px,11vw,68px);
+  text-shadow:0 4px 0 #d5f4e5,0 0 28px rgba(25,171,110,.22);
+  animation:qiPromoSuccessGlow 2.2s ease-in-out infinite;
+}
+.qi-promo-success-modal:not(.qi-daily-promo-modal) .qi-promo-success-copy{
+  margin:12px auto 22px;
+  color:#425871;
+  font-size:clamp(14px,2.4vw,16px);
+  line-height:1.65;
+}
+.qi-promo-success-modal:not(.qi-daily-promo-modal) .qi-promo-success-copy strong{color:#08764e;font-weight:900}
+.qi-promo-success-modal:not(.qi-daily-promo-modal) .qi-promo-continue{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:min(100%,300px);
+  min-height:52px;
+  border:1px solid #14568e;
+  border-radius:13px;
+  background:linear-gradient(120deg,#287dbb,#14568e 58%,#2476b3);
+  box-shadow:0 10px 24px rgba(20,86,142,.22);
+  color:#fff;
+  font-size:14px;
+  transition:transform .2s ease,box-shadow .2s ease,filter .2s ease;
+}
+.qi-promo-success-modal:not(.qi-daily-promo-modal) .qi-promo-continue:hover{
+  transform:translateY(-2px);
+  box-shadow:0 14px 28px rgba(20,86,142,.3);
+  filter:brightness(1.06);
+}
+.qi-promo-success-modal:not(.qi-daily-promo-modal) .qi-promo-continue:focus-visible{outline:3px solid rgba(40,125,187,.4);outline-offset:3px}
+@keyframes qiPromoSuccessGlow{
+  0%,100%{filter:drop-shadow(0 0 0 rgba(25,171,110,0))}
+  50%{filter:drop-shadow(0 0 14px rgba(25,171,110,.42))}
+}
+@media(max-width:600px){
+  .qi-promo-success-modal:not(.qi-daily-promo-modal) .qi-promo-success-card{
+    max-height:calc(100dvh - 20px);
+    padding:24px 17px 21px;
+    border-radius:21px;
+  }
+  .qi-promo-success-modal:not(.qi-daily-promo-modal) .qi-promo-success-icon{width:62px;height:62px;font-size:33px}
+  .qi-promo-success-modal:not(.qi-daily-promo-modal) .qi-promo-success-card h2{font-size:clamp(21px,6vw,27px)}
+  .qi-promo-success-modal:not(.qi-daily-promo-modal) .qi-promo-success-offer strong{font-size:clamp(40px,12vw,58px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .qi-promo-success-modal:not(.qi-daily-promo-modal) .qi-promo-continue{transition:none}
+}
+
 /* Targeted Quick Inquiry update: conditional fields, footer CTA and animated contact control */
 .quick-inquiry-grid label[hidden],.qi-payment-status-field[hidden],.qi-qr-wrap[hidden]{display:none!important}
 #qiPinStatus{display:block;min-height:14px;font-size:11px;font-weight:500;color:#64748b}
@@ -5246,8 +5324,10 @@ MIT License, Copyright (c) vinodjangid07, vinodjangid07 (Vinod Jangid), PapaUiis
 .quick-inquiry-card .qi-plan-card>p{margin:0 0 16px;color:#64748b;font-size:13px;line-height:1.6}
 .quick-inquiry-card .qi-plan-card ul{display:grid;gap:10px;margin:0 0 22px;padding:0;list-style:none}
 .quick-inquiry-card .qi-plan-card li{position:relative;margin:0;padding:0 0 0 25px;color:#34445c;font-size:12.5px;line-height:1.5}
-.quick-inquiry-card .qi-plan-card li::before{position:absolute;left:0;top:0;display:grid;width:17px;height:17px;place-items:center;border-radius:50%;background:#e8f5ee;color:#16804a;content:'✓';font-size:11px;font-weight:900}
+.quick-inquiry-card .qi-plan-card li::before{position:absolute;left:0;top:0;display:grid;width:17px;height:17px;place-items:center;border-radius:50%;background:#e8f5ee;color:#16804a;content:''}
+.quick-inquiry-card .qi-plan-card li::after{position:absolute;top:6px;left:5px;width:7px;height:4px;border-bottom:2px solid #08766e;border-left:2px solid #08766e;content:'';transform:rotate(-45deg)}
 .quick-inquiry-card .qi-plan-paid li::before{background:#fff2d6;color:#9a6c16}
+.quick-inquiry-card .qi-plan-paid li::after{border-color:#9a701f}
 .quick-inquiry-card .qi-plan-button,.quick-inquiry-card .qi-go-website{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:49px;margin-top:auto;padding:12px 18px;border:0;border-radius:13px;color:#fff;font-family:Inter,sans-serif;font-size:13px;font-weight:900;letter-spacing:.15px;text-decoration:none;cursor:pointer;overflow:hidden;isolation:isolate;transition:transform .22s ease,box-shadow .22s ease,filter .22s ease}
 .quick-inquiry-card .qi-plan-button::before,.quick-inquiry-card .qi-go-website::before{position:absolute;z-index:-1;inset:0;content:'';background:linear-gradient(110deg,rgba(255,255,255,0) 20%,rgba(255,255,255,.22) 48%,rgba(255,255,255,0) 75%);transform:translateX(-130%);transition:transform .65s ease}
 .quick-inquiry-card .qi-plan-button:hover::before,.quick-inquiry-card .qi-go-website:hover::before{transform:translateX(130%)}
@@ -5759,18 +5839,26 @@ MIT License, Copyright (c) vinodjangid07, vinodjangid07 (Vinod Jangid), PapaUiis
   background:linear-gradient(135deg,#eef8f6,#f9fcfb);
   box-shadow:0 8px 22px rgba(11,107,103,.08);
 }
-.quick-inquiry-card .qi-selected-plan-bar::before{
-  content:"✓";
-  display:grid;
+.quick-inquiry-card .qi-selected-plan-icon{
+  position:relative;
+  display:block;
   flex:0 0 34px;
   width:34px;
   height:34px;
-  place-items:center;
   border-radius:50%;
   background:#dff3ef;
   color:#0b766f;
-  font-size:16px;
-  font-weight:900;
+}
+.quick-inquiry-card .qi-selected-plan-icon::before{
+  position:absolute;
+  top:50%;
+  left:50%;
+  width:12px;
+  height:7px;
+  border-bottom:2px solid currentColor;
+  border-left:2px solid currentColor;
+  content:"";
+  transform:translate(-50%,-60%) rotate(-45deg);
   order:-1;
 }
 .quick-inquiry-card #qiSelectedPlanLabel{
@@ -5806,7 +5894,7 @@ MIT License, Copyright (c) vinodjangid07, vinodjangid07 (Vinod Jangid), PapaUiis
   background:linear-gradient(135deg,#fff9e9,#fffdf8);
   box-shadow:0 8px 22px rgba(184,137,53,.10);
 }
-.quick-inquiry-card .qi-selected-plan-bar[data-plan="paid"]::before{
+.quick-inquiry-card .qi-selected-plan-bar[data-plan="paid"] .qi-selected-plan-icon{
   background:#f6e5af;
   color:#986b20;
 }
@@ -5829,7 +5917,7 @@ MIT License, Copyright (c) vinodjangid07, vinodjangid07 (Vinod Jangid), PapaUiis
     gap:9px;
     padding:10px;
   }
-  .quick-inquiry-card .qi-selected-plan-bar::before{
+  .quick-inquiry-card .qi-selected-plan-icon{
     flex-basis:30px;
     width:30px;
     height:30px;
