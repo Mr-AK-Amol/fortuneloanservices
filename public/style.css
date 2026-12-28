@@ -4293,13 +4293,25 @@ MIT License, Copyright (c) vinodjangid07, vinodjangid07 (Vinod Jangid), PapaUiis
 .footer-apply-cta{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 24px;margin:0 auto 28px;border:1px solid rgba(201,169,104,.35);border-radius:16px;background:linear-gradient(110deg,rgba(9,44,88,.96),rgba(16,40,76,.92));color:#fff}
 .footer-apply-cta div{display:grid;gap:4px}.footer-apply-cta strong{font-size:16px}.footer-apply-cta span{font-size:12px;color:#e5eaf2}
 .footer-apply-cta>a{flex:0 0 auto;padding:11px 18px;border-radius:9px;background:#d8b66b;color:#10284c;font-weight:900;text-decoration:none}
-.floating-contact{position:fixed;right:22px;bottom:22px;z-index:9998;display:grid;justify-items:end;gap:10px}
-.floating-contact-toggle{display:flex;align-items:center;gap:10px;border:0;border-radius:999px;padding:13px 18px;background:#092c58;color:#fff;font-family:inherit;font-size:14px;font-weight:800;box-shadow:0 12px 30px rgba(5,24,50,.28);cursor:pointer;animation:fortuneContactPulse 2.2s infinite}
-.floating-contact-icon{font-size:20px}.floating-contact-options{display:none;gap:8px;min-width:150px;padding:9px;border:1px solid #e4eaf2;border-radius:14px;background:#fff;box-shadow:0 12px 34px rgba(5,24,50,.18)}
-.floating-contact.is-open .floating-contact-options{display:grid}.floating-contact-option{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:9px;color:#10284c;text-decoration:none;font-size:13px;font-weight:800;background:#f5f7fb}.floating-contact-option:hover{background:#e9eff8}
-@keyframes fortuneContactPulse{0%,100%{box-shadow:0 0 0 0 rgba(9,44,88,.24),0 12px 30px rgba(5,24,50,.22);transform:translateY(0)}50%{box-shadow:0 0 0 9px rgba(9,44,88,0),0 15px 34px rgba(5,24,50,.28);transform:translateY(-2px)}}
-@media(max-width:600px){.footer-apply-cta{align-items:flex-start;flex-direction:column;padding:17px}.footer-apply-cta>a{width:100%;text-align:center}.floating-contact{right:14px;bottom:14px}.floating-contact-toggle{padding:12px 15px}}
-@media(prefers-reduced-motion:reduce){.floating-contact-toggle{animation:none}}
+/* From Uiverse.io by anon_2952 - https://uiverse.io/anon_2952/lucky-starfish-47
+MIT License, Copyright (c) ElgyoshiMa91846 (Mazen Elgyoshi), anon_2952 (Anon Design) */
+.floating-contact{position:fixed;right:22px;bottom:max(22px,env(safe-area-inset-bottom));z-index:9998;width:64px;height:64px}
+.floating-contact-toggle{position:relative;z-index:2;display:grid;place-items:center;width:64px;height:64px;padding:0;border:1px solid rgba(255,255,255,.78);border-radius:50%;background:linear-gradient(138deg,#03a9f4 15%,#3fb4e9 65%);color:#fff;box-shadow:0 .5rem 1rem rgba(0,0,0,.16);cursor:pointer;animation:fortuneContactPulse 2.6s ease-in-out infinite}
+.floating-contact-toggle:focus-visible{outline:3px solid #d7b66b;outline-offset:4px}
+.floating-contact-icon{display:grid;place-items:center;width:100%;height:100%;font-size:27px;line-height:1}
+.floating-contact-icon svg{display:block;width:27px;height:27px}
+.floating-contact-label{position:absolute;right:calc(100% + 12px);padding:9px 13px;border:1px solid rgba(255,255,255,.72);border-radius:999px;background:#fff;color:#10284c;font-size:12px;font-weight:850;white-space:nowrap;box-shadow:0 8px 22px rgba(5,24,50,.15);opacity:0;transform:translateX(6px);pointer-events:none;transition:opacity .18s ease,transform .18s ease}
+.floating-contact-toggle:focus-visible .floating-contact-label,.floating-contact.is-open .floating-contact-label{opacity:1;transform:translateX(0)}
+.floating-contact-options{position:absolute;right:0;bottom:calc(100% + 14px);display:grid;width:164px;gap:6px;padding:8px;border:1px solid #e4eaf2;border-radius:16px;background:#fff;box-shadow:0 12px 30px rgba(5,24,50,.18);opacity:0;visibility:hidden;transform:translateY(6px);pointer-events:none;transition:opacity .2s ease,visibility .2s ease,transform .2s ease}
+.floating-contact.is-open .floating-contact-options{opacity:1;visibility:visible;transform:translateY(0);pointer-events:auto}
+.floating-contact-option{display:flex;align-items:center;gap:10px;min-width:0;min-height:44px;padding:8px 10px;border:1px solid #e6edf5;border-radius:11px;background:#f8fafd;color:#10284c;text-decoration:none;font-size:13px;font-weight:800;line-height:1.25;white-space:nowrap}
+.floating-contact-option>span{display:grid;place-items:center;flex:0 0 22px;width:22px;height:22px;font-size:0}
+.floating-contact-option svg{display:block;width:21px;height:21px}
+.floating-contact-option:nth-child(2)>span{color:#25a75a}
+.floating-contact-option:focus-visible{outline:2px solid #c99a45;outline-offset:3px}
+@keyframes fortuneContactPulse{0%,100%{box-shadow:0 0 0 0 rgba(3,169,244,.22),0 .5rem 1rem rgba(0,0,0,.16);transform:translateY(0)}50%{box-shadow:0 0 0 8px rgba(3,169,244,0),0 .75rem 1.2rem rgba(0,0,0,.2);transform:translateY(-2px)}}
+@media(max-width:600px){.footer-apply-cta{align-items:flex-start;flex-direction:column;padding:17px}.footer-apply-cta>a{width:100%;text-align:center}.floating-contact{right:14px;bottom:max(14px,env(safe-area-inset-bottom));width:58px;height:58px}.floating-contact-toggle{width:58px;height:58px}.floating-contact-icon{font-size:25px}}
+@media(prefers-reduced-motion:reduce){.floating-contact-toggle,.floating-contact-options{animation:none;transition:none}}
 
 /* Dynamic consultancy payment summary */
 .qi-payment-choice{display:inline-block;color:#092c58;font-weight:900;font-size:.88em;letter-spacing:.035em;margin-bottom:5px}.qi-discount-line{display:inline-block;color:#12804a;font-weight:800;margin:4px 0}.qi-payment-inline .qi-final-fee{display:inline-block;color:#12804a;font-weight:900;font-size:1.12em;margin-top:5px}
@@ -6770,3 +6782,39 @@ MIT License, Copyright (c) vinodjangid07, vinodjangid07 (Vinod Jangid), PapaUiis
   background:linear-gradient(115deg,#c48a2c,#946019);
   box-shadow:0 12px 26px rgba(148,96,25,.25);
 }
+
+.quick-inquiry-card .qi-plan-elite{
+  border-color:rgba(89,66,145,.38);
+  background:linear-gradient(155deg,#faf8ff 0%,#fff 65%,#f7f1ff 100%);
+  box-shadow:0 16px 38px rgba(89,66,145,.14);
+}
+.quick-inquiry-card .qi-plan-elite::before{
+  background:linear-gradient(90deg,#4f3d80,#9a78b8,#d7b76a);
+}
+.quick-inquiry-card .qi-plan-elite .qi-plan-tag{
+  border-color:#d8cbea;
+  background:#f6f1fb;
+  color:#60458a;
+}
+.quick-inquiry-card .qi-plan-elite li::before{
+  background:#eee8f7;
+}
+.quick-inquiry-card .qi-plan-elite li::after{
+  border-color:#60458a;
+}
+.quick-inquiry-card .qi-plan-elite .qi-plan-card-price{
+  border-color:rgba(96,69,138,.22);
+  background:#faf8ff;
+}
+.quick-inquiry-card .qi-plan-button-elite{
+  background:linear-gradient(115deg,#66508f,#49366d);
+  box-shadow:0 12px 26px rgba(73,54,109,.25);
+}
+
+/* Four-tier application comparison and optional, priced services. */
+.quick-inquiry-card .qi-plan-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.quick-inquiry-card .qi-plan-card{padding:20px 15px 18px}
+.quick-inquiry-card .qi-plan-card h3{font-size:18px}
+.quick-inquiry-card .qi-plan-card li{font-size:11.5px;line-height:1.5}
+@media(max-width:1180px){.quick-inquiry-card .qi-plan-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.quick-inquiry-card .qi-plan-grid{grid-template-columns:1fr}.quick-inquiry-card .qi-plan-card{padding:21px 19px 19px}.quick-inquiry-card .qi-plan-card h3{font-size:20px}.quick-inquiry-card .qi-plan-card li{font-size:13px}}

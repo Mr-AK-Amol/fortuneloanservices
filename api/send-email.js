@@ -2,7 +2,7 @@
 // Set RESEND_API_KEY in Vercel Project Settings > Environment Variables.
 // The recipient and sender are fixed server-side to prevent client-side redirection.
 const { createHash } = require("node:crypto");
-const { getConsultancyFee, getAssignedEmployee, validatePromoCode } = require("../lib/promo");
+const { getConsultancyFee, getApplicationPlan, getSelectedAddOnServices, getAssignedEmployee, validatePromoCode } = require("../lib/promo");
 
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
@@ -43,9 +43,12 @@ module.exports = async function handler(req, res) {
       payload["PAN No."]=pan;
       const promoChoice=String(payload["Do You Have a Promo Code"]||"No").trim().toLowerCase();
       if(!["yes","no"].includes(promoChoice)) return res.status(400).json({success:false,message:"Select YES or NO for the promo option."});
-      const applicationPlan=String(payload["Application Plan"]||"Paid Application").trim().toLowerCase();
-      const isFreePlan=applicationPlan==="free application";
-      const baseFee=isFreePlan?0:3000;
+      const applicationPlan=getApplicationPlan(payload._applicationPlanId||payload["Application Plan"]);
+      const selectedAddOnIds=payload._selectedAddOnIds===undefined?[]:payload._selectedAddOnIds;
+      const selectedAddOns=applicationPlan&&getSelectedAddOnServices(applicationPlan.id,selectedAddOnIds);
+      const baseFee=applicationPlan&&selectedAddOns?getConsultancyFee(promoChoice,applicationPlan.id,selectedAddOnIds):null;
+      if(!applicationPlan||!selectedAddOns||baseFee===null) return res.status(400).json({success:false,message:"Invalid application plan or add-on selection."});
+      const isFreePlan=baseFee===0;
       const stateEmployee=getAssignedEmployee(payload["State"]);
       if(!stateEmployee||stateEmployee==="Not assigned") return res.status(400).json({success:false,message:"No employee is mapped to the submitted state. Verify the PIN code and state."});
       const rawCode=String(payload["Promo Code"]||"").trim().toUpperCase();
@@ -67,6 +70,11 @@ module.exports = async function handler(req, res) {
       delete payload["Selected Employee"]; delete payload["State-wise Assigned Employee"];
       delete payload["Assigned Loan Expert (State-wise)"]; delete payload["Promo Code Employee"];
       payload["Assigned Employee"] = stateEmployee;
+      payload["Application Plan"] = applicationPlan.name;
+      payload["Selected Add-on Services"] = selectedAddOns.map(service=>`${service.label} — ₹${service.fee.toLocaleString("en-IN")}`).join("; ")||"None";
+      payload["Plan Fee incl. GST"]=`₹${applicationPlan.fee.toLocaleString("en-IN")}`;
+      payload["Add-on Services Fee incl. GST"]=`₹${(baseFee-applicationPlan.fee).toLocaleString("en-IN")}`;
+      payload["Original Consultancy Fee incl. GST"]=`₹${baseFee.toLocaleString("en-IN")}`;
       payload["Original Consultancy Fee"]=`₹${baseFee}`;
       payload["Promo Code Status"]=promo?"VALID":"NOT APPLIED";
       payload["Consultancy Fee Discount"]=promo?`${promo.discountPercent}%`:"0%";
@@ -79,7 +87,8 @@ module.exports = async function handler(req, res) {
         applicationId: String(payload["Application ID"] || ""),
         state: String(payload["State"] || ""),
         assignedEmployee: stateEmployee,
-        applicationPlan: isFreePlan?"Free Application":"Paid Application",
+        applicationPlan: applicationPlan.name,
+        selectedAddOnIds: selectedAddOns.map(service=>service.id),
         promoChoice: promoChoice,
         promoCode: promo ? promo.code : "Not provided",
         baseConsultancyFee: baseFee,

@@ -1,3 +1,6 @@
+// @ts-nocheck -- preserve the existing, audited DOM-driven form behavior during framework migration.
+import applicationPricing from "../../lib/application-pricing.json";
+
 document.addEventListener("contextmenu", event => event.preventDefault());
 
 document.addEventListener("keydown", event => {
@@ -10,7 +13,14 @@ document.addEventListener("keydown", event => {
   if (blockedShortcut) event.preventDefault();
 });
 
-document.addEventListener("DOMContentLoaded", () => {
+export function initLegacyPage() {
+  const getQuickApplicationPricing=(form)=>{
+    const plan=applicationPricing.plans.find(item=>item.id===form.dataset.applicationPlan);
+    const selectedAddOnIds=Array.from(form.querySelectorAll("input[data-addon-id]:checked")).map(input=>input.value);
+    const selectedAddOns=applicationPricing.addOns.filter(service=>selectedAddOnIds.includes(service.id));
+    if(!plan||selectedAddOns.length!==selectedAddOnIds.length||selectedAddOns.some(service=>!service.eligiblePlans.includes(plan.id)))return null;
+    return {plan,selectedAddOnIds,selectedAddOns,baseFee:plan.fee+selectedAddOns.reduce((total,service)=>total+service.fee,0)};
+  };
   const preloader = document.getElementById("preloader");
   const header = document.getElementById("header");
   const progressBar = document.getElementById("progressBar");
@@ -481,6 +491,23 @@ document.addEventListener("DOMContentLoaded", () => {
   const quickModal = document.getElementById("quickInquiryModal");
   const quickForm = document.getElementById("quickInquiryForm");
   if (quickModal && quickForm) {
+    const planGrid=quickModal.querySelector(".qi-plan-grid");
+    if(planGrid)planGrid.innerHTML=applicationPricing.plans.map(plan=>`
+      <article class="qi-plan-card qi-plan-${plan.id}">
+        <div class="qi-plan-top">${plan.badge?`<span class="qi-plan-popular">${plan.badge}</span>`:""}<span class="qi-plan-tag">${plan.tag}</span></div>
+        <h3>${plan.name}</h3>
+        <p>${plan.description}</p>
+        <ul>${plan.services.map(service=>`<li>${service}</li>`).join("")}</ul>
+        <footer class="qi-plan-card-footer">
+          <div class="qi-plan-card-price"><small>APPLICATION FEE</small><strong>₹${plan.fee.toLocaleString("en-IN")}</strong></div>
+          <button type="button" class="qi-plan-button qi-plan-button-${plan.id}" data-select-plan="${plan.id}">${plan.name} <span>↗</span></button>
+        </footer>
+      </article>`).join("");
+    quickForm.querySelector("#qiAddOnServices")?.remove();
+    const freeUpgradeTerms=quickModal.querySelector('[data-plan-terms="free"]');
+    freeUpgradeTerms?.querySelectorAll("li").forEach(item=>{
+      if(item.textContent.includes("Upgrade Options"))item.innerHTML="<strong>Upgrade Options:</strong> Customers may voluntarily select Professional Application for ₹2,999, Premium Application for ₹5,999 or Elite Application for ₹14,999, inclusive of applicable GST and subject to valid promotional discounts. Upgrading is optional and requires separate consent.";
+    });
     const quickCard = quickModal.querySelector(".quick-inquiry-card");
     let previousFocus = null;
     const focusableSelector = "a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex='-1'])";
@@ -504,13 +531,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const planSelector=quickModal.querySelector("#qiPlanSelector"), planForm=quickModal.querySelector("#quickInquiryForm"), planIntro=quickModal.querySelector("#qiFormIntro"), selectedPlanBar=quickModal.querySelector("#qiSelectedPlanBar");
     const applyPlan=(plan)=>{
       if(!planForm)return;
-      const isPaid=plan==="professional"||plan==="premium";
-      const planConfig={
-        free:{label:"FREE APPLICATION · ₹0",name:"Free Application",fee:0,timelineDays:90},
-        professional:{label:"PROFESSIONAL APPLICATION · ₹2,999",name:"Professional Application",fee:2999,timelineDays:45},
-        premium:{label:"PREMIUM APPLICATION · ₹5,999",name:"Premium Application",fee:5999,timelineDays:25}
-      };
-      const selected=planConfig[plan]||planConfig.free;
+      const isPaid=plan!=="free";
+      const selected=applicationPricing.plans.find(item=>item.id===plan);
+      if(!selected)return;
       planForm.dataset.applicationPlan=plan;
       planForm.querySelectorAll("[data-plan-terms]").forEach(section=>{
         section.hidden=section.dataset.planTerms==="free"?plan!=="free":!isPaid;
@@ -572,17 +595,15 @@ document.addEventListener("DOMContentLoaded", () => {
     panInput?.addEventListener("input", () => { const pos=panInput.selectionStart; panInput.value=panInput.value.toUpperCase(); if(pos!==null) panInput.setSelectionRange(pos,pos); });
     const finalSubmitButton=document.getElementById("qiFinalSubmit"), paymentStatus=document.getElementById("qiPaymentStatus");
     const paymentStatusSelect=quickForm.elements.namedItem("paymentStatus"), paymentStatusField=quickForm.querySelector(".qi-payment-status-field");
-    const promoInterest=quickForm.elements.namedItem("promoCodeInterest"), promoCodeInput=quickForm.elements.namedItem("promoCode"), promoCodeField=quickForm.querySelector(".qi-promo-code-field"), promoCodeStatus=document.getElementById("qiPromoStatus"), promoCodeLabel=document.getElementById("qiPromoLabel");
+    const promoInterest=quickForm.elements.namedItem("promoCodeInterest"), promoInterestField=quickForm.querySelector(".qi-promo-interest-field"), promoCodeInput=quickForm.elements.namedItem("promoCode"), promoCodeField=quickForm.querySelector(".qi-promo-code-field"), promoCodeStatus=document.getElementById("qiPromoStatus"), promoCodeLabel=document.getElementById("qiPromoLabel");
     const paymentCard=quickForm.querySelector(".qi-payment-inline"), paymentQrWrap=document.getElementById("qiPaymentQrWrap"), paymentTitle=document.getElementById("qiPaymentInlineTitle"), paymentInstructions=document.getElementById("qiPaymentInstructions"), paymentConsentCopy=quickForm.querySelector(".qi-application-consent .quick-inquiry-consent span");
     const gstField=quickForm.querySelector(".qi-gst-field"), companyField=quickForm.querySelector(".qi-company-field"), employmentType=quickForm.elements.namedItem("employmentType"), companyNameField=quickForm.querySelector("#qiCompanyNameField"), companyNameInput=quickForm.elements.namedItem("companyName"), companyNameLabel=quickForm.querySelector("#qiCompanyNameLabel");
     const pinInput=quickForm.elements.namedItem("pincode"), stateInput=quickForm.elements.namedItem("state"), cityInput=quickForm.elements.namedItem("city"), pinStatus=document.getElementById("qiPinStatus");
     const qrImage=document.getElementById("qiDynamicQr"), qrAmountText=document.getElementById("qiQrAmountText");
-    
-    const feeForSelection=()=>{
-      if(quickForm.dataset.applicationPlan==="premium")return 5999;
-      if(quickForm.dataset.applicationPlan==="professional")return 2999;
-      return 0;
-    };
+    const selectedAddOnIds=()=>[];
+    const getSelectedPlan=()=>applicationPricing.plans.find(plan=>plan.id===quickForm.dataset.applicationPlan);
+    const getSelectedPlanName=()=>getSelectedPlan()?.name||"Application";
+    const feeForSelection=()=>getQuickApplicationPricing(quickForm)?.baseFee||0;
     const formatINR=value=>Number(value||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
     let validatedPromo=null, appliedPromo=null, lastPromoInputValue=null, promoVersion=0, promoTimer=null, promoController=null, pinTimer=null, pinController=null;
     const showPromoMessage=(message,kind="")=>{if(!promoCodeStatus)return;promoCodeStatus.textContent=message;promoCodeStatus.classList.toggle("is-error",kind==="error");promoCodeStatus.classList.toggle("is-success",kind==="success");};
@@ -599,7 +620,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const syncPaymentUI=()=>{
       const fee=feeForSelection(), payable=getAmount(), percent=appliedPromo?.discountPercent||0;
       const mode=promoInterest?.value||"";
-      const isFree=quickForm.dataset.applicationPlan==="free";
+      const isFree=fee===0;
+      quickForm.querySelectorAll("[data-plan-terms]").forEach(section=>{section.hidden=section.dataset.planTerms==="free"?!isFree:isFree;});
       const promoMode=mode==="Yes"&&!isFree;
       const waitingForPromo=promoMode&&!appliedPromo;
       const paymentReady=isFree||!!mode&&!waitingForPromo;
@@ -611,7 +633,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const waived=paymentReady&&payable===0&&!!appliedPromo;
       if(paymentStatusField)paymentStatusField.hidden=isFree||!paymentReady||waived;
       if(paymentStatusSelect){paymentStatusSelect.required=!isFree&&paymentReady&&!waived;if(waived)paymentStatusSelect.value="Waived by Promo Code";else if(!paymentReady||paymentStatusSelect.value==="Waived by Promo Code")paymentStatusSelect.value="";}
-      const selectedPlanName=isFree?"Free Application":quickForm.dataset.applicationPlan==="premium"?"Premium Application":"Professional Application";
+      const selectedPlanName=getSelectedPlanName();
       if(paymentConsentCopy)paymentConsentCopy.textContent=`I confirm that the information I provide is true, accurate and complete to the best of my knowledge. I authorize Fortune Loan Services to collect, process, store and verify my information for handling my enquiry or application, as applicable. I have read, understood and agree to the ${selectedPlanName} Terms & Conditions and the Privacy Policy. I consent to receive service-related communications, updates, confirmations and notifications through SMS, Email, WhatsApp or RCS. Promotional and marketing communications are optional and are not a condition for submitting this form or receiving the requested service.`;
       const termsFinalAmount=document.getElementById("qiTermsFinalAmount");if(termsFinalAmount)termsFinalAmount.textContent=fee.toLocaleString("en-IN");
     };
@@ -629,9 +651,11 @@ document.addEventListener("DOMContentLoaded", () => {
     stateInput?.addEventListener("change",refreshConditionalFields);
     const refreshPromoCode=()=>{
       if(!promoInterest||!promoCodeInput||!promoCodeField)return;
-      const isFree=quickForm.dataset.applicationPlan==="free";
+      const isFree=feeForSelection()===0;
+      if(promoInterestField)promoInterestField.hidden=isFree;
       if(isFree){promoInterest.disabled=true;promoCodeInput.disabled=true;promoInterest.value="";promoCodeInput.value="";promoCodeField.hidden=true;promoCodeInput.required=false;promoCodeInput.setCustomValidity("");validatedPromo=appliedPromo=null;lastPromoInputValue=null;promoVersion++;clearTimeout(promoTimer);promoController?.abort();showPromoMessage("");syncPaymentUI();syncQuickInquiryForm();return;}
       promoInterest.disabled=false;promoCodeInput.disabled=false;
+      if(!promoInterest.value)promoInterest.value="No";
       const mode=promoInterest.value;
       const wants=mode==="Yes";
       if(promoCodeLabel)promoCodeLabel.textContent="Promo code";
@@ -664,27 +688,27 @@ document.addEventListener("DOMContentLoaded", () => {
           const finalConsultancyFee=baseFee-discountAmount;
           result=verificationOk?{success:true,valid:true,code,discountPercent:30,baseConsultancyFee:baseFee,discountAmount,finalConsultancyFee,paymentWaived:false}:{success:false,valid:false,message:"This promo code is invalid or expired. Please call our Founder & Director for today's code."};
         }else{
-          const response=await fetch("/api/validate-promo",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({promoCode:code,promoChoice:mode,applicationPlan:quickForm.dataset.applicationPlan||"professional"}),signal:controller.signal});
+          const response=await fetch("/api/validate-promo",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({promoCode:code,promoChoice:mode,applicationPlan:quickForm.dataset.applicationPlan||"professional",selectedAddOnIds:selectedAddOnIds()}),signal:controller.signal});
           result=await response.json().catch(()=>({}));
           verificationOk=response.ok&&result.success===true&&result.valid===true;
         }
         if(version!==promoVersion||code!==promoCodeInput.value.trim().toUpperCase())return;
         if(!verificationOk){const msg=result.message||"Invalid promo code.";promoCodeInput.setCustomValidity(msg);showPromoMessage(msg,"error");syncPaymentUI();syncQuickInquiryForm();return;}
         promoCodeInput.setCustomValidity("");validatedPromo=result;appliedPromo=result;showPromoMessage(`${result.discountPercent}% OFF applied. Discounted consultancy fee: ₹${formatINR(result.finalConsultancyFee)}.` ,"success");syncPaymentUI();syncQuickInquiryForm();
-        const selectedPlanName=quickForm.dataset.applicationPlan==="premium"?"PREMIUM APPLICATION":quickForm.dataset.applicationPlan==="professional"?"PROFESSIONAL APPLICATION":"APPLICATION";
+        const selectedPlanName=getSelectedPlanName().toUpperCase();
         const modal=document.createElement("div");modal.className="qi-promo-success-modal";modal.innerHTML=`<div class="qi-promo-success-backdrop"></div><section class="qi-promo-success-card" role="dialog" aria-modal="true"><div class="qi-promo-confetti" aria-hidden="true">${Array.from({length:42},(_,i)=>`<span style="--confetti-x:${(i*37)%100}%;--confetti-color:${["#d6a53c","#0b4b8c","#e66b36","#36a879"][i%4]};--confetti-rotate:${i*29}deg;--confetti-delay:${(i%12)*-.23}s"></span>`).join("")}</div><div class="qi-promo-success-icon">✓</div><h2>🎉 PROMO CODE APPLIED!</h2><p class="qi-promo-success-offer"><strong>${result.discountPercent}% OFF</strong></p><p class="qi-promo-success-copy">${selectedPlanName} FEE – ₹${feeForSelection().toLocaleString("en-IN")}<br>Base amount: ₹${feeForSelection().toLocaleString("en-IN")}<br>Discount: ${result.discountPercent}% (₹${formatINR(result.discountAmount)})<br><strong>Final payable amount: ₹${formatINR(result.finalConsultancyFee)}</strong>${Number(result.finalConsultancyFee)>0?"<br>Pay the discounted amount using the QR code.":"<br>QR payment is not required."}</p><button class="qi-promo-continue" type="button">CONTINUE</button></section>`;document.body.appendChild(modal);document.body.classList.add("qi-promo-open");modal.querySelector(".qi-promo-continue").addEventListener("click",()=>{modal.remove();document.body.classList.remove("qi-promo-open");promoCodeInput.focus();},{once:true});
       }catch(error){if(error.name==="AbortError")return;const msg="Promo code could not be verified. Please try again.";promoCodeInput.setCustomValidity(msg);showPromoMessage(msg,"error");syncPaymentUI();syncQuickInquiryForm();}},350);
     };
     function syncQuickInquiryForm(){
       const agreed=!!paymentConsent?.checked, waived=!!appliedPromo&&Number(appliedPromo.finalConsultancyFee)===0;
-      const isFree=quickForm.dataset.applicationPlan==="free";
+      const isFree=feeForSelection()===0;
       const payable=Number(quickForm.dataset.finalConsultancyFee||0);
       const paymentOk=isFree?true:(waived?paymentStatusSelect?.value==="Waived by Promo Code":paymentStatusSelect?.value==="Paid");
       const mode=promoInterest?.value||"";
       const promoReady=isFree|| (mode==="No"? !promoCodeInput?.value.trim() : ((mode==="Yes"||mode==="Aamin Khan")&&!!appliedPromo));
       const valid=quickForm.checkValidity(), submitting=quickForm.dataset.unifiedSubmitting==="true";
       if(finalSubmitButton)finalSubmitButton.disabled=!quickForm.dataset.applicationPlan||!agreed||!paymentOk||!promoReady||!valid||submitting;
-      const selectedPlanName=isFree?"Free Application":quickForm.dataset.applicationPlan==="premium"?"Premium Application":"Professional Application";
+      const selectedPlanName=getSelectedPlanName();
       if(paymentStatus){paymentStatus.textContent=isFree?(!agreed?"Agree to the Free Application Terms & Conditions and Privacy Policy to enable submission.":!valid?"Complete all required fields to enable submission.":"Free Application selected. No consultancy payment is required."):!agreed?`Agree to the ${selectedPlanName} Terms & Conditions and Privacy Policy to enable submission.`:!promoReady?"Verify your promo code before submitting.":!paymentOk?(waived?"Your fee is waived.":"Complete payment using the QR code, then mark payment as Paid."):!valid?"Complete all required fields and verify any promo code.":waived?"100% discount applied. No payment is due.":"Payment marked as Paid; it remains subject to manual verification.";}
     }
     const openDailyPromoModal=()=>{
@@ -724,7 +748,7 @@ document.addEventListener("DOMContentLoaded", () => {
         pinTimer=window.setTimeout(async()=>{const controller=new AbortController();pinController=controller;if(pinStatus){pinStatus.textContent="Looking up PIN code…";pinStatus.className="";}try{if(pinInput.value!==pin)return;let resolvedPost;if(pin==="411086"){resolvedPost={State:"Maharashtra",District:"Punawale, Pune"};}else if(pin==="401301"){resolvedPost={State:"Maharashtra",District:"Agashi, Palghar"};}else{const res=await fetch(`https://api.postalpincode.in/pincode/${encodeURIComponent(pin)}`,{signal:controller.signal});const data=await res.json();resolvedPost=data?.[0]?.PostOffice?.[0];if(!resolvedPost)throw new Error("No post office found for this PIN code.");}if(pinInput.value!==pin)return;stateInput.value=resolvedPost.State||"";cityInput.value=resolvedPost.District||resolvedPost.Block||"";stateInput.dispatchEvent(new Event("change",{bubbles:true}));cityInput.dispatchEvent(new Event("change",{bubbles:true}));if(pinStatus){pinStatus.textContent=pin==="411086"?"Punawale, Pune, Maharashtra":pin==="401301"?"Agashi, Palghar, Maharashtra":"";pinStatus.className="";}refreshConditionalFields();}catch(error){if(error.name==="AbortError")return;if(pinStatus){pinStatus.textContent=error.message||"PIN lookup failed. Please enter State and District manually.";pinStatus.className="is-error";}}},300);
       }
     });
-    window.flsSyncPlan=()=>{if(quickForm.dataset.applicationPlan==="free"){validatedPromo=appliedPromo=null;lastPromoInputValue=null;promoVersion++;clearTimeout(promoTimer);promoController?.abort();if(promoCodeStatus)showPromoMessage("");}refreshConditionalFields();syncPaymentUI();syncQuickInquiryForm();};
+    window.flsSyncPlan=()=>{if(feeForSelection()===0){validatedPromo=appliedPromo=null;lastPromoInputValue=null;promoVersion++;clearTimeout(promoTimer);promoController?.abort();if(promoCodeStatus)showPromoMessage("");}refreshConditionalFields();syncPaymentUI();syncQuickInquiryForm();};
     refreshConditionalFields();syncQuickInquiryForm();
   }
 
@@ -1258,8 +1282,18 @@ document.addEventListener("DOMContentLoaded", () => {
   // Floating contact control: compact expandable Call / WhatsApp actions.
   const floatingContact=document.getElementById("floatingContact"), floatingContactToggle=document.getElementById("floatingContactToggle"), floatingContactOptions=document.getElementById("floatingContactOptions");
   if(floatingContact&&floatingContactToggle){
-    const closeFloatingContact=()=>{floatingContact.classList.remove("is-open");floatingContactToggle.setAttribute("aria-expanded","false");floatingContactOptions?.setAttribute("aria-hidden","true");};
-    floatingContactToggle.addEventListener("click",()=>{const open=!floatingContact.classList.contains("is-open");floatingContact.classList.toggle("is-open",open);floatingContactToggle.setAttribute("aria-expanded",String(open));floatingContactOptions?.setAttribute("aria-hidden",String(!open));});
+    const svgNamespace="http://www.w3.org/2000/svg";
+    const contactIconPaths=[
+      "M3.654 1.328a.678.678 0 0 0-1.015-.063L1.605 2.3c-.48.48-.668 1.17-.5 1.813.33 1.273 1.154 3.19 3.44 5.476 2.286 2.286 4.203 3.11 5.476 3.44.643.168 1.333-.02 1.813-.5l1.035-1.034a.678.678 0 0 0-.063-1.015l-2.307-1.73a.678.678 0 0 0-.58-.116l-2.19.547a1.745 1.745 0 0 1-1.657-.457l-1.195-1.195a1.745 1.745 0 0 1-.457-1.657l.547-2.19a.678.678 0 0 0-.116-.58z",
+      "M13.601 2.326A7.854 7.854 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.933 7.933 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.898 7.898 0 0 0 13.6 2.326zM7.994 14.521a6.573 6.573 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.557 6.557 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592zm3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.729.729 0 0 0-.529.247c-.182.198-.691.677-.691 1.654 0 .977.71 1.916.81 2.049.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232z"
+    ];
+    const createContactIcon=(pathData:string)=>{const svg=document.createElementNS(svgNamespace,"svg");svg.setAttribute("viewBox","0 0 16 16");svg.setAttribute("aria-hidden","true");svg.setAttribute("focusable","false");const path=document.createElementNS(svgNamespace,"path");path.setAttribute("d",pathData);path.setAttribute("fill","currentColor");svg.appendChild(path);return svg;};
+    const mainContactIcon=floatingContact.querySelector(".floating-contact-icon");
+    mainContactIcon?.replaceChildren(createContactIcon(contactIconPaths[0]));
+    floatingContactOptions?.querySelectorAll<HTMLElement>(".floating-contact-option > span").forEach((icon,index)=>{const pathData=contactIconPaths[index];if(pathData)icon.replaceChildren(createContactIcon(pathData));});
+    const setFloatingContactOpen=(open:boolean)=>{floatingContact.classList.toggle("is-open",open);floatingContactToggle.setAttribute("aria-expanded",String(open));floatingContactOptions?.setAttribute("aria-hidden",String(!open));};
+    const closeFloatingContact=()=>setFloatingContactOpen(false);
+    floatingContactToggle.addEventListener("click",()=>setFloatingContactOpen(!floatingContact.classList.contains("is-open")));
     document.addEventListener("click",event=>{if(!floatingContact.contains(event.target))closeFloatingContact();});
     document.addEventListener("keydown",event=>{if(event.key==="Escape")closeFloatingContact();});
   }
@@ -1343,14 +1377,14 @@ document.addEventListener("DOMContentLoaded", () => {
       const paymentConsent = form.elements.namedItem("paymentTermsConsent");
       if (!paymentConsent?.checked) {
         const status = document.getElementById("qiPaymentStatus");
-        const planName=form.dataset.applicationPlan==="free"?"Free Application":form.dataset.applicationPlan==="premium"?"Premium Application":"Professional Application";
+        const planName=getQuickApplicationPricing(form)?.plan.name||"selected plan";
         if (status) status.textContent = `Please agree to the ${planName} Terms & Conditions and Privacy Policy before submitting.`;
         return;
       }
       const paymentStatusSelect = form.elements.namedItem("paymentStatus");
       const promoChoice = String(form.elements.namedItem("promoCodeInterest")?.value || "No");
       const payable = Number(form.dataset.finalConsultancyFee || "-1");
-      const isFreePlan = form.dataset.applicationPlan === "free";
+      const isFreePlan = getQuickApplicationPricing(form)?.baseFee===0;
       const expectedPaymentStatus = payable === 0 && !isFreePlan ? "Waived by Promo Code" : "Paid";
       if (!isFreePlan && paymentStatusSelect?.value !== expectedPaymentStatus) {
         const status = document.getElementById("qiPaymentStatus");
@@ -1381,8 +1415,11 @@ document.addEventListener("DOMContentLoaded", () => {
       const read = name => String(form.elements.namedItem(name)?.value || "").trim();
       const isSalaried = read("employmentType") === "Salaried";
       const promoChoice = read("promoCodeInterest") || "No";
-      const planName=form.dataset.applicationPlan==="free"?"Free Application":form.dataset.applicationPlan==="premium"?"Premium Application":"Professional Application";
-      const baseFee = Number(form.dataset.baseConsultancyFee || (form.dataset.applicationPlan==="free"?0:form.dataset.applicationPlan==="premium"?5999:2999));
+      const pricing=getQuickApplicationPricing(form);
+      const planName=pricing?.plan.name||"Application";
+      const selectedAddOnServices=pricing?.selectedAddOns||[];
+      const baseFee=pricing?.baseFee||0;
+      const planFee=pricing?.plan.fee||0;
       const discountPercent = Number(form.dataset.discountPercent || 0);
       const discountAmount = Number(form.dataset.discountAmount || 0);
       const finalFee = Number(form.dataset.finalConsultancyFee || baseFee);
@@ -1396,10 +1433,11 @@ document.addEventListener("DOMContentLoaded", () => {
         ["Do You Have a Promo Code", promoChoice],
         ["Promo Code", read("promoCode") || "Not provided"],
         ["Promo Code Status", form.dataset.appliedPromoCode ? "VALID" : "NOT APPLIED"],
-        ["Application Plan", planName], ["Original Consultancy Fee incl. GST", `₹${baseFee}`], ["Consultancy Fee Discount", `${discountPercent}%`],
+        ["Application Plan", planName], ["Plan Fee incl. GST", `₹${planFee}`],
+        ["Original Consultancy Fee incl. GST", `₹${baseFee}`], ["Consultancy Fee Discount", `${discountPercent}%`],
         ["Discount Amount", `₹${discountAmount}`], ["Final Consultancy Fee After Discount", `₹${finalFee}`],
         ["Payment Status", read("paymentStatus")],
-        ["Payment Verification Status", finalFee===0?"Not required - 100% promo waiver":"Pending manual verification"],
+        ["Payment Verification Status", baseFee===0?"Not required - Free Application":finalFee===0?"Not required - 100% promo waiver":"Pending manual verification"],
         ["Consent", form.elements.namedItem("paymentTermsConsent")?.checked ? "Agreed" : "Not agreed"]
       ];
       quickFields.forEach(([label, value]) => {
@@ -1439,6 +1477,11 @@ document.addEventListener("DOMContentLoaded", () => {
       ? `*HELLO FORTUNE LOAN SERVICES*\n ----Quick Loan Inquiry----\n\n${quickWhatsAppLines.join("\n")}`
       : `FORTUNE LOAN SERVICES — ${config.label}\nApplication ID: ${applicationId}\n\n${lines.join("\n")}`;
     const payload = { _subject: `Fortune Loan Services | ${config.label} | ${applicationId}`, "Application ID": applicationId, "Form Type": form.id === "quickInquiryForm" ? "Quick Inquiry" : config.label };
+    if(form.id==="quickInquiryForm"){
+      const pricing=getQuickApplicationPricing(form);
+      payload._applicationPlanId=pricing?.plan.id||"";
+      payload._selectedAddOnIds=pricing?.selectedAddOnIds||[];
+    }
     entries.forEach(item => {
       const key = item.label || item.fieldKey || "Field";
       payload[key] = item.value;
@@ -1470,7 +1513,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const bookAppointment = modal.querySelector("#fssBookAppointment");
     if (bookAppointment) {
       const plan = form.id === "quickInquiryForm" ? form.dataset.applicationPlan : "";
-      bookAppointment.hidden = plan !== "professional" && plan !== "premium";
+      bookAppointment.hidden = plan !== "professional" && plan !== "premium" && plan !== "elite";
     }
     const modalMessage = modal.querySelector("#fssMessage");
     modalMessage.textContent = waWindow
@@ -1502,4 +1545,4 @@ document.addEventListener("DOMContentLoaded", () => {
     if (ok) ok.focus();
 
   }, true);
-});
+}

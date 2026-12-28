@@ -1,38 +1,37 @@
-# Fortune Loan Services Website
+# Fortune Loan Services — React + TypeScript Migration
 
-Responsive multi-page website for Fortune Loan Services. The project uses HTML, CSS and JavaScript, with Vercel/Netlify serverless endpoints and a Google Apps Script integration for document/payment-proof workflows.
+This project is the React-based migration of the supplied `fortuneloanservices-main(5).zip`.
 
-## Current application plans
-
-- Free Application: ₹0 consultancy fee. Promo-code controls and payment QR are not available in this plan.
-- Paid Application: ₹3,000 consultancy fee inclusive of GST.
-- Paid promo code: `FLS` + current India date (`DDMMYYYY`) + `30`. A successfully verified code applies 30% off, making the payable amount ₹2,100. The offer is not displayed before successful validation.
-- Payment Status is a customer-declared status and does not replace manual bank verification.
+## Stack
+- React 19 + TypeScript
+- Vite
+- Tailwind CSS (preflight disabled to preserve the existing CSS reset/layout)
+- Framer Motion (page entrance transition)
+- React Router
+- Node.js + Express API server
 
 ## Run locally
+1. Install Node.js 20 or newer.
+2. Open this folder in VS Code.
+3. Run `npm install`.
+4. In one terminal, run `npm run server` to start the API server at `http://localhost:3000`.
+5. In a second terminal, run `npm run dev` for the frontend at `http://localhost:5173` (Vite proxies `/api` requests to Express).
+6. Run `npm run build` to create the production build in `dist`.
 
-1. Extract the project folder.
-2. Open the folder in VS Code.
-3. Start a local static server (VS Code Live Server, or `python -m http.server 8000`).
-4. Open `http://localhost:8000`.
+## Existing website behavior preserved
+- All 12 original HTML pages and original page markup/content are retained as page templates.
+- Original stylesheet is retained at `public/style.css`; images and brand assets are in `public/assets`.
+- Existing browser-side interactions are migrated into TypeScript lifecycle modules under `src/legacy/`.
+- Existing Vercel/Netlify API handlers and `lib/promo.js` are retained.
+- Existing Google Apps Script sources (`Code.gs` and `apps-script/Index.html`) are retained.
+- Original application-plan and promo source files are retained without business-rule edits. **Source discrepancy to review:** the supplied README/AUDIT/API handler describe a ₹3,000 paid fee and ₹2,100 discounted fee, while `script.js` and `lib/promo.js` use ₹2,999 (with 30% discount calculations). The migration intentionally preserves these original values rather than silently reconciling them.
 
-## Main files
+## Important integration setup
+- Set `RESEND_API_KEY` in the hosting environment for email delivery.
+- Deploy the Google Apps Script separately and retain its deployed Web App URL / Drive permissions.
+- The website's `/api/send-email` and `/api/validate-promo` routes are exposed by the Express server and original serverless handlers.
+- For Vercel deployment, retain the supplied `api/`, `lib/`, and `vercel.json` files. For Netlify, retain the supplied `netlify/` functions and `netlify.toml`.
+- WhatsApp handoff remains click-to-send where the original flow requires the applicant to confirm Send in WhatsApp. A local build cannot verify live WhatsApp, Resend, Drive, payment settlement, or hosting credentials.
 
-- `index.html`, `application.html`, `book-appointment.html`: primary pages and application/appointment UI.
-- `style.css`: site styling and responsive layouts.
-- `script.js`, `book-appointment.js`: browser-side behavior.
-- `api/` and `netlify/functions/`: serverless handlers.
-- `lib/promo.js`: shared promo validation logic.
-- `Code.gs` and `apps-script/Index.html`: Google Apps Script upload/payment-proof workflow.
-- `assets/`: images, logos and payment assets.
-
-## Deployment configuration
-
-- Configure `RESEND_API_KEY` in the hosting provider for email delivery.
-- Deploy Google Apps Script separately and configure its Web App URL in `documents-upload.html` where required.
-- Deploy the complete project folder; do not upload only selected HTML files.
-- Review `AUDIT_REPORT_V10.txt` and the integration setup notes before production deployment.
-
-## Important
-
-Static validation does not verify live email delivery, UPI settlement, Google Drive permissions, WhatsApp sending or third-party service availability. Payment Status is not proof of receipt; verify actual bank credit before confirming payment.
+## Migration implementation note
+To honor the request to keep the current website exactly as-is, original HTML page content and CSS are retained as templates rendered inside React routes. Existing DOM-driven business flows are initialized through TypeScript lifecycle modules after each page mounts. The application shell, routing, page transitions, build configuration and API server are React/TypeScript/Node based. This is a compatibility-first migration; it avoids rewriting validated business rules or changing wording/layout during the framework move.

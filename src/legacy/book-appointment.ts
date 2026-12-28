@@ -1,4 +1,5 @@
-document.addEventListener("DOMContentLoaded", () => {
+// @ts-nocheck -- preserve the existing, audited DOM-driven form behavior during framework migration.
+export function initAppointmentPage() {
   const form = document.getElementById("appointmentForm");
   if (!form) return;
 
@@ -641,4 +642,4 @@ document.addEventListener("DOMContentLoaded", () => {
   renderTimeSlots();
   updateModeUI();
   updateSummary();
-});
+}

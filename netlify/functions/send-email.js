@@ -1,5 +1,5 @@
 const { createHash } = require("node:crypto");
-const { getConsultancyFee, getAssignedEmployee, validatePromoCode } = require("../../lib/promo");
+const { getConsultancyFee, getApplicationPlan, getSelectedAddOnServices, getAssignedEmployee, validatePromoCode } = require("../../lib/promo");
 
 const jsonResponse = (statusCode, body, extraHeaders = {}) => ({
   statusCode,
@@ -54,9 +54,12 @@ exports.handler = async event => {
       payload["PAN No."]=pan;
       const promoChoice=String(payload["Do You Have a Promo Code"]||"No").trim().toLowerCase();
       if(!["yes","no"].includes(promoChoice)) return jsonResponse(400,{success:false,message:"Select YES or NO for the promo option."});
-      const applicationPlan=String(payload["Application Plan"]||"Paid Application").trim().toLowerCase();
-      const isFreePlan=applicationPlan==="free application";
-      const baseFee=isFreePlan?0:3000;
+      const applicationPlan=getApplicationPlan(payload._applicationPlanId||payload["Application Plan"]);
+      const selectedAddOnIds=payload._selectedAddOnIds===undefined?[]:payload._selectedAddOnIds;
+      const selectedAddOns=applicationPlan&&getSelectedAddOnServices(applicationPlan.id,selectedAddOnIds);
+      const baseFee=applicationPlan&&selectedAddOns?getConsultancyFee(promoChoice,applicationPlan.id,selectedAddOnIds):null;
+      if(!applicationPlan||!selectedAddOns||baseFee===null) return jsonResponse(400,{success:false,message:"Invalid application plan or add-on selection."});
+      const isFreePlan=baseFee===0;
       const stateEmployee=getAssignedEmployee(payload["State"]);
       if(!stateEmployee||stateEmployee==="Not assigned") return jsonResponse(400,{success:false,message:"No employee is mapped to the submitted state. Verify the PIN code and state."});
       const rawCode=String(payload["Promo Code"]||"").trim().toUpperCase();
@@ -78,6 +81,11 @@ exports.handler = async event => {
       delete payload["Selected Employee"]; delete payload["State-wise Assigned Employee"];
       delete payload["Assigned Loan Expert (State-wise)"]; delete payload["Promo Code Employee"];
       payload["Assigned Employee"] = stateEmployee;
+      payload["Application Plan"] = applicationPlan.name;
+      payload["Selected Add-on Services"] = selectedAddOns.map(service=>`${service.label} — ₹${service.fee.toLocaleString("en-IN")}`).join("; ")||"None";
+      payload["Plan Fee incl. GST"]=`₹${applicationPlan.fee.toLocaleString("en-IN")}`;
+      payload["Add-on Services Fee incl. GST"]=`₹${(baseFee-applicationPlan.fee).toLocaleString("en-IN")}`;
+      payload["Original Consultancy Fee incl. GST"]=`₹${baseFee.toLocaleString("en-IN")}`;
       payload["Original Consultancy Fee"]=`₹${baseFee}`;
       payload["Promo Code Status"]=promo?"VALID":"NOT APPLIED";
       payload["Consultancy Fee Discount"]=promo?`${promo.discountPercent}%`:"0%";
@@ -90,7 +98,8 @@ exports.handler = async event => {
         applicationId: String(payload["Application ID"] || ""),
         state: String(payload["State"] || ""),
         assignedEmployee: stateEmployee,
-        applicationPlan: isFreePlan?"Free Application":"Paid Application",
+        applicationPlan: applicationPlan.name,
+        selectedAddOnIds: selectedAddOns.map(service=>service.id),
         promoChoice: promoChoice,
         promoCode: promo ? promo.code : "Not provided",
         baseConsultancyFee: baseFee,
