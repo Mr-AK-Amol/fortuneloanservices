@@ -6819,15 +6819,19 @@ MIT License, Copyright (c) ElgyoshiMa91846 (Mazen Elgyoshi), anon_2952 (Anon Des
 @media(max-width:1180px){.quick-inquiry-card .qi-plan-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.quick-inquiry-card .qi-plan-grid{grid-template-columns:1fr}.quick-inquiry-card .qi-plan-card{padding:21px 19px 19px}.quick-inquiry-card .qi-plan-card h3{font-size:20px}.quick-inquiry-card .qi-plan-card li{font-size:13px}}
 
-/* Subtle animated Fortune-color ring around shared brand marks. */
+/* A smooth color-flow ring that stays clipped to the logo's rounded border. */
+@property --fortune-logo-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
 .brand-logo,
 .footer-logo-link {
   position: relative !important;
   isolation: isolate;
   border: 1px solid transparent !important;
-  background:
-    linear-gradient(#fff, #fff) padding-box,
-    conic-gradient(from 0deg, #ff7a00, #ffbf26, #0b63ac, #77b8e8, #ffbf26, #ff7a00) border-box !important;
+  background: linear-gradient(#fff, #fff) padding-box !important;
 }
 
 .brand-logo::before,
@@ -6837,14 +6841,14 @@ MIT License, Copyright (c) ElgyoshiMa91846 (Mazen Elgyoshi), anon_2952 (Anon Des
   inset: 0;
   padding: 2px;
   border-radius: inherit;
-  background: conic-gradient(from 0deg, #ff7a00, #ffbf26, #0b63ac, #77b8e8, #ffbf26, #ff7a00);
+  background: conic-gradient(from var(--fortune-logo-angle), #ff7a00, #ffbf26, #0b63ac, #77b8e8, #ffbf26, #ff7a00);
   content: "";
   pointer-events: none;
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   mask-composite: exclude;
-  animation: fortune-logo-ring 7s linear infinite, fortune-logo-shimmer 2.8s ease-in-out infinite;
+  animation: fortune-logo-ring 8s linear infinite, fortune-logo-shimmer 3s ease-in-out infinite;
 }
 
 .brand-logo img,
@@ -6854,11 +6858,11 @@ MIT License, Copyright (c) ElgyoshiMa91846 (Mazen Elgyoshi), anon_2952 (Anon Des
 }
 
 @keyframes fortune-logo-ring {
-  to { transform: rotate(1turn); }
+  to { --fortune-logo-angle: 360deg; }
 }
 
 @keyframes fortune-logo-shimmer {
-  0%, 100% { opacity: .65; }
+  0%, 100% { opacity: .72; }
   50% { opacity: 1; }
 }
 
