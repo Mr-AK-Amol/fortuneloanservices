@@ -1499,6 +1499,7 @@ export function initLegacyPage() {
     try { waWindow = window.open(whatsappUrl, "_blank"); if (waWindow) waWindow.opener = null; } catch (_) {}
 
     let emailMessage = "";
+    let emailSubmitted = false;
     try {
       const response = await fetch("/api/send-email", {
         method: "POST",
@@ -1509,6 +1510,7 @@ export function initLegacyPage() {
       if (!response.ok || result.success === false || result.success === "false") {
         throw new Error(result.message || "Email submission could not be confirmed.");
       }
+      emailSubmitted = true;
       emailMessage = "The email copy was accepted by the email service.";
     } catch (error) {
       console.error(`${config.label} email submission failed:`, error);
@@ -1521,7 +1523,7 @@ export function initLegacyPage() {
     if (bookAppointment) {
       const plan = form.id === "quickInquiryForm" ? form.dataset.applicationPlan : "";
       const isPaidPlan = plan === "professional" || plan === "premium" || plan === "elite";
-      bookAppointment.hidden = !isPaidPlan;
+      bookAppointment.hidden = !isPaidPlan || !emailSubmitted;
       if (isPaidPlan) {
         const readAppointmentField = name => String(form.elements.namedItem(name)?.value || "").trim();
         const employmentType = readAppointmentField("employmentType");

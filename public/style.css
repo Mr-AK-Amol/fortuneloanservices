@@ -4416,6 +4416,43 @@ MIT License, Copyright (c) ElgyoshiMa91846 (Mazen Elgyoshi), anon_2952 (Anon Des
 }
 .apt-delivery-single{grid-template-columns:1fr;max-width:520px;margin-left:auto;margin-right:auto}
 
+#fortuneSubmissionSuccessModal .fss-card{
+  display:flex!important;
+  flex-direction:column;
+  align-items:stretch;
+}
+#fortuneSubmissionSuccessModal .fss-ok,
+#fortuneSubmissionSuccessModal .fss-appointment{
+  display:block!important;
+  width:100%;
+  box-sizing:border-box;
+  margin:12px 0 0!important;
+  text-align:center;
+  transition:transform .18s ease,box-shadow .18s ease,filter .18s ease;
+}
+#fortuneSubmissionSuccessModal .fss-ok{
+  background:linear-gradient(135deg,#10284c,#1b477d)!important;
+  box-shadow:0 10px 24px rgba(16,40,76,.2);
+}
+#fortuneSubmissionSuccessModal .fss-appointment{
+  background:linear-gradient(135deg,#f0d484,#c89a3e)!important;
+  color:#10284c!important;
+  box-shadow:0 10px 24px rgba(200,154,62,.25);
+}
+#fortuneSubmissionSuccessModal .fss-ok:hover,
+#fortuneSubmissionSuccessModal .fss-appointment:hover{
+  transform:translateY(-2px);
+  filter:brightness(1.03);
+}
+#fortuneSubmissionSuccessModal .fss-appointment[hidden]{
+  display:none!important;
+}
+#fortuneSubmissionSuccessModal .fss-ok:focus-visible,
+#fortuneSubmissionSuccessModal .fss-appointment:focus-visible{
+  outline:3px solid #2582db;
+  outline-offset:3px;
+}
+
 .btn-book-apt{
   background:linear-gradient(135deg,#f0d484,#c89a3e);
   color:#0f1d38!important;

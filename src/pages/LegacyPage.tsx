@@ -78,7 +78,14 @@ export default function LegacyPage() {
     };
   }, [file, page, path]);
 
-  const markup = useMemo(() => page.html, [page]);
+  const markup = useMemo(() => {
+    const template = document.createElement('template');
+    template.innerHTML = page.html;
+    template.content
+      .querySelectorAll<HTMLAnchorElement>('a[href="/book-appointment"]')
+      .forEach((link) => link.remove());
+    return template.innerHTML;
+  }, [page]);
 
   return (
     <motion.div
