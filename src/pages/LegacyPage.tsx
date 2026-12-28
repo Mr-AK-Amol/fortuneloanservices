@@ -4,13 +4,11 @@ import { useLocation } from 'react-router-dom';
 import { legacyPages } from '../legacy/pages';
 import { legacyHead } from '../legacy/head';
 import { initLegacyPage } from '../legacy/script';
-import { initAppointmentPage } from '../legacy/book-appointment';
 
 const routeToFile: Record<string, keyof typeof legacyPages> = {
   '/': 'index.html',
   '/about-us': 'about-us.html',
   '/application': 'application.html',
-  '/book-appointment': 'book-appointment.html',
   '/contact': 'contact.html',
   '/data-deletion': 'data-deletion.html',
   '/documents-upload': 'documents-upload.html',
@@ -25,7 +23,6 @@ const pageTitles: Record<string, string> = {
   '/': 'Fortune Loan Services | Your Trusted Financial Partner',
   '/about-us': 'About Us | Fortune Loan Services',
   '/application': 'Loan Application | Fortune Loan Services',
-  '/book-appointment': 'Book an Appointment | Fortune Loan Services',
   '/contact': 'Contact Us | Fortune Loan Services',
   '/data-deletion': 'Data Deletion Instructions | Fortune Loan Services',
   '/documents-upload': 'Documents Upload | Fortune Loan Services',
@@ -75,7 +72,6 @@ export default function LegacyPage() {
     // The original DOM behavior is initialized after React has mounted the
     // original page markup. This keeps the existing form and integration flows.
     initLegacyPage();
-    if (path === '/book-appointment') initAppointmentPage();
 
     return () => {
       injected.forEach((script) => script.remove());

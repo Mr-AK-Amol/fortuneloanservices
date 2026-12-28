@@ -824,6 +824,12 @@ export function initLegacyPage() {
   incomeSourceSelect?.addEventListener("change", refreshIncomeSections);
   const loanTypeSelect = document.getElementById("inqLoanType");
   const loanTypeOtherWrap = document.getElementById("inqLoanTypeOtherWrap");
+  if (loanTypeSelect && !Array.from(loanTypeSelect.options).some(option => option.value === "Other")) {
+    const otherLoanOption = document.createElement("option");
+    otherLoanOption.value = "Other";
+    otherLoanOption.textContent = "Other";
+    loanTypeSelect.append(otherLoanOption);
+  }
   loanTypeSelect?.addEventListener("change", event => {
     toggleConditional(loanTypeOtherWrap, event.target.value === "Other");
   });
@@ -1511,14 +1517,49 @@ export function initLegacyPage() {
 
     const modal = ensureSubmissionModal();
     const bookAppointment = modal.querySelector("#fssBookAppointment");
+    let appointmentPrefillError = "";
     if (bookAppointment) {
       const plan = form.id === "quickInquiryForm" ? form.dataset.applicationPlan : "";
-      bookAppointment.hidden = plan !== "professional" && plan !== "premium" && plan !== "elite";
+      const isPaidPlan = plan === "professional" || plan === "premium" || plan === "elite";
+      bookAppointment.hidden = !isPaidPlan;
+      if (isPaidPlan) {
+        const readAppointmentField = name => String(form.elements.namedItem(name)?.value || "").trim();
+        const employmentType = readAppointmentField("employmentType");
+        const organizationName = readAppointmentField("companyName") || readAppointmentField("businessName");
+        const isSalaried = /salaried/i.test(employmentType);
+        const appointmentPrefill = {
+          applicationId,
+          fullName: readAppointmentField("fullName"),
+          mobile: readAppointmentField("mobile"),
+          email: readAppointmentField("email"),
+          loanCategory: employmentType,
+          companyName: isSalaried ? organizationName : "",
+          businessFirmName: isSalaried ? "" : organizationName,
+          loanType: readAppointmentField("loanType"),
+          loanAmount: readAppointmentField("loanAmount"),
+          state: readAppointmentField("state"),
+          city: readAppointmentField("city"),
+          pinCode: readAppointmentField("pincode"),
+          language: readAppointmentField("preferredLanguage")
+        };
+        try {
+          window.sessionStorage.setItem("flsAppointmentPrefill", JSON.stringify(appointmentPrefill));
+        } catch (error) {
+          console.error("Could not save application details for appointment booking:", error);
+          appointmentPrefillError = " Your application details could not be prefilled; please enter them manually.";
+        }
+      } else {
+        try {
+          window.sessionStorage.removeItem("flsAppointmentPrefill");
+        } catch (error) {
+          console.error("Could not clear saved appointment details:", error);
+        }
+      }
     }
     const modalMessage = modal.querySelector("#fssMessage");
     modalMessage.textContent = waWindow
-      ? `${config.label} form processed. WhatsApp opened with the details; tap Send in WhatsApp to complete delivery. ${emailMessage}`
-      : `${config.label} form processed. Your browser blocked the WhatsApp window. ${emailMessage}`;
+      ? `${config.label} form processed. WhatsApp opened with the details; tap Send in WhatsApp to complete delivery. ${emailMessage}${appointmentPrefillError}`
+      : `${config.label} form processed. Your browser blocked the WhatsApp window. ${emailMessage}${appointmentPrefillError}`;
     if (!waWindow) {
       const fallbackLink = document.createElement("a");
       fallbackLink.href = whatsappUrl;

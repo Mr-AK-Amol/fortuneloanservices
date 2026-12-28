@@ -33,5 +33,13 @@ This project is the React-based migration of the supplied `fortuneloanservices-m
 - For Vercel deployment, retain the supplied `api/`, `lib/`, and `vercel.json` files. For Netlify, retain the supplied `netlify/` functions and `netlify.toml`.
 - WhatsApp handoff remains click-to-send where the original flow requires the applicant to confirm Send in WhatsApp. A local build cannot verify live WhatsApp, Resend, Drive, payment settlement, or hosting credentials.
 
+## Appointment booking
+- The React appointment page is available at `/book-appointment`.
+- Paid application plans (Professional, Premium, and Elite) pass the application ID and available customer details to the page through session storage. The ID is attached to the request without an editable Application ID field. Free Application and document upload flows are unchanged.
+- The form validates contact details, Indian PIN codes, required fields, future appointment dates, 30-minute IST time preferences, authorization, and a minimum loan amount of ₹50,00,000. Consultation modes include phone, video, office visit, and customer location; a meeting address is requested only for the last option.
+- Loan Category conditionally requests a Company Name for Salaried Person or a Business / Firm Name for other categories.
+- Appointment requests use the existing `/api/send-email` integration. No appointment-specific backend or database was added. The confirmation prepares a WhatsApp message that the customer can open and send; it does not imply the appointment is confirmed or reserve a time slot.
+- Live email delivery requires the existing email service and hosting credentials. WhatsApp requires the customer to tap Send.
+
 ## Migration implementation note
 To honor the request to keep the current website exactly as-is, original HTML page content and CSS are retained as templates rendered inside React routes. Existing DOM-driven business flows are initialized through TypeScript lifecycle modules after each page mounts. The application shell, routing, page transitions, build configuration and API server are React/TypeScript/Node based. This is a compatibility-first migration; it avoids rewriting validated business rules or changing wording/layout during the framework move.

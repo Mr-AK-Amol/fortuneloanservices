@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import LegacyPage from './pages/LegacyPage';
+import BookAppointmentPage from './pages/BookAppointmentPage';
 
 export default function App() {
   return (
@@ -8,7 +9,7 @@ export default function App() {
         <Route path="/" element={<LegacyPage />} />
         <Route path="/about-us" element={<LegacyPage />} />
         <Route path="/application" element={<LegacyPage />} />
-        <Route path="/book-appointment" element={<LegacyPage />} />
+        <Route path="/book-appointment" element={<BookAppointmentPage />} />
         <Route path="/contact" element={<LegacyPage />} />
         <Route path="/data-deletion" element={<LegacyPage />} />
         <Route path="/documents-upload" element={<LegacyPage />} />
