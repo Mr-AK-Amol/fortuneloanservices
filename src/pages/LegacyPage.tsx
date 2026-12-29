@@ -84,6 +84,7 @@ export default function LegacyPage() {
     template.content
       .querySelectorAll<HTMLAnchorElement>('a[href="/book-appointment"]')
       .forEach((link) => link.remove());
+    template.content.querySelector('.floating-contact')?.remove();
     return template.innerHTML;
   }, [page]);
 
