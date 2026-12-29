@@ -5,7 +5,7 @@ import './BookAppointmentPage.css';
 
 const APPOINTMENT_PREFILL_KEY = 'flsAppointmentPrefill';
 const WHATSAPP_NUMBER = '919028346900';
-const MINIMUM_LOAN_AMOUNT = 5_000_000;
+const MINIMUM_LOAN_AMOUNT = 100_000;
 
 const loanCategories = [
   'Salaried Person',
@@ -246,7 +246,7 @@ function getFieldError(
       const amount = Number(value.replace(/[₹,\s]/g, ''));
       return Number.isFinite(amount) && amount >= MINIMUM_LOAN_AMOUNT
         ? ''
-        : 'The required loan amount must be at least ₹50,00,000.';
+        : 'The required loan amount must be at least ₹1,00,000.';
     }
     case 'state':
       return value ? '' : 'Enter your state.';
@@ -800,16 +800,16 @@ export default function BookAppointmentPage() {
                     <label htmlFor="appointmentLoanAmount">Required Loan Amount <b>*</b></label>
                     <div className="appointment-amount-input">
                       <span aria-hidden="true">₹</span>
-                      <input id="appointmentLoanAmount" inputMode="numeric" min={MINIMUM_LOAN_AMOUNT} aria-invalid={!!errors.loanAmount} aria-describedby={errors.loanAmount ? 'appointmentLoanAmountError' : 'appointmentLoanAmountHint'} placeholder="50,00,000 or more" type="number" value={values.loanAmount} onBlur={() => validateOne('loanAmount')} onChange={(event) => setField('loanAmount', event.target.value)} />
+                      <input id="appointmentLoanAmount" inputMode="numeric" min={MINIMUM_LOAN_AMOUNT} aria-invalid={!!errors.loanAmount} aria-describedby={errors.loanAmount ? 'appointmentLoanAmountError' : 'appointmentLoanAmountHint'} placeholder="1,00,000 or more" type="number" value={values.loanAmount} onBlur={() => validateOne('loanAmount')} onChange={(event) => setField('loanAmount', event.target.value)} />
                     </div>
-                    <small className="appointment-field-hint" id="appointmentLoanAmountHint">Minimum loan amount: ₹50,00,000</small>
+                    <small className="appointment-field-hint" id="appointmentLoanAmountHint">Minimum loan amount: ₹1,00,000</small>
                     {errors.loanAmount && <small className="appointment-field-error" id="appointmentLoanAmountError">{errors.loanAmount}</small>}
                   </div>
                 </div>
 
                 <div className="appointment-amount-presets" aria-label="Quick loan amount selection">
                   <span>Quick amount selection</span>
-                  {[['50 Lakh', '5000000'], ['75 Lakh', '7500000'], ['1 Crore', '10000000'], ['2 Crore', '20000000'], ['5 Crore Plus', '50000000']].map(([label, amount]) => (
+                  {[['1 Lakh', '100000'], ['5 Lakh', '500000'], ['10 Lakh', '1000000'], ['50 Lakh', '5000000'], ['75 Lakh', '7500000'], ['1 Crore', '10000000'], ['2 Crore', '20000000'], ['5 Crore Plus', '50000000'], ['15 Crore Plus', '150000000']].map(([label, amount]) => (
                     <button aria-pressed={values.loanAmount === amount} className={values.loanAmount === amount ? 'is-selected' : ''} key={amount} type="button" onClick={() => setField('loanAmount', amount)}>₹{label}</button>
                   ))}
                 </div>
