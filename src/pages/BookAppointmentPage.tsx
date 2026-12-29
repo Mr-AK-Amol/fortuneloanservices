@@ -255,7 +255,7 @@ function getFieldError(
     case 'pinCode':
       return /^[1-9]\d{5}$/.test(value) ? '' : 'Enter a valid 6-digit Indian PIN code.';
     case 'language':
-      return value === 'Hindi' || value === 'English' ? '' : 'Select Hindi or English.';
+      return ['Hindi', 'English', 'Marathi'].includes(value) ? '' : 'Select Hindi, English, or Marathi.';
     case 'appointmentDate':
       return value && value >= today ? '' : 'Choose today or a future date.';
     case 'appointmentTime':
@@ -291,6 +291,8 @@ function buildWhatsAppMessage(values: AppointmentValues): string {
     `Consultation Mode: ${values.consultationMode}`,
     ...(values.consultationMode === 'At My Location' ? [`Meeting Address: ${values.clientLocation}`] : []),
     ...(values.notes.trim() ? [`Notes: ${values.notes.trim()}`] : []),
+    'Authorization: Customer consent provided',
+    'Availability: Preferred time request only; appointment is not confirmed or reserved',
     '',
     'Please review and coordinate this appointment request.',
   ].join('\n');
@@ -449,7 +451,7 @@ export default function BookAppointmentPage() {
     ...prefill,
     loanCategory: normalizeLoanCategory(prefill.loanCategory),
     loanType: normalizeLoanType(prefill.loanType),
-    language: prefill.language === 'Hindi' || prefill.language === 'English' ? prefill.language : '',
+    language: ['Hindi', 'English', 'Marathi'].includes(prefill.language || '') ? prefill.language || '' : '',
     appointmentDate: '',
     appointmentTime: '',
   }));
@@ -458,6 +460,7 @@ export default function BookAppointmentPage() {
   const [submitError, setSubmitError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedValues, setSubmittedValues] = useState<AppointmentValues | null>(null);
+  const [whatsappLaunchBlocked, setWhatsappLaunchBlocked] = useState(false);
   const [detailsVisible, setDetailsVisible] = useState(false);
 
   const today = getTodayInIndia();
@@ -520,8 +523,22 @@ export default function BookAppointmentPage() {
 
     setIsSubmitting(true);
     setSubmitError('');
+    setWhatsappLaunchBlocked(false);
 
     const appointmentDate = formatAppointmentDate(values.appointmentDate);
+    const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(buildWhatsAppMessage(values))}`;
+    let whatsappOpened = false;
+    try {
+      const whatsappWindow = window.open(whatsappUrl, '_blank');
+      if (whatsappWindow) {
+        whatsappWindow.opener = null;
+        whatsappOpened = true;
+      }
+    } catch (error) {
+      console.error('Could not open the WhatsApp appointment message:', error);
+    }
+    setWhatsappLaunchBlocked(!whatsappOpened);
+
     const payload = {
       _subject: `Fortune Loan Services | Appointment Request${values.applicationId ? ` | ${values.applicationId}` : ''}`,
       'Form Type': 'Appointment Booking',
@@ -676,6 +693,7 @@ export default function BookAppointmentPage() {
                       <option value="">Select language</option>
                       <option value="English">English</option>
                       <option value="Hindi">Hindi (हिंदी)</option>
+                      <option value="Marathi">Marathi (मराठी)</option>
                     </select>
                     {errors.language && <small className="appointment-field-error" id="appointmentLanguageError">{errors.language}</small>}
                   </div>
@@ -818,7 +836,7 @@ export default function BookAppointmentPage() {
                 <button className="appointment-submit" disabled={isSubmitting} type="submit">
                   {isSubmitting ? <><span aria-hidden="true" className="appointment-spinner" /> Submitting request…</> : <>Submit Appointment Request <span aria-hidden="true">↗</span></>}
                 </button>
-                <p className="appointment-submit-note">Your details will be emailed to our team. You can also send a prepared WhatsApp message after submission.</p>
+                <p className="appointment-submit-note">Your details will be emailed to our team, and WhatsApp will open with the complete request ready to send. Tap Send in WhatsApp to share it.</p>
               </form>
             </div>
 
@@ -867,9 +885,13 @@ export default function BookAppointmentPage() {
               ×
             </button>
             <span aria-hidden="true" className="appointment-success-icon">✓</span>
-            <span className="appointment-kicker">REQUEST RECEIVED</span>
-            <h2 id="appointmentSuccessTitle">Thank you, {submittedValues.fullName}.</h2>
-            <p className="appointment-success-message">Your appointment request has been successfully submitted. Our team will contact you to confirm your appointment.</p>
+            <span className="appointment-kicker">REQUEST SUBMITTED</span>
+            <h2 id="appointmentSuccessTitle">Thank you, {submittedValues.fullName}!</h2>
+            <p className="appointment-success-message">
+              {whatsappLaunchBlocked
+                ? 'Your appointment request has been submitted to our team. WhatsApp did not open automatically; use the link below to send the complete request.'
+                : 'Your appointment request has been submitted to our team. WhatsApp opened with your complete request—tap Send there to share it with us.'}
+            </p>
             <div className="appointment-success-actions">
               <Link className="appointment-home-button" to="/">GO TO HOME PAGE</Link>
               <button className="appointment-details-button" type="button" aria-expanded={detailsVisible} onClick={() => setDetailsVisible((visible) => !visible)}>VIEW APPOINTMENT DETAILS</button>
@@ -888,10 +910,12 @@ export default function BookAppointmentPage() {
                 <div><dt>Preferred Language</dt><dd>{submittedValues.language}</dd></div>
               </dl>
             )}
-            <a className="appointment-whatsapp-link" href={whatsappUrl} rel="noopener noreferrer" target="_blank">
-              Continue to WhatsApp to send your request ↗
-            </a>
-            <small className="appointment-confirmation-note">Your selected time is a request, not a confirmed or reserved appointment.</small>
+            {whatsappLaunchBlocked && (
+              <a className="appointment-whatsapp-link" href={whatsappUrl} rel="noopener noreferrer" target="_blank">
+                Open WhatsApp to send your request ↗
+              </a>
+            )}
+            <small className="appointment-confirmation-note">Please tap Send in WhatsApp to share the message. Your requested time is not confirmed or reserved; our team will contact you to confirm.</small>
           </motion.section>
         </motion.div>
       )}
