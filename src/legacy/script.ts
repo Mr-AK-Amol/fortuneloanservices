@@ -41,6 +41,7 @@ export function initLegacyPage() {
   menuToggle.addEventListener("click", () => {
     const open = navLinks.classList.toggle("open");
     menuToggle.setAttribute("aria-expanded", open);
+    menuToggle.setAttribute("aria-label", open ? "Close navigation" : "Toggle navigation");
     menuToggle.querySelectorAll("span")[0].style.transform = open ? "translateY(7px) rotate(45deg)" : "";
     menuToggle.querySelectorAll("span")[1].style.opacity = open ? "0" : "1";
     menuToggle.querySelectorAll("span")[2].style.transform = open ? "translateY(-7px) rotate(-45deg)" : "";
@@ -48,10 +49,34 @@ export function initLegacyPage() {
   navLinks.querySelectorAll("a").forEach(a => a.addEventListener("click", () => {
     navLinks.classList.remove("open");
     menuToggle.setAttribute("aria-expanded", "false");
+    menuToggle.setAttribute("aria-label", "Toggle navigation");
     menuToggle.querySelectorAll("span")[0].style.transform = "";
     menuToggle.querySelectorAll("span")[1].style.opacity = "1";
     menuToggle.querySelectorAll("span")[2].style.transform = "";
   }));
+  document.addEventListener("keydown", event => {
+    if (event.key !== "Escape" || !navLinks.classList.contains("open")) return;
+    navLinks.classList.remove("open");
+    menuToggle.setAttribute("aria-expanded", "false");
+    menuToggle.setAttribute("aria-label", "Toggle navigation");
+    menuToggle.querySelectorAll("span").forEach((span, index) => {
+      span.style.transform = "";
+      span.style.opacity = index === 1 ? "1" : "";
+    });
+    menuToggle.focus();
+  });
+  document.addEventListener("click", event => {
+    if (!navLinks.classList.contains("open")) return;
+    if (event.target instanceof Node && !navLinks.contains(event.target) && !menuToggle.contains(event.target)) {
+      navLinks.classList.remove("open");
+      menuToggle.setAttribute("aria-expanded", "false");
+      menuToggle.setAttribute("aria-label", "Toggle navigation");
+      menuToggle.querySelectorAll("span").forEach((span, index) => {
+        span.style.transform = "";
+        span.style.opacity = index === 1 ? "1" : "";
+      });
+    }
+  });
   }
 
   // Scroll UI
@@ -187,8 +212,8 @@ export function initLegacyPage() {
     });
   });
 
-  // Seamless right-to-left lender-logo streams in the hero (inspired by the reference layout).
-  // Logo icons use domain favicons; text labels remain readable if a favicon cannot load.
+  // Seamless right-to-left lender-logo streams in the hero.
+  // Short lender marks keep the animation fast and avoid unreliable third-party favicon requests.
   const bankStreams = document.getElementById("heroBankStreams");
   if (bankStreams) {
     const lenders = [
@@ -222,13 +247,7 @@ export function initLegacyPage() {
         card.setAttribute("aria-hidden", "true");
         const logo = document.createElement("span");
         logo.className = "bank-stream-logo";
-        const img = document.createElement("img");
-        img.alt = "";
-        img.loading = "lazy";
-        img.referrerPolicy = "no-referrer";
-        img.src = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(lender.domain)}&sz=64`;
-        img.onerror = () => { img.remove(); logo.textContent = lender.short; };
-        logo.appendChild(img);
+        logo.textContent = lender.short;
         const name = document.createElement("span");
         name.className = "bank-stream-name";
         name.textContent = lender.name;

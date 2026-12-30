@@ -4313,6 +4313,131 @@ MIT License, Copyright (c) ElgyoshiMa91846 (Mazen Elgyoshi), anon_2952 (Anon Des
 @media(max-width:600px){.footer-apply-cta{align-items:flex-start;flex-direction:column;padding:17px}.footer-apply-cta>a{width:100%;text-align:center}.floating-contact{right:14px;bottom:max(14px,env(safe-area-inset-bottom));width:58px;height:58px}.floating-contact-toggle{width:58px;height:58px}.floating-contact-icon{font-size:25px}}
 @media(prefers-reduced-motion:reduce){.floating-contact-toggle,.floating-contact-options{animation:none;transition:none}}
 
+/* Shared interaction polish */
+button,
+.btn,
+.filter,
+.partner-tab,
+.menu-toggle,
+.hero-carousel-arrow,
+.back-top {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:disabled,
+.btn[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: .62;
+}
+
+a,
+button,
+input,
+select,
+textarea,
+summary {
+  outline-offset: 3px;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  outline: 3px solid rgba(255, 195, 107, .95);
+}
+
+.floating-contact-toggle:hover .floating-contact-label {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.floating-contact-option {
+  transition: transform .18s ease, border-color .18s ease, background .18s ease;
+}
+
+.floating-contact-option:hover {
+  transform: translateX(-3px);
+  border-color: rgba(200, 164, 93, .55);
+  background: #fff;
+}
+
+.nav-links a,
+.footer a,
+.text-link,
+.footer-links a {
+  transition: color .2s ease, background .2s ease, border-color .2s ease, transform .2s ease;
+}
+
+.btn,
+.nav-cta,
+.inquiry-submit,
+.quick-inquiry-submit,
+.hero-carousel-arrow {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn::after,
+.nav-cta::after,
+.inquiry-submit::after,
+.quick-inquiry-submit::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 20%, rgba(255,255,255,.22) 45%, transparent 70%);
+  content: "";
+  transform: translateX(-130%);
+  transition: transform .55s ease;
+  pointer-events: none;
+}
+
+.btn:hover::after,
+.nav-cta:hover::after,
+.inquiry-submit:hover::after,
+.quick-inquiry-submit:hover::after {
+  transform: translateX(130%);
+}
+
+.reveal {
+  will-change: opacity, transform;
+}
+
+@media (hover: hover) {
+  .partner-logo-card,
+  .info-card,
+  .loan-card,
+  .footer-social-icon,
+  .city-preview-card {
+    transform: translateZ(0);
+  }
+}
+
+@media (max-width: 760px) {
+  .nav-links {
+    max-height: calc(100dvh - 86px);
+    overflow-y: auto;
+  }
+
+  .menu-toggle {
+    width: 44px;
+    height: 44px;
+  }
+
+  .hero-actions .btn {
+    min-height: 50px;
+  }
+
+  .floating-contact-label {
+    display: none;
+  }
+
+  .trust-row {
+    align-items: flex-start;
+  }
+}
+
 /* Dynamic consultancy payment summary */
 .qi-payment-choice{display:inline-block;color:#092c58;font-weight:900;font-size:.88em;letter-spacing:.035em;margin-bottom:5px}.qi-discount-line{display:inline-block;color:#12804a;font-weight:800;margin:4px 0}.qi-payment-inline .qi-final-fee{display:inline-block;color:#12804a;font-weight:900;font-size:1.12em;margin-top:5px}
 

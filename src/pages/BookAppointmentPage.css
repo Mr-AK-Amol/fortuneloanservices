@@ -1109,3 +1109,39 @@
     transition-duration: .01ms !important;
   }
 }
+.appointment-page button,
+.appointment-page input,
+.appointment-page select,
+.appointment-page textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.appointment-page button,
+.appointment-page .appointment-slot-button,
+.appointment-page .appointment-consultation-option {
+  transition:
+    transform .18s ease,
+    border-color .18s ease,
+    background .18s ease,
+    box-shadow .18s ease,
+    color .18s ease;
+}
+
+.appointment-page button:active,
+.appointment-page .appointment-slot-button:active,
+.appointment-page .appointment-consultation-option:active {
+  transform: translateY(1px);
+}
+
+@media (max-width: 760px) {
+  .appointment-page .appointment-card {
+    border-radius: 18px;
+  }
+
+  .appointment-page input,
+  .appointment-page select,
+  .appointment-page textarea,
+  .appointment-page button {
+    min-height: 48px;
+  }
+}
