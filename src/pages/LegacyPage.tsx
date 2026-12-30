@@ -51,8 +51,16 @@ export default function LegacyPage() {
     Array.from(headTemplate.content.children).forEach((node) => {
       document.head.appendChild(node.cloneNode(true));
     });
-    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-  }, [path, file]);
+    if (location.hash) {
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          document.querySelector(location.hash)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    }
+  }, [path, file, location.hash]);
 
   useEffect(() => {
     const root = rootRef.current;
