@@ -34,6 +34,17 @@ export function initLegacyPage() {
     });
 
     form.querySelectorAll("label").forEach((label) => {
+      if (form.id === "quickInquiryForm" && !label.querySelector(".qi-label-title")) {
+        const control = label.querySelector(":scope > input, :scope > select, :scope > textarea");
+        if (control) {
+          const title = document.createElement("span");
+          title.className = "qi-label-title";
+          while (label.firstChild && label.firstChild !== control) {
+            title.appendChild(label.firstChild);
+          }
+          if (title.textContent?.trim()) label.insertBefore(title, control);
+        }
+      }
       const requiredTextNodes = Array.from(label.childNodes).filter(
         (node): node is Text => node.nodeType === Node.TEXT_NODE && node.textContent?.includes("*") === true
       );
@@ -146,7 +157,14 @@ export function initLegacyPage() {
       if (error) showQuickInputAlert(field, error);
     };
     field.addEventListener("input", update);
-    field.addEventListener("blur", update);
+    field.addEventListener("blur", () => {
+      update();
+      const key = `${field.id} ${field.name || ""}`.toLowerCase();
+      if (/(mobile|phone|contact|pan(no)?|panno)/.test(key)) {
+        const error = runtimeFieldMessage(field);
+        if (error) window.alert(error);
+      }
+    });
     update();
   };
 

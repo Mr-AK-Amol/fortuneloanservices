@@ -508,9 +508,17 @@
 .appointment-amount-words {
   display: block;
   margin-top: 6px;
-  color: #0755a4;
+  color: #c02418;
   font-weight: 800;
   text-transform: capitalize;
+}
+
+.appointment-field label,
+.appointment-field label b {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
 }
 
 .appointment-field label span {

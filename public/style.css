@@ -334,7 +334,7 @@ body.modal-open{overflow:hidden}
 .amount-in-words{
   display:block;
   margin-top:6px;
-  color:#0755a4;
+  color:#c02418;
   font-size:11px;
   line-height:1.5;
   font-weight:800;
@@ -416,6 +416,14 @@ form .required-marker,
 }
 
 .quick-inquiry-card form label{color:#30425d}
+
+.quick-inquiry-grid .qi-label-title{
+  display:block;
+  width:max-content;
+  max-width:100%;
+  white-space:nowrap;
+  line-height:1.35;
+}
 .field-error{display:block;min-height:14px;color:#dc2626;font-size:9px;margin-top:4px}
 .inquiry-submit{
   width:100%;
