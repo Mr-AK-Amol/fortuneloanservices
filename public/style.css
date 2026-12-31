@@ -3912,7 +3912,7 @@ button, .btn, [role="button"] { white-space: normal; }
 .footer-social-icons .footer-social-icon svg{width:29px;height:29px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:inherit}
 .footer-social-icons .footer-social-icon svg .solid,.footer-social-icons .footer-social-icon svg .fill{fill:currentColor;stroke:none}
 .footer-social-icons .footer-social-icon:hover,.footer-social-icons .footer-social-icon:focus-visible{transform:translateY(-7px);box-shadow:none;outline:2px solid currentColor;outline-offset:5px}
-.footer-social-icons .footer-social-icon.whatsapp:hover{color:#25d366}.footer-social-icons .footer-social-icon.instagram:hover{color:#f00073}.footer-social-icons .footer-social-icon.facebook:hover{color:#1877f2}.footer-social-icons .footer-social-icon.linkedin:hover{color:#0a66c2}.footer-social-icons .footer-social-icon.x:hover{color:#b9c7da}
+.footer-social-icons .footer-social-icon.whatsapp:hover{color:#25d366}.footer-social-icons .footer-social-icon.instagram:hover{color:#f00073}.footer-social-icons .footer-social-icon.facebook:hover{color:#1877f2}
 @media(max-width:800px){.professional-footer .footer-social-links.footer-social-icons{justify-content:center;gap:16px}}
 @media(prefers-reduced-motion:reduce){.footer-social-icons .footer-social-icon,.footer-social-icons .footer-social-icon svg{transition:none}}
 
@@ -3923,8 +3923,6 @@ MIT License, Copyright (c) vinodjangid07, vinodjangid07 (Vinod Jangid), PapaUiis
 .professional-footer .footer-social-icons .footer-social-icon svg{width:17px!important;height:auto!important;max-height:24px;fill:#fff!important;stroke:none!important;transition:transform .3s ease,opacity .3s ease}
 .professional-footer .footer-social-icons .footer-social-icon svg path{fill:#fff!important;stroke:none!important}
 .professional-footer .footer-social-icons .footer-social-icon.instagram:hover{background-color:#d62976!important}
-.professional-footer .footer-social-icons .footer-social-icon.x:hover{background-color:#00acee!important}
-.professional-footer .footer-social-icons .footer-social-icon.linkedin:hover{background-color:#0072b1!important}
 .professional-footer .footer-social-icons .footer-social-icon.whatsapp:hover{background-color:#128c7e!important}
 .professional-footer .footer-social-icons .footer-social-icon.facebook:hover{background-color:#1877f2!important}
 .professional-footer .footer-social-icons .footer-social-icon:active{transform:scale(.9);transition-duration:.3s}
