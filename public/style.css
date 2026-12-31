@@ -349,6 +349,16 @@ body.modal-open{overflow:hidden}
   color:#d93025;
   font-weight:900;
 }
+
+.runtime-field-error{
+  display:block;
+  min-height:0;
+  margin-top:6px;
+  color:#b73530;
+  font-size:11px;
+  line-height:1.5;
+  font-weight:700;
+}
 .field-error{display:block;min-height:14px;color:#dc2626;font-size:9px;margin-top:4px}
 .inquiry-submit{
   width:100%;

@@ -478,17 +478,33 @@ export default function BookAppointmentPage() {
   ];
 
   const setField = (field: keyof AppointmentValues, value: string) => {
+    const sanitizedValue = field === 'mobile'
+      ? value.replace(/\D/g, '').slice(0, 10)
+      : field === 'pinCode'
+        ? value.replace(/\D/g, '').slice(0, 6)
+        : value;
     setValues((current) => ({
       ...current,
-      [field]: value,
+      [field]: sanitizedValue,
       ...(field === 'appointmentDate' ? { appointmentTime: '' } : {}),
     }));
-    setErrors((current) => ({
-      ...current,
-      [field]: undefined,
-      ...(field === 'appointmentDate' ? { appointmentTime: undefined } : {}),
-      ...(field === 'loanCategory' ? { companyName: undefined, businessFirmName: undefined } : {}),
-    }));
+    if (appointmentFields.includes(field as AppointmentField) || field === 'companyName' || field === 'businessFirmName' || field === 'clientLocation') {
+      const nextError = getFieldError(field as AppointmentField, {
+        ...values,
+        [field]: sanitizedValue,
+      }, createTimeSlots(field === 'appointmentDate' ? sanitizedValue : values.appointmentDate), getTodayInIndia());
+      setErrors((current) => ({
+        ...current,
+        [field]: sanitizedValue ? nextError || undefined : undefined,
+        ...(field === 'appointmentDate' ? { appointmentTime: undefined } : {}),
+        ...(field === 'loanCategory' ? { companyName: undefined, businessFirmName: undefined } : {}),
+      }));
+    } else {
+      setErrors((current) => ({
+        ...current,
+        [field]: undefined,
+      }));
+    }
     setSubmitError('');
   };
 

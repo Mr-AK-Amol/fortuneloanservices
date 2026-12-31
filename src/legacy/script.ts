@@ -15,6 +15,90 @@ document.addEventListener("keydown", event => {
 });
 
 export function initLegacyPage() {
+  const runtimeFieldMessage = (field: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement): string => {
+    const key = `${field.id} ${field.name || ""}`.toLowerCase();
+    const value = field.value.trim();
+    if (!value) return "";
+
+    if (/(mobile|phone|contact)/.test(key)) {
+      const digits = value.replace(/\D/g, "");
+      return /^[6-9]\d{9}$/.test(digits) ? "" : "Enter a valid 10-digit mobile number starting with 6–9.";
+    }
+    if (/(pan(no)?|panno)/.test(key)) {
+      return /^[A-Z]{5}[0-9]{4}[A-Z]$/.test(value.toUpperCase())
+        ? ""
+        : "Enter a valid PAN in format ABCDE1234F.";
+    }
+    if (/aadhaar|aadhar/.test(key)) {
+      return /^\d{12}$/.test(value) ? "" : "Enter a valid 12-digit Aadhaar number.";
+    }
+    if (/(pincode|pin code|pin)/.test(key)) {
+      return /^[1-9]\d{5}$/.test(value) ? "" : "Enter a valid 6-digit PIN code.";
+    }
+    if (field instanceof HTMLInputElement && field.type === "email") {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+\.[^\s@]*$/.test(value) || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+        ? ""
+        : "Enter a valid email address.";
+    }
+    if (/amount/.test(key) && field instanceof HTMLInputElement && field.type === "number") {
+      const amount = Number(value);
+      return Number.isFinite(amount) && amount > 0
+        ? ""
+        : "Enter a valid amount greater than zero.";
+    }
+    return "";
+  };
+
+  const bindRealtimeValidation = (field: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement) => {
+    if (/(mobile|phone|contact)/.test(`${field.id} ${field.name || ""}`.toLowerCase())) {
+      field.setAttribute("inputmode", "numeric");
+      field.setAttribute("maxlength", "10");
+      field.addEventListener("input", () => {
+        field.value = field.value.replace(/\D/g, "").slice(0, 10);
+      });
+    }
+    if (/(pan(no)?|panno)/.test(`${field.id} ${field.name || ""}`.toLowerCase())) {
+      field.setAttribute("maxlength", "10");
+      field.addEventListener("input", () => {
+        field.value = field.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
+      });
+    }
+    if (/aadhaar|aadhar/.test(`${field.id} ${field.name || ""}`.toLowerCase())) {
+      field.setAttribute("inputmode", "numeric");
+      field.setAttribute("maxlength", "12");
+      field.addEventListener("input", () => {
+        field.value = field.value.replace(/\D/g, "").slice(0, 12);
+      });
+    }
+    if (/(pincode|pin code|pin)/.test(`${field.id} ${field.name || ""}`.toLowerCase())) {
+      field.setAttribute("inputmode", "numeric");
+      field.setAttribute("maxlength", "6");
+      field.addEventListener("input", () => {
+        field.value = field.value.replace(/\D/g, "").slice(0, 6);
+      });
+    }
+
+    let message = field.parentElement?.querySelector<HTMLElement>(".runtime-field-error");
+    if (!message) {
+      message = document.createElement("small");
+      message.className = "runtime-field-error";
+      message.setAttribute("aria-live", "polite");
+      field.insertAdjacentElement("afterend", message);
+    }
+    const update = () => {
+      const error = runtimeFieldMessage(field);
+      field.setCustomValidity(error);
+      field.setAttribute("aria-invalid", error ? "true" : "false");
+      message.textContent = error;
+    };
+    field.addEventListener("input", update);
+    field.addEventListener("blur", update);
+    update();
+  };
+
+  document.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(
+    "input, select, textarea"
+  ).forEach(bindRealtimeValidation);
   const amountInputs = Array.from(document.querySelectorAll<HTMLInputElement>(
     'input[type="number"][name="loanAmount"], input#inqAmount, input#aptAmount, input#loanAmount'
   ));
