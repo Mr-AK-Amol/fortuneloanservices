@@ -16,6 +16,9 @@ document.addEventListener("keydown", event => {
 
 export function initLegacyPage() {
   document.querySelectorAll("form").forEach((form) => {
+    form.querySelectorAll("b, sup").forEach((marker) => {
+      if (marker.textContent?.trim() === "*") marker.classList.add("required-symbol");
+    });
     const walk = document.createTreeWalker(form, NodeFilter.SHOW_TEXT);
     const textNodes: Text[] = [];
     while (walk.nextNode()) {
