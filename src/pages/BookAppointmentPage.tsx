@@ -7,6 +7,7 @@ import './BookAppointmentPage.css';
 const APPOINTMENT_PREFILL_KEY = 'flsAppointmentPrefill';
 const WHATSAPP_NUMBER = '919028346900';
 const MINIMUM_LOAN_AMOUNT = 100_000;
+const appointmentQuickAlertTimers = new Map<string, number>();
 
 const loanCategories = [
   'Salaried Person',
@@ -499,6 +500,27 @@ export default function BookAppointmentPage() {
         ...(field === 'appointmentDate' ? { appointmentTime: undefined } : {}),
         ...(field === 'loanCategory' ? { companyName: undefined, businessFirmName: undefined } : {}),
       }));
+      if (sanitizedValue && nextError) {
+        const timerKey = `appointmentQuickAlert:${field}`;
+        const existing = appointmentQuickAlertTimers.get(timerKey);
+        if (typeof existing === 'number') window.clearTimeout(existing);
+        const timer = window.setTimeout(() => {
+        const fieldIds: Partial<Record<keyof AppointmentValues, string>> = {
+          fullName: 'appointmentFullName',
+          mobile: 'appointmentMobile',
+          email: 'appointmentEmail',
+          state: 'appointmentState',
+          city: 'appointmentCity',
+          pinCode: 'appointmentPinCode',
+          loanAmount: 'appointmentLoanAmount',
+          companyName: 'appointmentCompanyName',
+          businessFirmName: 'appointmentBusinessName',
+        };
+        const control = document.getElementById(fieldIds[field] || '');
+        if (control?.getAttribute('aria-invalid') === 'true') window.alert(nextError);
+        }, 900);
+        appointmentQuickAlertTimers.set(timerKey, timer);
+      }
     } else {
       setErrors((current) => ({
         ...current,

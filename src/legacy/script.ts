@@ -89,6 +89,19 @@ export function initLegacyPage() {
     return "";
   };
 
+  const quickInputAlerts = new WeakMap<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement, number>();
+  const showQuickInputAlert = (field: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement, message: string) => {
+    if (!message || !field.value.trim()) return;
+    const existing = quickInputAlerts.get(field);
+    if (existing) window.clearTimeout(existing);
+    const timer = window.setTimeout(() => {
+      if (runtimeFieldMessage(field) === message && document.activeElement === field) {
+        window.alert(message);
+      }
+    }, 900);
+    quickInputAlerts.set(field, timer);
+  };
+
   const bindRealtimeValidation = (field: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement) => {
     if (/(mobile|phone|contact)/.test(`${field.id} ${field.name || ""}`.toLowerCase())) {
       field.setAttribute("inputmode", "numeric");
@@ -130,6 +143,7 @@ export function initLegacyPage() {
       field.setCustomValidity(error);
       field.setAttribute("aria-invalid", error ? "true" : "false");
       message.textContent = error;
+      if (error) showQuickInputAlert(field, error);
     };
     field.addEventListener("input", update);
     field.addEventListener("blur", update);
