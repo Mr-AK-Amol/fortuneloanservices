@@ -1,0 +1,34 @@
+FORTUNE LOAN SERVICES — V12 FORM FUNCTIONALITY FIXES
+====================================================
+
+1. Free / Paid Quick Inquiry plan selector
+- Added explicit CSS rules so the HTML hidden attribute is respected even when
+  the plan selector has display styling.
+- Selecting Free or Paid now hides the plan selector and reveals the application
+  form. Change Plan returns to the selector.
+- Paid-only promo controls remain disabled/hidden for the Free Application.
+
+2. Appointment booking
+- Fixed a JavaScript ReferenceError: numericAmount was used without being declared.
+  This stopped the appointment submit handler before WhatsApp navigation and
+  confirmation could run.
+- The loan amount is now safely read from the appointment amount input.
+- Appointment booking remains WhatsApp-only; no email request is made.
+- WhatsApp opens with the booking details prefilled. The user must tap Send in
+  WhatsApp to actually deliver the booking.
+
+3. Other application forms
+- Unified application submissions open WhatsApp immediately from the submit
+  action, then independently attempt email delivery through /api/send-email.
+- Email-service failure no longer blocks WhatsApp or prevents the success state.
+- If a browser blocks the WhatsApp popup, the confirmation includes a direct
+  fallback link containing the prepared form details.
+- Contact enquiry handler also sends an email copy in addition to WhatsApp.
+
+4. Validation performed
+- Node syntax checks passed for all standalone JavaScript files, both Vercel
+  and Netlify email/promo handlers, and Code.gs.
+- HTML form inventory checked: Quick Inquiry, Loan Application, Appointment,
+  Partner Registration and Refer & Earn.
+- Live WhatsApp delivery and Resend delivery still depend on browser behavior,
+  WhatsApp user confirmation, and the configured RESEND_API_KEY in Vercel.
