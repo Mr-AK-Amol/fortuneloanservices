@@ -359,6 +359,42 @@ body.modal-open{overflow:hidden}
   line-height:1.5;
   font-weight:700;
 }
+
+/* Consistent red validation presentation across every form */
+.runtime-field-error,
+.field-error,
+.apt-field-msg.is-error,
+.apt-pin-status.is-error,
+[role="alert"],
+.appointment-field-error,
+.appointment-submit-error{
+  color:#c02418!important;
+  font-weight:700;
+}
+
+form input[aria-invalid="true"],
+form select[aria-invalid="true"],
+form textarea[aria-invalid="true"],
+form input.is-invalid,
+form select.is-invalid,
+form textarea.is-invalid,
+.apt-input-shell.is-invalid,
+.appointment-field input[aria-invalid="true"],
+.appointment-field select[aria-invalid="true"],
+.appointment-field textarea[aria-invalid="true"]{
+  border-color:#dc2626!important;
+  background:#fffafa!important;
+  box-shadow:0 0 0 3px rgba(220,38,38,.10)!important;
+}
+
+form input[aria-invalid="true"]:focus,
+form select[aria-invalid="true"]:focus,
+form textarea[aria-invalid="true"]:focus,
+.apt-input-shell.is-invalid:focus-within{
+  border-color:#c02418!important;
+  outline:none;
+  box-shadow:0 0 0 4px rgba(192,36,24,.14)!important;
+}
 .field-error{display:block;min-height:14px;color:#dc2626;font-size:9px;margin-top:4px}
 .inquiry-submit{
   width:100%;
