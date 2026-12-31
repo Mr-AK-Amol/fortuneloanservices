@@ -517,7 +517,9 @@ export default function BookAppointmentPage() {
           businessFirmName: 'appointmentBusinessName',
         };
         const control = document.getElementById(fieldIds[field] || '');
-        if (control?.getAttribute('aria-invalid') === 'true') window.alert(nextError);
+        if (control?.getAttribute('aria-invalid') === 'true') {
+          control.classList.add('field-invalid');
+        }
         }, 900);
         appointmentQuickAlertTimers.set(timerKey, timer);
       }

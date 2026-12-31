@@ -106,10 +106,10 @@ export function initLegacyPage() {
     const existing = quickInputAlerts.get(field);
     if (existing) window.clearTimeout(existing);
     const timer = window.setTimeout(() => {
-      if (runtimeFieldMessage(field) === message && document.activeElement === field) {
-        window.alert(message);
-      }
-    }, 900);
+      if (runtimeFieldMessage(field) !== message) return;
+      field.setAttribute("aria-invalid", "true");
+      field.closest("label")?.classList.add("field-invalid");
+    }, 500);
     quickInputAlerts.set(field, timer);
   };
 
@@ -159,11 +159,6 @@ export function initLegacyPage() {
     field.addEventListener("input", update);
     field.addEventListener("blur", () => {
       update();
-      const key = `${field.id} ${field.name || ""}`.toLowerCase();
-      if (/(mobile|phone|contact|pan(no)?|panno)/.test(key)) {
-        const error = runtimeFieldMessage(field);
-        if (error) window.alert(error);
-      }
     });
     update();
   };
