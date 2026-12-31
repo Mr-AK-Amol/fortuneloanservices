@@ -1,5 +1,6 @@
 // @ts-nocheck -- preserve the existing, audited DOM-driven form behavior during framework migration.
 import applicationPricing from "../../lib/application-pricing.json";
+import { amountToWords } from "../amountToWords";
 
 document.addEventListener("contextmenu", event => event.preventDefault());
 
@@ -14,6 +15,41 @@ document.addEventListener("keydown", event => {
 });
 
 export function initLegacyPage() {
+  const amountInputs = Array.from(document.querySelectorAll<HTMLInputElement>(
+    'input[type="number"][name="loanAmount"], input#inqAmount, input#aptAmount, input#loanAmount'
+  ));
+
+  amountInputs.forEach((input, index) => {
+    const wordsId = `${input.id || `legacyLoanAmount${index + 1}`}Words`;
+    let words = document.getElementById(wordsId) as HTMLElement | null;
+    if (!words) {
+      words = document.createElement('small');
+      words.id = wordsId;
+      words.className = 'amount-in-words';
+      words.setAttribute('aria-live', 'polite');
+
+      const aptField = input.closest('.apt-field');
+      if (aptField) {
+        const chips = aptField.querySelector('.apt-amount-chips');
+        aptField.insertBefore(words, chips);
+      } else if (input.parentElement?.classList.contains('form-field')) {
+        input.parentElement.appendChild(words);
+      } else if (input.parentElement?.tagName === 'LABEL') {
+        input.parentElement.appendChild(words);
+      } else {
+        input.insertAdjacentElement('afterend', words);
+      }
+    }
+
+    const updateWords = () => {
+      const text = amountToWords(input.value);
+      words.textContent = text;
+      words.hidden = !text;
+    };
+    input.addEventListener('input', updateWords);
+    updateWords();
+  });
+
   const getQuickApplicationPricing=(form)=>{
     const plan=applicationPricing.plans.find(item=>item.id===form.dataset.applicationPlan);
     const selectedAddOnIds=Array.from(form.querySelectorAll("input[data-addon-id]:checked")).map(input=>input.value);

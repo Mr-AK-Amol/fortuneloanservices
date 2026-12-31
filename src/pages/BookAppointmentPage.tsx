@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { amountToWords } from '../amountToWords';
 import './BookAppointmentPage.css';
 
 const APPOINTMENT_PREFILL_KEY = 'flsAppointmentPrefill';
@@ -800,8 +801,13 @@ export default function BookAppointmentPage() {
                     <label htmlFor="appointmentLoanAmount">Required Loan Amount <b>*</b></label>
                     <div className="appointment-amount-input">
                       <span aria-hidden="true">₹</span>
-                      <input id="appointmentLoanAmount" inputMode="numeric" min={MINIMUM_LOAN_AMOUNT} aria-invalid={!!errors.loanAmount} aria-describedby={errors.loanAmount ? 'appointmentLoanAmountError' : 'appointmentLoanAmountHint'} placeholder="1,00,000 or more" type="number" value={values.loanAmount} onBlur={() => validateOne('loanAmount')} onChange={(event) => setField('loanAmount', event.target.value)} />
+                        <input id="appointmentLoanAmount" inputMode="numeric" min={MINIMUM_LOAN_AMOUNT} aria-invalid={!!errors.loanAmount} aria-describedby={errors.loanAmount ? 'appointmentLoanAmountError appointmentLoanAmountWords' : 'appointmentLoanAmountHint appointmentLoanAmountWords'} placeholder="1,00,000 or more" type="number" value={values.loanAmount} onBlur={() => validateOne('loanAmount')} onChange={(event) => setField('loanAmount', event.target.value)} />
                     </div>
+                      {amountToWords(values.loanAmount) && (
+                        <small className="appointment-field-hint appointment-amount-words" id="appointmentLoanAmountWords" aria-live="polite">
+                          {amountToWords(values.loanAmount)}
+                        </small>
+                      )}
                     <small className="appointment-field-hint" id="appointmentLoanAmountHint">Minimum loan amount: ₹1,00,000</small>
                     {errors.loanAmount && <small className="appointment-field-error" id="appointmentLoanAmountError">{errors.loanAmount}</small>}
                   </div>

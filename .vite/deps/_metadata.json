@@ -1,0 +1,46 @@
+{
+  "hash": "5914ad3f",
+  "configHash": "012e1dbf",
+  "lockfileHash": "d5d2dce2",
+  "browserHash": "44ec8d39",
+  "optimized": {
+    "react/jsx-dev-runtime": {
+      "src": "../../node_modules/react/jsx-dev-runtime.js",
+      "file": "react_jsx-dev-runtime.js",
+      "fileHash": "82acf19b",
+      "needsInterop": true
+    },
+    "react-dom/client": {
+      "src": "../../node_modules/react-dom/client.js",
+      "file": "react-dom_client.js",
+      "fileHash": "fde2cd19",
+      "needsInterop": true
+    },
+    "react": {
+      "src": "../../node_modules/react/index.js",
+      "file": "react.js",
+      "fileHash": "26f80cf5",
+      "needsInterop": true
+    },
+    "react-router-dom": {
+      "src": "../../node_modules/react-router-dom/dist/index.mjs",
+      "file": "react-router-dom.js",
+      "fileHash": "0bb6b6a5",
+      "needsInterop": false
+    },
+    "framer-motion": {
+      "src": "../../node_modules/framer-motion/dist/es/index.mjs",
+      "file": "framer-motion.js",
+      "fileHash": "9ef49b25",
+      "needsInterop": false
+    }
+  },
+  "chunks": {
+    "chunk-LA3B2X7X": {
+      "file": "chunk-LA3B2X7X.js"
+    },
+    "chunk-I3UF5RKR": {
+      "file": "chunk-I3UF5RKR.js"
+    }
+  }
+}

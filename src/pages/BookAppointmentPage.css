@@ -505,6 +505,14 @@
   color: #7b899b;
 }
 
+.appointment-amount-words {
+  display: block;
+  margin-top: 6px;
+  color: #0755a4;
+  font-weight: 800;
+  text-transform: capitalize;
+}
+
 .appointment-field label span {
   color: #8390a1;
   font-weight: 500;
