@@ -29,6 +29,28 @@ export function initLegacyPage() {
       marker.textContent = "*";
       node.replaceWith(marker);
     });
+
+    form.querySelectorAll("label").forEach((label) => {
+      const requiredTextNodes = Array.from(label.childNodes).filter(
+        (node): node is Text => node.nodeType === Node.TEXT_NODE && node.textContent?.includes("*") === true
+      );
+      requiredTextNodes.forEach((node) => {
+        const parts = node.textContent?.split("*") || [];
+        if (parts.length < 2) return;
+        const fragment = document.createDocumentFragment();
+        parts.forEach((part, index) => {
+          if (part) fragment.appendChild(document.createTextNode(part));
+          if (index < parts.length - 1) {
+            const marker = document.createElement("span");
+            marker.className = "required-symbol";
+            marker.setAttribute("aria-hidden", "true");
+            marker.textContent = "*";
+            fragment.appendChild(marker);
+          }
+        });
+        node.replaceWith(fragment);
+      });
+    });
   });
   const runtimeFieldMessage = (field: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement): string => {
     const key = `${field.id} ${field.name || ""}`.toLowerCase();

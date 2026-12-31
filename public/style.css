@@ -407,6 +407,26 @@ form .required-marker,
   color:#c02418!important;
   font-weight:900!important;
 }
+
+/* Free, Professional, Premium, and Elite quick application forms */
+.quick-inquiry-card form label,
+.quick-inquiry-card form label b,
+.quick-inquiry-card form label strong,
+.quick-inquiry-card .required-symbol,
+.quick-inquiry-card .required-star,
+.quick-inquiry-card .apt-badge-req,
+.quick-inquiry-card [aria-required="true"]{
+  color:#c02418;
+  font-weight:900;
+}
+
+.quick-inquiry-card form label .required-symbol,
+.quick-inquiry-card form label b,
+.quick-inquiry-card form label strong,
+.quick-inquiry-card form label > span.required-symbol{
+  color:#c02418!important;
+  text-shadow:none;
+}
 .field-error{display:block;min-height:14px;color:#dc2626;font-size:9px;margin-top:4px}
 .inquiry-submit{
   width:100%;
