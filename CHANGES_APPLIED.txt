@@ -1,0 +1,38 @@
+FORTUNE LOAN SERVICES – CURRENT WEBSITE CHANGE LOG (V10 AUDIT)
+
+Current application pricing and promo configuration
+---------------------------------------------------
+- Free Application consultancy fee: ₹0.
+- Paid Application standard consultancy fee: ₹3,000 inclusive of GST.
+- Paid Application promo format: FLS + current India date (DDMMYYYY) + 30.
+- Successful promo validation applies a 30% discount to ₹3,000.
+- Discounted consultancy fee: ₹2,100.
+- Promo selection and code entry are available only in the Paid Application flow.
+- Free Application disables and clears promo-code state.
+- Payment Status is used instead of an amount-already-paid field.
+- The dynamic UPI QR is generated for the applicable final payable amount.
+
+Appointment page
+----------------
+- Hero badge: CONNECT · CONSULT · FIND YOUR SOLUTION.
+- Heading: Book Your Financial Loan Appointment.
+- Subtitle: Get Expert Guidance for Your Loan Requirements.
+- The appointment page source does not contain the old minimum ₹50 lakh restriction or old FREE 30-MINUTE CONSULTATION badge.
+- Appointment confirmation includes a close control, Documents Upload link and contact number 9028346900.
+
+V10 audit maintenance
+---------------------
+- Replaced outdated setup/change notes with the current ₹3,000 fee and 30% promo rules.
+- Removed the unused VS Code launch configuration folder.
+- Added a full static audit report: AUDIT_REPORT_V10.txt.
+
+
+V12 FORM FUNCTIONALITY UPDATE
+-----------------------------
+- Fixed Free/Paid plan visibility in the Quick Inquiry modal.
+- Fixed appointment submission crash caused by the undefined numericAmount variable.
+- Appointment form sends booking details to WhatsApp only.
+- Other unified application forms open WhatsApp and independently submit an email copy.
+- Contact enquiry handler now also attempts email delivery alongside WhatsApp.
+- Added a WhatsApp fallback link when the browser blocks popups.
+- See FUNCTIONAL_FIXES_V12.txt for details and limitations.

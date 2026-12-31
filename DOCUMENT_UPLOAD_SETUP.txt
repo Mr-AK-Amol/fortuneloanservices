@@ -1,0 +1,43 @@
+FORTUNE LOAN SERVICES — DOCUMENT AND PAYMENT-PROOF INTEGRATION
+==============================================================
+
+PROJECT FILES
+-------------
+- `documents-upload.html`: website page containing the Google Apps Script Web App iframe.
+- `Code.gs`: Google Apps Script server code.
+- `apps-script/Index.html`: Google Apps Script payment-proof form UI.
+- The Apps Script deployment is separate from the website hosting deployment.
+
+GOOGLE APPS SCRIPT SETUP
+------------------------
+1. Open the Apps Script project used by the Documents Upload page.
+2. Copy the contents of this project's `Code.gs` into the Apps Script editor's Code.gs file.
+3. Add an HTML file named `Index` and copy the contents of `apps-script/Index.html` into it.
+4. Check the Drive folder IDs at the top of Code.gs. The deploying Google account must have Editor access to those folders.
+5. Save and authorize the required Google Drive permissions.
+6. Deploy as a Web App. Execute as the deploying account and choose access appropriate for applicants.
+7. Copy the deployed `/exec` URL and verify the iframe URL in `documents-upload.html` points to the intended deployment.
+8. After changing Apps Script code, create and deploy a new version; a website ZIP upload alone does not update Apps Script.
+
+UPLOAD RULES
+------------
+- Customer documents: PDF, JPEG and PNG, subject to the configured file-size limits in Code.gs.
+- Payment proof: JPG, PNG, WEBP or PDF; maximum 5 MB.
+- Payment proof amount is accepted only for the current Paid Application full fee (₹3,000) or the verified 30% discounted fee (₹2,100). The amount is passed to the Apps Script form as an `amount` URL parameter.
+- Payment proof is stored separately from customer documents.
+- A submitted screenshot/UTR is customer-provided evidence only; it is not confirmation of bank credit. Verify the actual transaction in the bank account manually.
+
+CURRENT WEBSITE PAYMENT RULES
+-----------------------------
+- Free Application: ₹0 consultancy fee; no promo code and no payment QR.
+- Paid Application: ₹3,000 inclusive of GST.
+- Promo code format: FLS + current India date (DDMMYYYY) + 30.
+- A successfully verified promo code applies 30% discount; final payable amount is ₹2,100.
+- Payment Status in the inquiry form is customer-declared and does not automatically verify payment.
+
+SECURITY AND DEPLOYMENT NOTES
+-----------------------------
+- Keep the parent Drive folders private. Do not share them publicly.
+- Do not commit API keys or other secrets to GitHub.
+- Test with a small, non-sensitive sample file after deployment.
+- This project does not provide bank API access or automatic bank verification.

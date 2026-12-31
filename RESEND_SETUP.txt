@@ -1,0 +1,31 @@
+FORTUNE LOAN SERVICES — RESEND EMAIL INTEGRATION
+================================================
+
+EMAIL INTEGRATION
+-----------------
+- Website enquiry and supported form submissions use the serverless endpoint `/api/send-email`.
+- The endpoint sends email through Resend to the configured recipient in the server-side function.
+- Sender identity and recipient are defined in `api/send-email.js` / `netlify/functions/send-email.js`.
+- The API key is read on the server from `RESEND_API_KEY`; never put it in frontend JavaScript or commit it to GitHub.
+
+SETUP
+-----
+1. Verify the sending domain in your Resend account.
+2. Create a Resend API key.
+3. Add `RESEND_API_KEY` to your hosting provider's environment variables.
+4. Redeploy the site.
+5. Submit a test enquiry and inspect the Resend activity log and recipient inbox.
+
+CURRENT APPLICATION FEE RULES
+-----------------------------
+- Free Application consultancy fee: ₹0; no promo code or payment QR.
+- Paid Application standard consultancy fee: ₹3,000 inclusive of GST.
+- Paid promo code format: FLS + current India date (DDMMYYYY) + 30.
+- Successful promo validation applies 30% off, resulting in ₹2,100 payable.
+- Payment Status is customer-declared only; actual payment must be manually verified.
+
+LIMITATIONS
+-----------
+- A successful Resend response means the API accepted the request; it does not guarantee inbox placement.
+- WhatsApp remains click-to-send where a WhatsApp handoff is provided; the customer must tap Send.
+- Live email and third-party delivery require production credentials and must be tested after deployment.
