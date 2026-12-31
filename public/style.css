@@ -395,6 +395,18 @@ form textarea[aria-invalid="true"]:focus,
   outline:none;
   box-shadow:0 0 0 4px rgba(192,36,24,.14)!important;
 }
+
+/* Required-field symbols: red in every form, including plain text markers */
+form b,
+form sup,
+form .required-star,
+form .required-asterisk,
+form .apt-badge-req,
+form .required-marker,
+.required-symbol{
+  color:#c02418!important;
+  font-weight:900!important;
+}
 .field-error{display:block;min-height:14px;color:#dc2626;font-size:9px;margin-top:4px}
 .inquiry-submit{
   width:100%;

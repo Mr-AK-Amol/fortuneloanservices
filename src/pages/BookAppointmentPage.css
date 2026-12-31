@@ -532,8 +532,15 @@
 
 .appointment-field label b,
 .appointment-field label .required-star,
-.required-asterisk {
-  color: #d93025;
+.required-asterisk,
+.required-symbol {
+  color: #c02418;
+  font-weight: 900;
+}
+
+.appointment-card-heading strong,
+.appointment-consent strong b {
+  color: #c02418;
   font-weight: 900;
 }
 

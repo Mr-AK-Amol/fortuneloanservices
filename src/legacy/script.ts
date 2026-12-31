@@ -15,6 +15,21 @@ document.addEventListener("keydown", event => {
 });
 
 export function initLegacyPage() {
+  document.querySelectorAll("form").forEach((form) => {
+    const walk = document.createTreeWalker(form, NodeFilter.SHOW_TEXT);
+    const textNodes: Text[] = [];
+    while (walk.nextNode()) {
+      const node = walk.currentNode as Text;
+      if (node.textContent?.trim() === "*") textNodes.push(node);
+    }
+    textNodes.forEach((node) => {
+      const marker = document.createElement("span");
+      marker.className = "required-symbol";
+      marker.setAttribute("aria-hidden", "true");
+      marker.textContent = "*";
+      node.replaceWith(marker);
+    });
+  });
   const runtimeFieldMessage = (field: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement): string => {
     const key = `${field.id} ${field.name || ""}`.toLowerCase();
     const value = field.value.trim();
