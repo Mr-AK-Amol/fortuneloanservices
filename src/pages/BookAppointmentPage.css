@@ -523,6 +523,13 @@
   font-weight: 700;
 }
 
+.appointment-field label b,
+.appointment-field label .required-star,
+.required-asterisk {
+  color: #d93025;
+  font-weight: 900;
+}
+
 .appointment-amount-presets {
   display: flex;
   flex-wrap: wrap;

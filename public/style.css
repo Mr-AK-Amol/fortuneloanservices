@@ -340,6 +340,15 @@ body.modal-open{overflow:hidden}
   font-weight:800;
   text-transform:capitalize;
 }
+
+.form-field b,
+.form-field .required-star,
+.apt-field label .apt-badge-req,
+.required-asterisk,
+.required-marker{
+  color:#d93025;
+  font-weight:900;
+}
 .field-error{display:block;min-height:14px;color:#dc2626;font-size:9px;margin-top:4px}
 .inquiry-submit{
   width:100%;

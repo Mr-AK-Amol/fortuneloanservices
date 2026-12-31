@@ -491,12 +491,15 @@ export function initAppointmentPage() {
 
     if (!dateInput?.value) {
       showError("Please choose a valid appointment date (Monday to Sunday).");
+      alert("Please choose a valid appointment date (Monday to Sunday).");
       dateInput?.focus();
       return;
     }
     if (!slotInput?.value) {
       showError("Please select an available 30-minute time slot.");
+      alert("Please select an available 30-minute time slot.");
       slotContainer?.scrollIntoView({ behavior: "smooth", block: "center" });
+      slotContainer?.focus();
       return;
     }
 
@@ -510,13 +513,15 @@ export function initAppointmentPage() {
     });
     if (firstBad) {
       showError("Please check the highlighted fields above and try again.");
-      firstBad.focus();
+      alert(`Please correct the form before submitting.\n\n${firstBad.validationMessage || "Please check the highlighted field."}`);
       firstBad.scrollIntoView({ behavior: "smooth", block: "center" });
+      setTimeout(() => firstBad.focus(), 250);
       return;
     }
 
     if (consentInput && !consentInput.checked) {
       showError("Please check the authorization box so our team can contact you.");
+      alert("Please check the authorization box so our team can contact you.");
       consentInput.focus();
       return;
     }

@@ -520,7 +520,35 @@ export default function BookAppointmentPage() {
       nextErrors.authorization = 'Please agree to the authorization before submitting your request.';
     }
     setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) return;
+    if (Object.keys(nextErrors).length > 0) {
+      const fieldIdMap: Partial<Record<keyof AppointmentErrors, string>> = {
+        clientLocation: 'appointmentClientLocation',
+        appointmentDate: 'appointmentDate',
+        appointmentTime: 'appointmentTime',
+        language: 'appointmentLanguage',
+        fullName: 'appointmentFullName',
+        mobile: 'appointmentMobile',
+        email: 'appointmentEmail',
+        state: 'appointmentState',
+        city: 'appointmentCity',
+        pinCode: 'appointmentPinCode',
+        loanCategory: 'appointmentLoanCategory',
+        companyName: 'appointmentCompanyName',
+        businessFirmName: 'appointmentBusinessName',
+        loanType: 'appointmentLoanType',
+        loanAmount: 'appointmentLoanAmount',
+        authorization: 'appointmentAuthorization',
+      };
+      const firstField = Object.keys(nextErrors)[0] as keyof AppointmentErrors;
+      const firstError = nextErrors[firstField];
+      const firstControl = document.getElementById(fieldIdMap[firstField] || '');
+      window.alert(`Please correct the form before submitting.\n\n${firstError || 'Check the highlighted field.'}`);
+      if (firstControl) {
+        firstControl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        window.setTimeout(() => firstControl.focus(), 250);
+      }
+      return;
+    }
 
     setIsSubmitting(true);
     setSubmitError('');
@@ -651,7 +679,7 @@ export default function BookAppointmentPage() {
                     ['At My Location', '⌖', 'Request a meeting at your location'],
                   ].map(([mode, icon, description]) => (
                     <label className={`appointment-mode-option${values.consultationMode === mode ? ' is-selected' : ''}`} key={mode}>
-                      <input checked={values.consultationMode === mode} name="consultationMode" type="radio" value={mode} onChange={() => setField('consultationMode', mode)} />
+                      <input id={mode === 'Phone Call' ? 'appointmentConsultationMode' : undefined} checked={values.consultationMode === mode} name="consultationMode" type="radio" value={mode} onChange={() => setField('consultationMode', mode)} />
                       <span aria-hidden="true" className="appointment-mode-icon">{icon}</span>
                       <span><strong>{mode}</strong><small>{description}</small></span>
                       <span aria-hidden="true" className="appointment-mode-check">{values.consultationMode === mode ? '✓' : ''}</span>
@@ -827,7 +855,7 @@ export default function BookAppointmentPage() {
                 </div>
 
                 <label className="appointment-consent">
-                  <input checked={authorization} type="checkbox" onChange={(event) => {
+                  <input id="appointmentAuthorization" checked={authorization} type="checkbox" onChange={(event) => {
                     setAuthorization(event.target.checked);
                     setErrors((current) => ({ ...current, authorization: undefined }));
                   }} />

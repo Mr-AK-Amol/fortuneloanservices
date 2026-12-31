@@ -1043,8 +1043,13 @@ export function initLegacyPage() {
     if (officePin && officePin.value.trim() && !/^\d{6}$/.test(officePin.value.trim())) setError(officePin, "Enter a valid 6-digit office PIN code.");
     if (!valid) {
       const firstInvalid = inquiryForm.querySelector('[aria-invalid="true"]:not([hidden])');
+      const firstMessage = firstInvalid instanceof HTMLElement
+        ? (firstInvalid as HTMLInputElement).validationMessage || "Please check this highlighted field."
+        : "Please check the highlighted fields.";
+      alert(`Please correct the form before submitting.\n\n${firstMessage}`);
+      firstInvalid?.scrollIntoView({ behavior: "smooth", block: "center" });
+      setTimeout(() => firstInvalid?.focus(), 250);
       firstInvalid?.reportValidity();
-      firstInvalid?.focus();
       return;
     }
     const value = id => document.getElementById(id)?.value?.trim() || "Not provided";
@@ -1193,7 +1198,16 @@ export function initLegacyPage() {
       event.preventDefault();
       const digits = mobile.value.replace(/\D/g, "");
       mobile.setCustomValidity(/^[6-9]\d{9}$/.test(digits) ? "" : "Enter a valid 10-digit Indian mobile number.");
-      if (!contactForm.reportValidity()) return;
+      if (!contactForm.reportValidity()) {
+        const firstInvalid = contactForm.querySelector(":invalid");
+        const message = firstInvalid instanceof HTMLInputElement
+          ? firstInvalid.validationMessage
+          : "Please check the highlighted field.";
+        alert(`Please correct the form before submitting.\n\n${message}`);
+        firstInvalid?.scrollIntoView({ behavior: "smooth", block: "center" });
+        setTimeout(() => firstInvalid?.focus(), 250);
+        return;
+      }
       const message = `*FORTUNE LOAN SERVICES - CONTACT ENQUIRY*\n\nName: ${document.getElementById("cfFirst").value.trim()} ${document.getElementById("cfLast").value.trim()}\nEmail: ${document.getElementById("cfEmail").value.trim()}\nMobile: ${digits}\nLoan Type: ${document.getElementById("cfLoanType")?.value || "Not specified"}\nRequired Amount: ${document.getElementById("cfAmount")?.value || "Not specified"}\nCIBIL Score: ${document.getElementById("cfCibil")?.value || "Not provided (optional)"}\nMonthly Income Range: ${document.getElementById("cfIncomeRange")?.value || "Not provided (optional)"}\nEmployment / Business Type: ${document.getElementById("cfSubject").value.trim() || "Not specified"}\nMessage: ${document.getElementById("cfMessage").value.trim()}`;
       const whatsappOpened = openWhatsApp(message, status);
       const emailPayload = {
@@ -1242,7 +1256,17 @@ export function initLegacyPage() {
       const digits = mobile.value.replace(/\D/g, "");
       mobile.setCustomValidity(/^[6-9]\d{9}$/.test(digits) ? "" : "Enter a valid 10-digit Indian mobile number.");
       pincode.setCustomValidity(/^\d{6}$/.test(pincode.value.trim()) ? "" : "Enter a valid 6-digit pincode.");
-      if (!partnerForm.reportValidity() || partnerSubmitting) return;
+      if (!partnerForm.reportValidity()) {
+        const firstInvalid = partnerForm.querySelector(":invalid");
+        const message = firstInvalid instanceof HTMLInputElement
+          ? firstInvalid.validationMessage
+          : "Please check the highlighted field.";
+        alert(`Please correct the form before submitting.\n\n${message}`);
+        firstInvalid?.scrollIntoView({ behavior: "smooth", block: "center" });
+        setTimeout(() => firstInvalid?.focus(), 250);
+        return;
+      }
+      if (partnerSubmitting) return;
       partnerSubmitting = true;
       const submitButton = partnerForm.querySelector('button[type="submit"]');
       if (submitButton) { submitButton.disabled = true; submitButton.textContent = "Submitting…"; }
@@ -1414,13 +1438,27 @@ export function initLegacyPage() {
     event.preventDefault();
     event.stopImmediatePropagation();
     if (form.dataset.unifiedSubmitting === "true") return;
-    if (!form.checkValidity()) { form.reportValidity(); return; }
+    if (!form.checkValidity()) {
+      const firstInvalid = form.querySelector(":invalid");
+      const message = firstInvalid instanceof HTMLInputElement
+        ? firstInvalid.validationMessage
+        : "Please check the highlighted field.";
+      alert(`Please correct the form before submitting.\n\n${message}`);
+      firstInvalid?.scrollIntoView({ behavior: "smooth", block: "center" });
+      setTimeout(() => firstInvalid?.focus(), 250);
+      form.reportValidity();
+      return;
+    }
     if (form.id === "quickInquiryForm") {
       const paymentConsent = form.elements.namedItem("paymentTermsConsent");
       if (!paymentConsent?.checked) {
         const status = document.getElementById("qiPaymentStatus");
         const planName=getQuickApplicationPricing(form)?.plan.name||"selected plan";
-        if (status) status.textContent = `Please agree to the ${planName} Terms & Conditions and Privacy Policy before submitting.`;
+        const message = `Please agree to the ${planName} Terms & Conditions and Privacy Policy before submitting.`;
+        if (status) status.textContent = message;
+        alert(message);
+        paymentConsent?.scrollIntoView({ behavior: "smooth", block: "center" });
+        setTimeout(() => paymentConsent?.focus(), 250);
         return;
       }
       const paymentStatusSelect = form.elements.namedItem("paymentStatus");
@@ -1430,9 +1468,13 @@ export function initLegacyPage() {
       const expectedPaymentStatus = payable === 0 && !isFreePlan ? "Waived by Promo Code" : "Paid";
       if (!isFreePlan && paymentStatusSelect?.value !== expectedPaymentStatus) {
         const status = document.getElementById("qiPaymentStatus");
-        if (status) status.textContent = (promoChoice === "Yes") && !form.dataset.appliedPromoCode
+        const message = (promoChoice === "Yes") && !form.dataset.appliedPromoCode
           ? "Enter the valid promo code shared by our Founder & Director."
           : "Select Paid after completing payment to enable submission.";
+        if (status) status.textContent = message;
+        alert(message);
+        paymentStatusSelect?.scrollIntoView({ behavior: "smooth", block: "center" });
+        setTimeout(() => paymentStatusSelect?.focus(), 250);
         return;
       }
     }
